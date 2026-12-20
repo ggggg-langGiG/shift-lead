@@ -75,7 +75,51 @@ function entranceDecor(fr,group){if(!fr)return;const E=entMats(),YG=-YD-.025,out
  // a bike rack out past the right planter
  {const g=G(4.3,-1.4,YG);box(g,1.6,.03,.06,E.metal,0,.015,0);
   for(let k=0;k<4;k++){const t=new T.Mesh(new T.TorusGeometry(.32,.022,6,18,Math.PI),E.metal);t.position.set(-.6+k*.4,.02,0);t.rotation.y=Math.PI/2;t.castShadow=true;g.add(t)}}
+
+ // the hanging direction sign just inside the door (built once the whole hall is up: HALL.side and WH are set later)
+ queueMicrotask(()=>wayfindSign(fr,group));
 }
+
+// ---------- hanging direction sign inside the front entrance (Justin, Dec 20 2026) ----------
+// "a hanging sign that points ... towards the warehouse or like operation". One double-sided sign hung from the roof
+// on two rods, WAY_B metres in from the front wall, bottom at WAY_Y (clears the 2.25 m worker; the opening scene's
+// cameras look at the door / time clock, both below and behind it). Each line's arrow is worked out from the build's
+// geometry (8 directions, relative to the reader facing that side): Warehouse -> the walk-through doorway (WH_WALK),
+// Production Floor -> the middle of the machines, Smoking Area -> the side door (HALL.side); the back face (people
+// walking out) adds Exit -> the front door. Canvases are cached by their arrow set (ENT.way); the meshes are marked
+// shared so a world rebuild doesn't dispose them.
+const WAYSIGN={};
+const WAY_A=.6,WAY_B=5.5,WAY_Y=3.2,WAY_W=2.6,WAY_RH=.4;
+function wayTargets(fr){const T2=[],w=(n,p)=>{if(p)T2.push([n,p[0],p[1]])};
+ if(typeof WH!=='undefined'&&WH&&WH.P)w('Warehouse',WH.P(0,WH_WALK.d));
+ if(typeof pos!=='undefined'&&pos.length){let sx=0,sz=0;for(const p of pos){sx+=wx(p[0]);sz+=wz(p[1])}w('Production Floor',[sx/pos.length,sz/pos.length])}
+ if(HALL.side)w('Smoking Area',[HALL.side.x,HALL.side.z]);
+ return T2}
+// a face's lines: [text, arrow step 0..7 (0 ahead, 2 right, 4 behind, 6 left)] for a reader at (x,z) looking along f
+function wayLines(T2,x,z,f){const r=[-f[1],f[0]];
+ return T2.map(([n,tx,tz])=>{const dx=tx-x,dz=tz-z,a=Math.atan2(dx*r[0]+dz*r[1],dx*f[0]+dz*f[1]);return [n,((Math.round(a/(Math.PI/4))%8)+8)%8,a]})}
+function wayMat(L,N){ENT.way=ENT.way||{};const key=N+':'+L.map(l=>l[0]+l[1]).join('|');if(ENT.way[key])return ENT.way[key];
+ const H=128*N+48,top=64*(N-L.length);
+ const tex=canvasTex(1024,H,(g,w,h)=>{g.fillStyle='#0f4a2f';g.fillRect(0,0,w,h);g.strokeStyle='#f2f4f0';g.lineWidth=10;g.strokeRect(12,12,w-24,h-24);
+  g.fillStyle='#ffffff';g.strokeStyle='#ffffff';g.textBaseline='middle';g.font='bold 76px Barlow, sans-serif';
+  L.forEach(([n,s],k)=>{const cy=top+24+64+k*128,right=s>=1&&s<=3,ax=right?w-110:110;
+   if(k)g.fillRect(40,cy-64,w-80,3);
+   // the arrow: points up for ahead, turned clockwise by 45 degrees a step
+   g.save();g.translate(ax,cy);g.rotate(s*Math.PI/4);g.beginPath();g.moveTo(0,-46);g.lineTo(40,-4);g.lineTo(14,-4);g.lineTo(14,44);g.lineTo(-14,44);g.lineTo(-14,-4);g.lineTo(-40,-4);g.closePath();g.fill();g.restore();
+   g.textAlign=right?'right':'left';g.fillText(n,right?w-190:190,cy+3)})});
+ tex.anisotropy=ANISO;
+ return ENT.way[key]={m:new T.MeshBasicMaterial({map:tex,color:'#d8ddd8',toneMapped:false}),h:H/1024*WAY_W}}
+function wayfindSign(fr,group){if(!fr||!group)return;const T2=wayTargets(fr);if(!T2.length)return;
+ const [x0,z0]=fr.P2(0,0),[x1,z1]=fr.P2(0,1),n=[x1-x0,z1-z0],[sx,sz]=fr.P2(WAY_A,WAY_B);
+ const front=wayLines(T2,sx,sz,n),back=wayLines(T2.concat([['Exit',x0,z0]]),sx,sz,[-n[0],-n[1]]);
+ const N=Math.max(front.length,back.length),mF=wayMat(front,N),mB=wayMat(back,N),ph=mF.h,yb=WAY_Y,g=new T.Group();
+ g.position.set(sx,0,sz);g.rotation.y=Math.atan2(-n[0],-n[1]);group.add(g); // local +z faces the door (the way in)
+ const sh=o=>{o.userData.shared=1;return o}; // cached materials: world disposal skips these meshes
+ const frame=new T.Mesh(new T.BoxGeometry(WAY_W+.08,ph+.08,.05),ENT.metal||entMats().metal);frame.position.y=yb+ph/2;frame.castShadow=true;g.add(frame);
+ for(const [m,s]of[[mF,1],[mB,-1]]){const p=sh(new T.Mesh(new T.PlaneGeometry(WAY_W,m.h),m.m));p.position.set(0,yb+ph/2,s*.031);if(s<0)p.rotation.y=Math.PI;g.add(p)}
+ for(const s of[-1,1]){const L=HH-.35-(yb+ph+.04),r=new T.Mesh(new T.CylinderGeometry(.012,.012,L,6),ENT.metal);r.position.set(s*(WAY_W/2-.15),yb+ph+.04+L/2,0);g.add(r);
+  const c=new T.Mesh(new T.BoxGeometry(.06,.05,.09),ENT.metal);c.position.set(s*(WAY_W/2-.15),yb+ph+.065,0);g.add(c)}
+ Object.assign(WAYSIGN,{x:sx,z:sz,y:yb,h:ph,front,back,T:T2})}
 
 // ---------- the smoke spot outside the side door (smoke breaks, crew.js) ----------
 // Justin (Dec 19 2026): "more detail out by the smoke area", "a bench and maybe a smoke hut". Built round HALL.side's

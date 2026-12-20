@@ -1,6 +1,6 @@
 // ---------- film baler corner (Justin, Dec 20 2026: from his plant photo; shapes and colours only) ----------
 // A teal-green vertical baler against the warehouse's far end wall (a = WH_W), in the front corner by the dock wall:
-// steel box with heavy frame edges, an upper gate with rib bars, the open chamber stuffed with film plastic that bulges
+// steel box with heavy frame edges, an upper gate with rib bars, the open chamber (empty: Justin, Dec 20 2026, the film was only his photo) that bulges
 // out of the opening and hangs down its sides, a chamber door with horizontal ribs, the ram housing on top with two
 // pipes up, a small grey control box with buttons, a yellow caution sign; beside it a big bag of film on the floor, a
 // "Film Plastic Only" sign on the wall, a stack of blue plastic pallets and a small grey wire tote. Scenery only (no
@@ -81,15 +81,8 @@ function buildBaler(){
   g.fillStyle='#f4cc1c';g.font='bold 50px Arial';g.textAlign='center';g.fillText('CAUTION',w/2,64);g.fillStyle='#111';g.font='bold 40px Arial';
   ['Lock Out','Before','Servicing'].forEach((t,i)=>g.fillText(t,w/2,140+i*56))}),.3,.38,.5,2.86,hd+.065,B);
  plane(sign(256,320,(g,w,h)=>{g.fillStyle='#eeeee6';g.fillRect(0,0,w,h);g.fillStyle='#8a8f8a';for(let i=0;i<14;i++)g.fillRect(24,30+i*19,(w-48)*(.5+.5*((i*37)%11)/11),6)}),.3,.36,-.45,2.84,hd+.065,B);
- // film: a mass stuffed in the chamber, bulging out of the opening, hanging down both front corners, a heap at the foot
- for(let i=0;i<7;i++){const o=lump(.32,1,1.1,.7,.9,film,i*1.7);o.position.set(-hw+.25+i*(W-.5)/6,1.95+(rnd()-.5)*.1,hd-.15+rnd()*.25);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);B.add(o)}
- for(const s of[-1,1])for(let i=0;i<3;i++){const o=lump(.17,1,.8,1.4,.7,film,s*3+i);o.position.set(s*(hw+.14),1.35-i*.42,hd-.05-rnd()*.25);o.rotation.y=rnd()*3;B.add(o)}
- {const o=lump(.4,1,1.3,.42,.9,film,11);o.position.set(.1,.14,hd+.4);B.add(o)}
  solid(BAL.a-D/2-.05,BAL.a+D/2,BAL.d-W/2-.15,BAL.d+W/2+.15);
 
- // ---- the big bag of film on the floor beside it ----
- {const g=grp(35.2,4.05),o=lump(.5,2,1,.85,.95,filmD,4.2);o.position.y=.42;o.castShadow=true;g.add(o);
-  const t=lump(.12,1,1,1.6,1,filmD,7.7);t.position.set(.05,.95,.05);g.add(t);aoDecal(g,.9,.9,0,0,.4);solid(34.7,35.7,3.6,4.55)}
 
  // ---- stack of blue plastic pallets between the baler and the dock wall ----
  {const g=grp(35.05,.85),pk=kit(g);aoDecal(g,1.0,1.2,0,0,.4);
@@ -98,7 +91,7 @@ function buildBaler(){
    for(const s of[-1,0,1])pk.box(.12,.11,1.2,palM,s*.42,.06,0,p)}
   solid(34.45,35.7,.35,1.35)}
 
- // ---- small grey wire tote with some film in it ----
+ // ---- small grey wire tote, empty ----
  {const g=grp(35.28,4.96),tk=kit(g),tw=.75,tdd=.62,th=.85;aoDecal(g,tw,tdd,0,0,.4);
   const wireT=canvasTex(128,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=7;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*16,0);c.lineTo(i*16,h);c.stroke();c.beginPath();c.moveTo(0,i*16);c.lineTo(w,i*16);c.stroke()}});
   wireT.wrapS=wireT.wrapT=T.RepeatWrapping;wireT.repeat.set(2,2);
@@ -106,7 +99,6 @@ function buildBaler(){
   const box=new T.Mesh(new T.BoxGeometry(tw,th,tdd),[wire,wire,mat('#000',{visible:false}),wire,wire,wire]);box.position.y=th/2+.1;g.add(box);
   for(const x of[-1,1])for(const z of[-1,1]){tk.box(.05,th+.12,.05,M.galv,x*(tw/2+.03),(th+.12)/2,z*(tdd/2+.03))}
   tk.box(tw+.12,.04,tdd+.12,M.galv,0,th+.11,0);
-  const f=lump(.33,1,1.05,.65,.85,film,2.2);f.position.y=th-.02;g.add(f);
   solid(34.86,35.7,4.62,5.3)}
 
  // ---- wall sign above the bag: "Film Plastic Only" (generic), green on white ----

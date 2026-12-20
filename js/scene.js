@@ -171,8 +171,8 @@ function treeLineTex(){const W=1024,H=256,c=document.createElement('canvas');c.w
   if(r()<.55){const w=18+r()*16;for(const dx of[0,W,-W]){g.beginPath();g.moveTo(cx+dx,top);g.lineTo(cx+dx+w,H);g.lineTo(cx+dx-w,H);g.fill()}} // a pine
   else{const rr=16+r()*14;for(const dx of[0,W,-W]){g.beginPath();g.arc(cx+dx,top+rr,rr,0,7);g.fill();g.fillRect(cx+dx-rr,top+rr,rr*2,H)}}} // a round crown
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.anisotropy=ANISO;return t}
-function buildForest(open,alongX,sg,wl){
- const H=HALL,fr=H.front,WB=WH&&WH.box,key=[H.x0,H.x1,H.z0,H.z1,alongX,sg,wl,fr?fr.x:0,fr?fr.z:0,...(WB?[WB.x0,WB.x1,WB.z0,WB.z1]:[]),...open].map(v=>typeof v==='number'?v.toFixed(1):v).join();
+function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: wall line} of the warehouse's far dock wall (faces the other way), or null
+ const H=HALL,fr=H.front,WB=WH&&WH.box,key=[H.x0,H.x1,H.z0,H.z1,alongX,sg,wl,fr?fr.x:0,fr?fr.z:0,...(WB?[WB.x0,WB.x1,WB.z0,WB.z1]:[]),...open,...(far?['f',far.wl,...far.open]:[])].map(v=>typeof v==='number'?v.toFixed(1):v).join();
  if(key===FOR.key)return;FOR.key=key;
  if(FOR.g){scene.remove(FOR.g);FOR.g.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.isMesh&&o.geometry&&!Object.values(FOR.m).includes(o.geometry))o.geometry.dispose()})} // (the patches' geometries are their own clones: disposed too)
  const Mt=forestMats(),g=FOR.g=new T.Group();g.position.y=-YD;scene.add(g);
@@ -181,9 +181,10 @@ function buildForest(open,alongX,sg,wl){
  // the trucks' ground: a paved court in front of the dock wall (deep enough for a docked 18-wheeler), then one lane per
  // open door straight out through the woods (the trucks pull straight out and back straight in)
  // (warehouse batch: one court per group of doors, so the returns door and the warehouse's three docks get their own)
- const CRT=30,LW=5.5,uv=(x,z)=>[alongX?x:z,sg*((alongX?z:x)-wl)],courts=[];
- open.slice().sort((p,q)=>p-q).forEach(o=>{const c=courts[courts.length-1];if(c&&o-7-c[1]<2)c[1]=o+7;else courts.push([o-7,o+7])});
- const road=(x,z,m)=>{const [u,v]=uv(x,z);if(v<-1)return false;return v<CRT+m&&courts.some(([u0,u1])=>u>u0-m&&u<u1+m)||open.some(o=>Math.abs(u-o)<LW+m)};
+ // (warehouse made bigger, Dec 20 2026: its far dock wall has doors too, facing the other way: same court and lanes there)
+ const CRT=30,LW=5.5,SIDES=[{open,wl,sg}].concat(far&&far.open.length?[{open:far.open,wl:far.wl,sg:-sg}]:[]);
+ for(const S of SIDES){const courts=S.courts=[];S.open.slice().sort((p,q)=>p-q).forEach(o=>{const c=courts[courts.length-1];if(c&&o-7-c[1]<2)c[1]=o+7;else courts.push([o-7,o+7])})}
+ const road=(x,z,m)=>SIDES.some(S=>{const u=alongX?x:z,v=S.sg*((alongX?z:x)-S.wl);if(v<-1)return false;return v<CRT+m&&S.courts.some(([u0,u1])=>u>u0-m&&u<u1+m)||S.open.some(o=>Math.abs(u-o)<LW+m)});
  // the parking lot in front of the front entrance (intro.js PAVE_A / PAVE_B1, the paved rectangle): no trees on it
  const lotIn=(x,z,m)=>{if(!fr)return false;const dx=x-fr.x,dz=z-fr.z,a=dx*fr.t[0]+dz*fr.t[1],b=dx*fr.n[0]+dz*fr.n[1];return Math.abs(a)<PAVE_A+m&&b<1&&b>PAVE_B1-m};
  const outB=(b,x,z)=>Math.hypot(Math.max(b.x0-x,x-b.x1,0),Math.max(b.z0-z,z-b.z1,0)),outside=(x,z)=>Math.min(outB(H,x,z),WB?outB(WB,x,z):1e9); // (the warehouse too)
@@ -191,17 +192,17 @@ function buildForest(open,alongX,sg,wl){
  // (asphalt texture in world units, a 7 m tile, so every patch of paving lines up and keeps the same grain size)
  const wuv=p=>{const a=p.geometry.attributes.position,uvA=p.geometry.attributes.uv;for(let k=0;k<a.count;k++)uvA.setXY(k,(p.position.x+a.getX(k))/7,(-p.position.z+a.getY(k))/7);uvA.needsUpdate=true};
  {const pw=H.x1-H.x0+APR*2,pd=H.z1-H.z0+APR*2,ap=new T.Mesh(new T.PlaneGeometry(pw,pd),Mt.pave);ap.rotation.x=-Math.PI/2;ap.position.set(mx,-.05,mz);wuv(ap);g.add(ap);
-  const pave=(ua,ub,va,vb,y,m)=>{const uc=(ua+ub)/2,vc=wl+sg*(va+vb)/2,wu=ub-ua,wv=vb-va,p=new T.Mesh(new T.PlaneGeometry(alongX?wu:wv,alongX?wv:wu),m);
+  const pave=(ua,ub,va,vb,y,m,S)=>{const uc=(ua+ub)/2,vc=S.wl+S.sg*(va+vb)/2,wu=ub-ua,wv=vb-va,p=new T.Mesh(new T.PlaneGeometry(alongX?wu:wv,alongX?wv:wu),m);
    p.rotation.x=-Math.PI/2;p.position.set(alongX?uc:vc,y,alongX?vc:uc);wuv(p);g.add(p)};
   // the warehouse's apron: the part of its box + APR that the factory's apron doesn't already cover (no overlap: no flicker)
   if(WB){const A={x0:H.x0-APR,x1:H.x1+APR,z0:H.z0-APR,z1:H.z1+APR},B={x0:WB.x0-APR,x1:WB.x1+APR,z0:WB.z0-APR,z1:WB.z1+APR},pcs=[];
    if(B.x0<A.x0)pcs.push([B.x0,Math.min(A.x0,B.x1),B.z0,B.z1]);if(B.x1>A.x1)pcs.push([Math.max(A.x1,B.x0),B.x1,B.z0,B.z1]);
    const mx0=Math.max(A.x0,B.x0),mx1=Math.min(A.x1,B.x1);if(mx1>mx0){if(B.z0<A.z0)pcs.push([mx0,mx1,B.z0,Math.min(A.z0,B.z1)]);if(B.z1>A.z1)pcs.push([mx0,mx1,Math.max(A.z1,B.z0),B.z1])}
    for(const [a0,a1,b0,b1] of pcs){if(a1-a0<.01||b1-b0<.01)continue;const p=new T.Mesh(new T.PlaneGeometry(a1-a0,b1-b0),Mt.pave);p.rotation.x=-Math.PI/2;p.position.set((a0+a1)/2,-.05,(b0+b1)/2);wuv(p);g.add(p)}}
-  for(const [u0,u1] of courts)pave(u0,u1,0,CRT,-.04,Mt.paveC);const L=OUTR+40;
+  const L=OUTR+40;for(const S of SIDES)for(const [u0,u1] of S.courts)pave(u0,u1,0,CRT,-.04,Mt.paveC,S);
   // the dashes are one mesh (one draw call; they used to be ~60 separate ones), same spots and sizes as before
   const dp=[],dn=[],du=[],di=[];
-  for(const o of open){pave(o-LW+1,o+LW-1,CRT-1,L,-.03,Mt.paveL);
+  for(const S of SIDES)for(const o of S.open){pave(o-LW+1,o+LW-1,CRT-1,L,-.03,Mt.paveL,S);const wl=S.wl,sg=S.sg;
    for(let v=CRT+4;v<L;v+=7){const pg=new T.PlaneGeometry(alongX?.22:3,alongX?3:.22).rotateX(-Math.PI/2).translate(alongX?o:wl+sg*v,-.015,alongX?wl+sg*v:o),b=dp.length/3;
     dp.push(...pg.attributes.position.array);dn.push(...pg.attributes.normal.array);du.push(...pg.attributes.uv.array);for(const k of pg.index.array)di.push(b+k);pg.dispose()}}
   if(dp.length){const dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute(dp,3));dg.setAttribute('normal',new T.Float32BufferAttribute(dn,3));
@@ -500,7 +501,10 @@ function buildHall(rp){
  buildWarehouse(); // the warehouse on the load end (whbuild.js): walls, roof, lights, columns, floor paint, dock doors, signs, WH.walk
  dockInfo={alongX,sg,dk,wl,P,lo,hi,doors,pil:h.pil,pilObj:h.pilObj}; // the dock wall's racks and cap pallets (plant.js buildDockWall)
  // the woods round the plant, the yard and the truck roads: the factory's open doors and the warehouse's dock doors
- buildForest(doors.filter(d=>d.open).map(d=>d.u).concat(WH?WH.dockDoors.map(d=>d.u):[]),alongX,sg,wl);
+ // (the warehouse's far dock doors face the other way: their own court and lanes, on the far wall's line)
+ {const wd=WH?WH.dockDoors:[],fd=wd.filter(d=>d.side==='far');
+  buildForest(doors.filter(d=>d.open).map(d=>d.u).concat(wd.filter(d=>d.side!=='far').map(d=>d.u)),alongX,sg,wl,
+   fd.length?{open:fd.map(d=>d.u),wl:(p=>alongX?p[1]:p[0])(WH.P(0,WH_D))}:null)}
  buildLot(); // the parking lot in front of the front entrance (intro.js)
  buildForklifts(rp,{alongX,sg,dk,wl,P,al,la,lb,dA,dB});
 }

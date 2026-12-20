@@ -10,8 +10,10 @@
 //  - nobody takes the rack off the outfeed: the load slots fill, the load robot waits (scene.js updateRacks), the line
 //    backs up. That's on purpose (e.g. the warehouse is full and no trailer is in).
 // Outfeed racks always go before FIFO pulls. A trailer leaves when full or at its deadline, short if need be.
+// Trailers dock at both dock walls (Dec 20 2026): the near docks (d = 0, the factory's dock-wall line, staged from the
+// front aisle) and the far docks (d = WH_D, staged from the back aisle); a new trailer goes to the side with fewer in.
 //
-// STORAGE: 12 floor lanes x 13 positions x 2 high (WH_LN). Lanes are flow-through: racks are put away from the back
+// STORAGE: WH_LN.n floor lanes x WH_LN.slots positions x 2 high (14 x 20 x 2 = 560 since Dec 20 2026). Lanes are flow-through: racks are put away from the back
 // aisle behind the rearmost rack in the lane (on top of it if it's alone on the floor), and picked from the front aisle
 // off the frontmost position (top rack first: the bottom one can't come out from under it). So a lane is a queue that
 // creeps back as it's worked, and the frontmost position always holds the lane's oldest racks. A FIFO pick takes the
@@ -41,19 +43,31 @@
 // end the other is in (whCycle follows the chain of wants), one backs off to a parking bay (whYield). Each also stops
 // dead while the lead is within WHF_LEAD m in front of where it's going.
 
-const WHF_N=3;                       // AI forklifts in the warehouse
+const WHF_N=4;                       // AI forklifts in the warehouse (4 since the warehouse grew to 8 dock doors, Dec 20 2026; was 3)
 const WHF_V=6,WHF_VR=4.5,WHF_TURN=4,WHF_LIFT=3; // m/s forward, m/s reverse, rad/s turning on the spot, carriage m/s
 const WHF_F=1.45,WHF_B=1.35,WHF_HW=.82,WHF_RT=1.68;  // footprint: front (rack nose) / back from the middle, half width, turn circle
 const WHF_LEAD=1.6;                  // stop when the lead is this close in front
 const WHF_CHUNK=3;                   // road pieces reserved / given back one at a time (m)
 const WHF_CAR=.4,WHF_CAR0=.12;       // carriage travel height with / without a rack
 const WH_DRIVE_D=3.3;                // the drive line (d) from the factory outfeed into the warehouse
-const WH_SIDE=[3.3,33.5],WH_ROAD=[8,35.5]; // side aisles (a) and front / back roads (d)
-const WH_PARK=[[14.5,3.4],[23.5,3.4],[32,3.4]]; // parking bays between the dock doors (a,d), nose toward the dock wall
-const WH_STOCK0=[60,120];            // racks in storage at clock-in
+// (bigger warehouse, Dec 20 2026, Justin: "more doors on the opposite side ... mirror ... make this bigger": dock doors in
+// both the d = 0 wall (WH_DOCKS, near) and the d = WH_D wall (WH_DOCKS_FAR, far); every road and bay below comes from
+// whlayout.js's numbers, so it also still works on the old 36 x 40 / 3-door plan)
+const WH_FAR=typeof WH_DOCKS_FAR!=='undefined'?WH_DOCKS_FAR:[];   // far dock doors (a), in the d = WH_D wall
+const WH_LANE_END=WH_LN.a0+(WH_LN.n-.5)*WH_LN.pitch;               // the storage block's far edge (a)
+// side aisles (a): the drive line's corner, and the middle of the aisle past the lanes; front / back roads (d): the
+// front aisle (staging for the near docks), the middle of the back aisle (put-away and staging for the far docks)
+const WH_SIDE=[3.3,+((WH_LANE_END+WH_W-.3)/2).toFixed(2)],WH_ROAD=[8,+((WH_LN.d1+WH_D)/2).toFixed(2)];
+// parking bays (a,d), nose toward their dock wall: between each two neighbouring doors and 4 m past the last one, on
+// both walls (near ones first, from the outfeed end: an idle forklift waits in the first free near one)
+const whParkRow=(ds,d)=>{const s=[...ds].sort((p,q)=>p-q),o=[];for(let i=1;i<s.length;i++)o.push([(s[i-1]+s[i])/2,d]);if(s.length)o.push([s[s.length-1]+4,d]);return o};
+const WH_PARK=[...whParkRow(WH_DOCKS,3.4),...whParkRow(WH_FAR,WH_D-3.4)];
+const whParkFar=i=>WH_PARK[i][1]>WH_D/2;
+const WH_CAP=WH_LN.n*WH_LN.slots*WH_LN.hi;  // storage spots (560 on the 14-lane plan)
+const WH_STOCK0=[Math.round(WH_CAP*.19),Math.round(WH_CAP*.38)]; // racks in storage at clock-in (60-120 of the old 312)
 const WH_AGE0=[2400,300];            // their ages at clock-in (oldest, newest; seconds before the shift)
 const WH_TR_N=8; // racks an outbound trailer takes (Justin, Dec 20 2026: fewer, so they leave full; was the returns trailers' 23)
-const WH_TR_FIRST=[15,30],WH_TR_GAP=[125,175],WH_TR_DWELL=[130,160],WH_TR_MAX=2; // trailers: first arrival, gap, time at the dock, max docked
+const WH_TR_FIRST=[15,30],WH_TR_GAP=[95,140],WH_TR_DWELL=[130,160],WH_TR_MAX=3; // trailers: first arrival, gap, time at the dock, max docked
 const WH_IDLE=15;                    // no rack off the line for this long = the line is stopped: pull FIFO
 const WH_GAP0=30,WH_GAP2=26;      // first guess of the seconds between racks off the line (then measured); under GAP2 two forklifts stay on the outfeed
 const WH_ARRIVE=8,WH_LEAVE=7,WH_CLOSE=12;  // trailer backing in / pulling out (s); no new run into it this long before it's due
@@ -70,9 +84,13 @@ function whSetup(L){
  if(!WH){const HB=HALL,lo=L.alongX?HB.x0:HB.z0,hi=L.alongX?HB.x1:HB.z1;whFrame(L.alongX,L.sg,L.wl,lo,hi,L.lb>=L.la?1:-1)} // (if buildHall didn't)
  WHJ.L=L;WHJ.trs=[];
  // outbound trailers, one per dock door (hidden until one arrives)
- WH_DOCKS.forEach((a,i)=>{const p=WH.P(a,0),tk=buildTruck('out',L.alongX?p[0]:p[1],L);tk.dock=i;tk.g.visible=false;tk.ph='off';tk.n=0;truckRacks(tk);WHJ.trs.push(tk)});
+ // (far docks: buildTruck backs a trailer up to the dock wall line it's given, outward = sg; the far wall is the same
+ // frame mirrored: its line is WH_D in from the dock wall, and outward is the other way)
+ const LF=Object.assign({},L,{sg:-L.sg,wl:L.wl-L.sg*WH_D});
+ [[WH_DOCKS,0,L,false],[WH_FAR,WH_D,LF,true]].forEach(([ds,d,LL,far])=>ds.forEach(a=>{const p=WH.P(a,d),tk=buildTruck('out',L.alongX?p[0]:p[1],LL);
+  tk.dock=WHJ.trs.length;tk.far=far;tk.g.visible=false;tk.ph='off';tk.n=0;truckRacks(tk);WHJ.trs.push(tk)}));  // (WH.dockDoors: near ones first, then far, same order)
  // stored racks: instanced (shell, front jugs, caps), up to every storage spot
- const cap=WH_LN.n*WH_LN.slots*WH_LN.hi;
+ const cap=WH_CAP;
  const shell=new T.InstancedMesh(rackShellG,rackFrameM,cap),jugs=new T.InstancedMesh(stackJugG,stackJugM,cap*RACK_FRONT.length),caps=new T.InstancedMesh(capLieG,bMat.cap,cap*RACK_FRONT.length);
  shell.castShadow=shell.receiveShadow=true;shell.count=jugs.count=caps.count=0;world.add(shell,jugs,caps);WHJ.im={shell,jugs,caps};WHJ.dirty=true;
  whGraph();
@@ -84,11 +102,11 @@ function whGraph(){
  const line=(pts)=>{for(let i=1;i<pts.length;i++){const p=node(...pts[i-1]),q=node(...pts[i]),w=Math.hypot(p.a-q.a,p.d-q.d);p.nb.push([q,w]);q.nb.push([p,w])}};
  const L=WHJ.L,oe=WH.ad(...L.l2),aOut=oe[0];WHJ.aOut=aOut;
  const [SA,SB]=WH_SIDE,[RF,RB]=WH_ROAD,lanes=[...Array(WH_LN.n)].map((_,k)=>WH.laneA(k));
- const dockA=[];WHJ.trs.forEach(tk=>[0,1,TRUCK_N-1].forEach(k=>dockA.push(WH.ad(...truckSpot(tk,k).t)[0])));
- const uniq=v=>[...new Set(v.map(x=>+x.toFixed(2)))].sort((p,q)=>p-q);
+ const dockA=[],dockF=[];WHJ.trs.forEach(tk=>[0,1,TRUCK_N-1].forEach(k=>(tk.far?dockF:dockA).push(WH.ad(...truckSpot(tk,k).t)[0])));
+ const uniq=v=>[...new Set(v.map(x=>+x.toFixed(2)))].sort((p,q)=>p-q),pk=far=>WH_PARK.filter((_,i)=>whParkFar(i)===far).map(p=>p[0]);
  line([[aOut,WH_DRIVE_D],[SA,WH_DRIVE_D],[SA,RF],[SA,RB]]);
- line(uniq([SA,SB,...lanes,...dockA,...WH_PARK.map(p=>p[0])]).map(a=>[a,RF]));
- line(uniq([SA,SB,...lanes]).map(a=>[a,RB]));
+ line(uniq([SA,SB,...lanes,...dockA,...pk(false)]).map(a=>[a,RF]));
+ line(uniq([SA,SB,...lanes,...dockF,...pk(true)]).map(a=>[a,RB]));     // (the far docks and their bays are off the back road)
  line([[SB,RF],[SB,RB]]);
  WHJ.graph={N,node,key}}
 // shortest route between two graph nodes (Dijkstra; ~70 nodes), as a list of [a,d] corners (straight runs merged)
@@ -107,8 +125,8 @@ function whStop(kind,o){const P=(a,d)=>WH.P(a,d);
  if(kind==='out'){const L=WHJ.L;return {id:'out',kind,p:L.fp,e:[WHJ.aOut,WH_DRIVE_D],y:RACK_TOP}}
  if(kind==='front'||kind==='back'){const a=WH.laneA(o.k),dd=WH.slotD(o.j)+(kind==='front'?-1.8:1.8);
   return {id:kind+o.k+'.'+o.j+'.'+o.l,kind,k:o.k,j:o.j,l:o.l,p:P(a,dd),e:[a,kind==='front'?WH_ROAD[0]:WH_ROAD[1]],y:whLevelY(o.l)}}
- if(kind==='tr'){const s=truckSpot(o.tk,o.i).t;return {id:'tr'+o.tk.dock+'.'+o.i,kind,tk:o.tk,i:o.i,p:s,e:[+WH.ad(...s)[0].toFixed(2),WH_ROAD[0]],y:0}}
- if(kind==='park'){const [a,d]=WH_PARK[o.i];return {id:'park'+o.i,kind,i:o.i,p:P(a,d),e:[a,WH_ROAD[0]],y:null}}}
+ if(kind==='tr'){const s=truckSpot(o.tk,o.i).t;return {id:'tr'+o.tk.dock+'.'+o.i,kind,tk:o.tk,i:o.i,p:s,e:[+WH.ad(...s)[0].toFixed(2),WH_ROAD[o.tk.far?1:0]],y:0}}
+ if(kind==='park'){const [a,d]=WH_PARK[o.i];return {id:'park'+o.i,kind,i:o.i,p:P(a,d),e:[a,WH_ROAD[whParkFar(o.i)?1:0]],y:null}}}
 function whStops(){const s=[whStop('out')];for(let k=0;k<WH_LN.n;k++)for(let j=0;j<WH_LN.slots;j++)for(let l=0;l<WH_LN.hi;l++)s.push(whStop('front',{k,j,l}),whStop('back',{k,j,l}));
  WHJ.trs.forEach(tk=>{for(let i=TRUCK_N-WH_TR_N;i<TRUCK_N;i++)s.push(whStop('tr',{tk,i}))});WH_PARK.forEach((_,i)=>s.push(whStop('park',{i})));return s}
 
@@ -173,7 +191,9 @@ function whNeedsFifo(tk){if(!whTrOpen(tk))return false;const left=tk.due-WHJ.t,s
  return WHJ.t-WHJ.lastOff>WH_IDLE||spots*WHJ.gap>left}
 function whTrucks(dt){
  if(WHJ.nextT!=null&&WHJ.t>=WHJ.nextT){const busy=WHJ.trs.filter(tk=>tk.ph!=='off'&&tk.ph!=='leave').length,free=WHJ.trs.filter(tk=>tk.ph==='off');
-  if(busy<WH_TR_MAX&&free.length){const tk=rnd(free);Object.assign(tk,{ph:'arrive',t:0,n:0,res:0,closing:false,short:0,off:TDIST,fifo:0,livn:0});tk.cabM.color.set(rnd(TRUCK_CAB));truckRacks(tk);tk.g.visible=true;
+  // (both walls get trailers: the next one goes to the side with fewer in, on a tie the other side from the last one)
+  if(busy<WH_TR_MAX&&free.length){const on=far=>WHJ.trs.filter(tk=>tk.ph!=='off'&&tk.ph!=='leave'&&!!tk.far===far).length,fs=[false,true].filter(far=>free.some(tk=>!!tk.far===far));
+   const side=fs.length<2?fs[0]:on(false)!==on(true)?on(true)<on(false):!WHJ.lastFar,tk=rnd(free.filter(tk=>!!tk.far===side));WHJ.lastFar=side;Object.assign(tk,{ph:'arrive',t:0,n:0,res:0,closing:false,short:0,off:TDIST,fifo:0,livn:0});tk.cabM.color.set(rnd(TRUCK_CAB));truckRacks(tk);tk.g.visible=true;
    WHJ.nextT=WHJ.t+whRand(WH_TR_GAP);whLog('arrive',{dock:tk.dock+1})}
   else WHJ.nextT=WHJ.t+3}
  // the dock door's roll-up shutter (whbuild.js): up while a trailer is backing in, at the dock or pulling out
@@ -199,14 +219,15 @@ function whJobsTick(){const rl=rackLine,J=[];if(!rl)return;
  if(!WHJ.outBusy&&(rl.L[5].r||rackHere(rl.L[4])))J.push({k:'out'});
  whDocked().filter(whNeedsFifo).sort((p,q)=>p.res-q.res||p.due-q.due).forEach(tk=>J.push({k:'pull',tk}));
  WHJ.jobs=J}
-// forklifts other than f busy with a FIFO pull (one is kept free for the outfeed while the line is sending racks)
+// forklifts other than f busy with a FIFO pull (one is always kept free for the outfeed: with far-dock runs a pull
+// takes ~30 s, so the first rack after a stop would wait that long; two while the racks come fast)
 const whPullers=f=>forks.filter(o=>o.wh&&o!==f&&o.job&&o.job.k==='pull').length;
 // claim a job for forklift f (it's empty and free); returns the job or null
 function whNextJob(f){
  for(const j of WHJ.jobs){
-  if(j.k==='out'&&!WHJ.outBusy&&!forks.some(o=>o.wh&&o!==f&&o.toks.includes('out'))){WHJ.outBusy=f; // (not while another still stands at the nose: it would wait on its spot)
+  if(j.k==='out'&&!WHJ.outBusy&&!(typeof fkLeaveOut==='function'&&fkLeaveOut(f))&&!forks.some(o=>o.wh&&o!==f&&o.toks.includes('out'))){WHJ.outBusy=f; // (not while another still stands at the nose: it would wait on its spot)
   return {k:'out',from:whStop('out')}}
-  if(j.k==='pull'&&whNeedsFifo(j.tk)&&whPullers(f)<(WHJ.t-WHJ.lastOff>WH_IDLE?WHF_N:WHF_N-(WHJ.gap<WH_GAP2?2:1))){const k=whOldest();if(k<0)continue;const ln=WHJ.stock[k];if(ln.lock||whTokHeld('L'+k,f))continue;const s=whPickSpot(ln);
+  if(j.k==='pull'&&whNeedsFifo(j.tk)&&whPullers(f)<(WHJ.t-WHJ.lastOff>WH_IDLE?WHF_N-1:WHF_N-(WHJ.gap<WH_GAP2?2:1))){const k=whOldest();if(k<0)continue;const ln=WHJ.stock[k];if(ln.lock||whTokHeld('L'+k,f))continue;const s=whPickSpot(ln);
    ln.lock=f;j.tk.res++;return {k:'pull',tk:j.tk,lane:k,from:whStop('front',{k,j:s.j,l:s.l})}}}
  return null}
 // where the rack on f's forks goes: a docked trailer (the one leaving first) or a storage lane; reserves it
@@ -236,7 +257,7 @@ function whDrop(f,st){const ld=f.load;if(!ld)return false;
 
 // ---------- forklifts ----------
 function whForks(L){const out=[];
- for(let i=0;i<WHF_N;i++){const f=forkliftModel();f.rk.ret.count=0;setFull(f.rk.full,0);f.rk.g.visible=false;
+ for(let i=0;i<Math.min(WHF_N,WH_PARK.length);i++){const f=forkliftModel();f.rk.ret.count=0;setFull(f.rk.full,0);f.rk.g.visible=false;
   Object.assign(f,{kind:'wh',wh:1,ctl:'ai',id:i,steps:[],k:0,t:0,hold:[],job:null,plan:null,load:null,toks:[],seq:i,stop:null,x:0,z:0,hd:0,cy:WHF_CAR0,wait:0,blockT:0});
   whPark(f,i);out.push(f)}
  return out}
@@ -274,8 +295,13 @@ function whTry(f,T,acts){const tok=whTok(T);if(whTokHeld(tok,f)){f.blockT++;f.bl
 // may f drive step k now? Not while any of that step's footprint overlaps what a forklift that set off EARLIER still
 // holds (its road ahead, or where it stands). Earlier legs go first, so nobody ever waits on someone waiting for them.
 function whGate(f){const mine=f.hold.filter(h=>h.k===f.k);if(!mine.length)return true;
+ if(typeof fkGate==='function'&&!fkGate(mine.map(h=>h.s)))return false; // the player's forklift (fkplay.js) is in the way of this step
  for(const o of forks){if(o===f||!o.wh)continue;for(const h of o.hold){if(h.q>=f.seq)continue;for(const m of mine)if(whHit(h.s,m.s)){f.blockBy=o.id;return false}}}
  return true}
+// a free parking bay for f (nobody else's, the player's truck included): its own one (f.id) if that's free and on the
+// side wanted (far: true / false / null = either), else the first free one there (near bays first, from the outfeed end)
+function whFreePark(f,far){const used=forks.filter(o=>o.wh&&o!==f).map(o=>o.park),ok=i=>!used.includes(i)&&(far==null||whParkFar(i)===far);
+ if(f.id>=0&&f.id<WH_PARK.length&&ok(f.id))return f.id;for(let i=0;i<WH_PARK.length;i++)if(ok(i))return i;return -1}
 // what to do at a stop now: {T: stop or a function giving it when the leg starts, acts} for the next leg, or null to
 // wait. Claims (a job, a lane, a trailer spot) are made once here and kept until the leg starts (f.plan).
 const W_PICK=T=>[{act:'pick'},{lift:T.y-.06+.12}],W_DROP=T=>[{lift:T.y-.06},{act:'drop'},{lift:T.y-.11}];
@@ -286,25 +312,25 @@ function whPlan(f){
  if(f.job&&!f.job.got)return {T:f.job.from};
  if(f.job){whJobDone(f,f.job);f.job=null}
  const j=whNextJob(f);if(j){f.job=j;return {T:j.from}}
- if(f.stop.kind!=='park'){const used=forks.filter(o=>o.wh&&o!==f).map(o=>o.park);let i=f.id;if(used.includes(i))i=[0,1,2].find(x=>!used.includes(x));
-  if(WHJ.t-WHJ.lastOff<=WH_IDLE)i=[0,1,2].find(x=>!used.includes(x)); // the line is sending racks: wait in the bay nearest the outfeed
-  f.park=i;
+ if(f.stop.kind!=='park'){let i=whFreePark(f,false);if(i<0)i=whFreePark(f,null);
+  if(WHJ.t-WHJ.lastOff<=WH_IDLE){const u=forks.filter(o=>o.wh&&o!==f).map(o=>o.park),j=WH_PARK.findIndex((_,x)=>!whParkFar(x)&&!u.includes(x));if(j>=0)i=j} // the line is sending racks: wait in the bay nearest the outfeed
+  if(i<0)return null;f.park=i;
   return {T:whStop('park',{i})}}
  return null}
-// drive (loaded) to the free parking bay nearest the dock of trailer stop T and wait there; keeps f.plan
+// drive (loaded) to the free parking bay nearest the dock of trailer stop T (on that trailer's wall) and wait there; keeps f.plan
 function whStage(f,T){const used=forks.filter(o=>o.wh&&o!==f).map(o=>o.park);let b=-1,bd=1e9;
- const fa=WH.ad(f.x,f.z)[0];WH_PARK.forEach((q,i)=>{if(used.includes(i))return;const d=Math.abs(q[0]-T.e[0])+((q[0]-T.e[0])*(fa-T.e[0])<0?12:0);if(d<bd){bd=d;b=i}}); // the near side of its door: no crossing in front of it
+ const fa=WH.ad(f.x,f.z)[0],far=T.e[1]>WH_D/2;WH_PARK.forEach((q,i)=>{if(used.includes(i)||whParkFar(i)!==far)return;const d=Math.abs(q[0]-T.e[0])+((q[0]-T.e[0])*(fa-T.e[0])<0?12:0);if(d<bd){bd=d;b=i}}); // the near side of its door: no crossing in front of it
  if(b<0)return false;
  const st=whStop('park',{i:b});if(!whTry(f,st,[]))return false;f.park=b;whLog('stage',{f:f.id,i:b});return true}
 // does the forklift holding what f wants wait (maybe through others) for something f holds?
 function whCycle(f){let o=f,seen=new Set();
- for(let n=0;n<WHF_N+1;n++){const w=o.want;if(!w)return false;const h=forks.find(x=>x.wh&&x!==o&&x.toks.includes(w));if(!h)return false;
+ for(let n=0;n<forks.length+1;n++){const w=o.want;if(!w)return false;const h=forks.find(x=>x.wh&&x!==o&&x.toks.includes(w));if(!h)return false;
   if(h===f)return true;if(seen.has(h))return false;seen.add(h);o=h}
  return false}
 // back out of the way to a parking bay (empty: drop the job; loaded: keep the rack and its trailer spot, give back a lane)
 function whYield(f){if(!f.load)whCancel(f);
  else if(f.job&&f.job.lane!=null&&WHJ.stock[f.job.lane]&&WHJ.stock[f.job.lane].lock===f&&f.job.k!=='pull'){WHJ.stock[f.job.lane].lock=null;f.job.lane=null}
- const used=forks.filter(o=>o.wh&&o!==f).map(o=>o.park);let i=f.id;if(used.includes(i))i=[0,1,2].find(x=>!used.includes(x));f.park=i;
+ let i=whFreePark(f,false);if(i<0)i=whFreePark(f,null);if(i<0){f.plan=null;return}f.park=i;
  f.plan={T:whStop('park',{i})};whLog('yield',{f:f.id,load:!!f.load})}
 // give up a pull whose trailer has gone before the rack was picked (unlock the lane, free the trailer spot)
 function whCancel(f){const j=f.job;if(!j)return;if(j.k==='pull'){WHJ.stock[j.lane].lock=null;if(j.tk)j.tk.res=Math.max(0,j.tk.res-1)}
@@ -332,15 +358,17 @@ function whFork(f,dt){
   else if(f.gk!==f.k&&!whGate(f)){f.blockT++}                                              // wait for an earlier forklift
   else{f.gk=f.k;const want=Math.atan2(dx,dz)+(s.rev?Math.PI:0),da=((want-f.hd)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
    f.turning=Math.abs(da)>.03;
-   if(!whLeadAhead(f,s.rev,f.turning)){
-    if(f.turning)f.hd+=Math.sign(da)*Math.min(Math.abs(da),WHF_TURN*dt);
-    else{f.hd=want;const v=Math.min(d,(s.rev?WHF_VR:WHF_V)*dt);f.x+=dx/d*v;f.z+=dz/d*v}}
+   if(!whLeadAhead(f,s.rev,f.turning)){let nh=f.hd,nx=f.x,nz=f.z;
+    if(f.turning)nh+=Math.sign(da)*Math.min(Math.abs(da),WHF_TURN*dt);
+    else{nh=want;const v=Math.min(d,(s.rev?WHF_VR:WHF_V)*dt);nx+=dx/d*v;nz+=dz/d*v}
+    if(typeof fkBlocks==='function'&&fkBlocks(f,nx,nz,nh))f.wait+=dt; // would touch the player's forklift (fkplay.js): wait
+    else{f.hd=nh;f.x=nx;f.z=nz}}
    else f.wait+=dt}}
  if(f.srcTok&&f.k>=1){if(f.srcTok!==whTok(f.dest))f.toks=f.toks.filter(t=>t!==f.srcTok);f.srcTok=null} // backed out of where it was
  if(f.k>=f.steps.length){f.stop=f.dest;f.hold=[{s:whPose(f.x,f.z,f.hd),k:-1,q:f.seq}];f.turning=false}
 }
 // is the lead standing within WHF_LEAD m of where this forklift is going?
-function whLeadAhead(f,rev,turning){if(typeof player==='undefined'||!player)return false;
+function whLeadAhead(f,rev,turning){if(typeof player==='undefined'||!player||(typeof FK!=='undefined'&&FK.on))return false; // (forklift driver role: the lead is on a forklift, fkBlocks instead)
  const px=player.position.x-f.x,pz=player.position.z-f.z;
  if(turning)return Math.hypot(px,pz)<WHF_RT+.3;
  const u=[Math.sin(f.hd)*(rev?-1:1),Math.cos(f.hd)*(rev?-1:1)],al=px*u[0]+pz*u[1],lat=Math.abs(px*u[1]-pz*u[0]);
@@ -356,10 +384,10 @@ function whReset(){WHJ.R=R;Object.assign(WHJ,{seq:0,t:0,jobs:[],outBusy:null,las
  WHJ.nextT=whRand(WH_TR_FIRST);whLastPull=null;
  WHJ.trs.forEach(tk=>{Object.assign(tk,{ph:'off',t:0,n:0,res:0,closing:false,off:TDIST});tk.g.visible=false;truckRacks(tk)});
  whStockReset();
- let i=0;for(const f of forks)if(f.wh){f.park=i;whPark(f,i);i++}}
+ let i=0;for(const f of forks)if(f.wh&&f.ctl!=='player'&&i<WH_PARK.length){f.park=i;whPark(f,i);i++}} // (the player's truck: fkplay.js places it)
 // for the HUD / report card (render.js, main.js): see the brief
 function whStatus(){if(!WHJ.L)return null;
  const ds=whDocked().sort((p,q)=>p.due-q.due),tr=tk=>{const fifo=whNeedsFifo(tk)||forks.some(f=>f.wh&&f.job&&f.job.k==='pull'&&f.job.tk===tk),live=WHJ.t-WHJ.lastOff<=WH_IDLE;
-  return {door:tk.dock+1,n:tk.n,cap:WH_TR_N,left:Math.max(0,tk.due-WHJ.t),mode:fifo?(live?'both':'fifo'):'live'}};
- return {stock:whCount(),cap:WH_LN.n*WH_LN.slots*WH_LN.hi,trailer:ds.length?tr(ds[0]):null,trailers:ds.map(tr),
+  return {door:tk.dock+1,side:tk.far?'far':'near',n:tk.n,cap:WH_TR_N,left:Math.max(0,tk.due-WHJ.t),mode:fifo?(live?'both':'fifo'):'live'}};
+ return {stock:whCount(),cap:WH_CAP,trailer:ds.length?tr(ds[0]):null,trailers:ds.map(tr),
   next:WHJ.nextT==null?null:Math.max(0,WHJ.nextT-WHJ.t),shipped:WHJ.shipped,stored:WHJ.stored,pulled:WHJ.pulled,short:WHJ.short,live:WHJ.live,full:WHJ.full}}

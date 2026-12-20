@@ -26,10 +26,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 .hud{position:absolute;pointer-events:none;font-size:14px}
 .box{background:#0d0f11d9;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
-/* HUD size scales with the window (Dec 20 2026): 28.5px text at ~1920 wide / ~900+ tall (Justin's monitor, unchanged),
-   about 18px (63%) at 1280x720, never under 13px; the short-window term keeps it small when the stage is short.
-   Everything else (width, gaps, padding, tracks, stripe) is in em, so it shrinks with the text. */
-.tl{top:10px;right:10px;width:min(21.05em,34%);display:grid;gap:.35em;font-size:clamp(13px,min(1.64vw - 3px,3.5vh - 3px),28.5px)} /* halfway between 20px / 420px and the doubled 40px / 840px, then 5% smaller (Justin, Dec 20 2026): 28.5px / 600px at full size; on the right */
+/* HUD size is locked to the screen (Dec 20 2026, Justin: "lock to a certain size dependent on the monitor"): it is drawn for a
+   1920x880 game view and scaled as one picture by --hs (scene.js fit(): the smaller of view width/1920 and height/880), so it
+   covers the same share of the screen on every monitor. Everything is in em off that one font size. */
+.tl{top:10px;right:10px;width:21.05em;display:grid;gap:.35em;font-size:calc(28.5px*var(--hs,1))} /* halfway between 20px / 420px and the doubled 40px / 840px, then 5% smaller (Justin, Dec 20 2026): 28.5px / 600px at full size; on the right */
 .tl .box{padding:.49em .67em;border-radius:.39em}.tl .track{height:.88em;border-radius:.42em}
 .m span{display:flex;justify-content:space-between;color:var(--dim);font-weight:600}
 .m b{color:var(--ink)}
@@ -45,7 +45,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .wu p.wuline{font-size:22px;font-style:italic;color:#ffd7cf;margin-bottom:6px}
 .card .firedLine{font-family:Bungee,sans-serif;font-size:34px;color:var(--red);margin:6px 0 10px;text-align:center}
 .card .defBy{font-size:14px;opacity:.85;margin:-4px 0 10px}
-.tr{top:10px;left:10px;width:min(21.05em,34%);display:grid;gap:.35em;font-size:clamp(13px,min(1.64vw - 3px,3.5vh - 3px),28.5px)} /* same size as the other side, scales with the window the same way (Justin Dec 20 2026); on the left */
+.tr{top:10px;left:10px;width:21.05em;display:grid;gap:.35em;font-size:calc(28.5px*var(--hs,1))} /* same size as the other side, scales with the window the same way (Justin Dec 20 2026); on the left */
 .tr .al{padding:.49em .67em;border-radius:.35em;border-inline-start-width:max(4px,.25em)}
 .al{padding:6px 10px;border-radius:8px;background:#0d0f11d9;border-inline-start:5px solid var(--red);font-weight:600}
 /* in a mini-game close-up both HUD sides lose their dark backdrop so they don't hide the bottles (Justin, Dec 20 2026);

@@ -14,8 +14,8 @@
 // Door coords, like the side door's: P2(a,b) = a metres along the wall, b metres in (negative = outside).
 
 const FD_W=1.4,FD_H=2.55,FD_ANG=1.35;  // front door clear opening (m), how far it swings open (rad)
-const LOT_A=17,LOT_B0=-6.2,LOT_B1=-27;   // parking lot: a = -LOT_A..LOT_A along the wall, b from LOT_B0 out to LOT_B1
-const STALL=2.7,ROW_A=[-8,-13],ROW_B=[-19.5,-24.5]; // stall width; the two rows (b ranges), the drive aisle between them
+const LOT_A=17,LOT_B0=-6.2,LOT_B1=-27,PAVE_A=19.6,PAVE_B1=-28.2;   // parking lot: a = -LOT_A..LOT_A along the wall, b from LOT_B0 out to LOT_B1
+const STALL=2.7,ROW_A=[-8,-13],ROW_B=[-19.5,-24.5],LOT_END=19; // stall width; the two rows (b ranges), the drive aisle between them
 const MY_STALL=[-5.65,-22];              // the lead's car: a, b (row B, nose to the building)
 const INKEY='shiftlead.intro';
 const INTRO={on:false,t:0,ph:'',seen:false,h:5.45,then:null,w:null,inside:0,shake:0,camP:null,camL:null,hum:null,stepS:1,fade:null};
@@ -135,20 +135,27 @@ function buildLot(){const fr=HALL.front;LOT.lights=[];LOT.pools=[];if(!fr)return
   const p=new T.Mesh(new T.PlaneGeometry(ax?wa:wb,ax?wb:wa),m);p.rotation.x=-Math.PI/2;p.position.set(cx,y,cz);p.receiveShadow=true;
   if(uv){const a=p.geometry.attributes.position,u=p.geometry.attributes.uv;for(let k=0;k<a.count;k++)u.setXY(k,(cx+a.getX(k))/7,(-cz+a.getY(k))/7);u.needsUpdate=true}
   g.add(p);return p};
- flat(-LOT_A,LOT_A,LOT_B0,LOT_B1,YG,L.pave,true);
+ flat(-PAVE_A,PAVE_A,LOT_B0,PAVE_B1,YG,L.pave,true); // asphalt fills the whole rectangle the lamp posts mark out (Justin, Dec 20 2026: no grass round the poles)
  flat(-2.2,2.2,-3.5,LOT_B0-1.4,YG+.004,L.walk);                         // the walkway from the lot to the steps
  for(let a=-1.5;a<=1.51;a+=.6)flat(a-.18,a+.18,ROW_A[0],ROW_A[1],YG+.008,L.line); // crosswalk through row A
  const lineAt=[];for(let k=0;k<7;k++){const a=1.6+k*STALL;if(a<=LOT_A)lineAt.push(a,-a)}
  for(const a of lineAt){if(Math.abs(a)>1.7)flat(a-.06,a+.06,ROW_A[0],ROW_A[1],YG+.008,L.line);flat(a-.06,a+.06,ROW_B[0],ROW_B[1],YG+.008,L.line)}
  for(const b of[ROW_A[0],ROW_B[1]])flat(-LOT_A+.4,LOT_A-.4,b-.06,b+.06,YG+.008,L.line);
  // lamp posts: tall poles with a head over the lot; a warm pool of light under each when it's dark
+ // arm = [along the wall, out from it]: the head hangs off the pole that way, over the lot
  const lamp=(a,b,arm)=>{const [x,z]=P2(a,b),H=7.2,o=new T.Mesh(new T.CylinderGeometry(.08,.12,H,10),L.pole);o.position.set(x,YG+H/2,z);o.castShadow=true;g.add(o);
-  const [hx2,hz2]=P2(a,b+arm),hd=new T.Mesh(new T.BoxGeometry(.7,.16,.7),L.head);hd.position.set(hx2,YG+H,hz2);g.add(hd);
-  const am=new T.Mesh(new T.BoxGeometry(.06,.06,Math.abs(arm)+.1),L.pole);const [mx,mz]=P2(a,b+arm/2);am.position.set(mx,YG+H-.02,mz);am.rotation.y=fr.faceIn;g.add(am);
+  const [hx2,hz2]=P2(a+arm[0],b+arm[1]),hd=new T.Mesh(new T.BoxGeometry(.7,.16,.7),L.head);hd.position.set(hx2,YG+H,hz2);g.add(hd);
+  const am=new T.Mesh(new T.BoxGeometry(.06,.06,Math.hypot(arm[0],arm[1])+.1),L.pole);const [mx,mz]=P2(a+arm[0]/2,b+arm[1]/2);am.position.set(mx,YG+H-.02,mz);am.rotation.y=fr.faceIn+(arm[0]?Math.PI/2:0);g.add(am);
   const lit=new T.Mesh(new T.BoxGeometry(.56,.02,.56),lampM);lit.position.set(hx2,YG+H-.09,hz2);g.add(lit);LOT.lights.push(lit);
   const gl=glowSprite('#ffd7a0',1.4);gl.position.set(hx2,YG+H-.3,hz2);g.add(gl);LOT.lights.push(gl);
   const pl=new T.Mesh(new T.PlaneGeometry(12,12),L.pool);pl.rotation.x=-Math.PI/2;pl.position.set(hx2,YG+.006,hz2);g.add(pl);LOT.pools.push(pl)};
- lamp(-8.4,-13.6,.8);lamp(8.4,-13.6,.8);lamp(-12.4,-19,-.8); /* moved down the row off the lead's car (Justin: its light sat on the car) */lamp(8.4,-19,-.8);lamp(-3.2,-4.4,0);
+ // Justin, Dec 20 2026: the poles stood in the stalls; now they're all outside the parking spaces: on the grass past both
+ // ends of the stall rows (LOT_END, beside each row's middle), along the lot's far edge behind row B, on the strip
+ // between the building and row A, and the one beside the walkway. None in a stall, the aisle, the crosswalk, the
+ // walkway or the lead's walk from his car.
+ for(const s of[-1,1]){lamp(s*LOT_END,(ROW_A[0]+ROW_A[1])/2,[-s*.9,0]);lamp(s*LOT_END,(ROW_B[0]+ROW_B[1])/2,[-s*.9,0]);
+  lamp(s*9,-27.6,[0,.9]);lamp(s*9,LOT_B0-.6,[0,-.9])}
+ lamp(-3.2,-4.4,[0,0]);
  {const [px,pz]=P2(0,-2.2),pl=new T.Mesh(new T.PlaneGeometry(6,6),L.pool);pl.rotation.x=-Math.PI/2;pl.position.set(px,.012,pz);g.add(pl);LOT.pools.push(pl);LOT.lights.push(fr.doorGlow)} // under the canopy (on the landing)
  // parked cars (seeded: the same every time), the lead's in its stall, the stall beside it and the crosswalk kept clear
  let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};

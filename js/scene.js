@@ -21,7 +21,7 @@ scene.add(sun);
 // ResizeObserver, which runs AFTER the frame is drawn: resizing clears the canvas, so the page showed an empty
 // (black) frame for a moment. That was the flicker bug.
 let fitW=0,fitH=0;
-function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===fitW&&h===fitH))return;fitW=w;fitH=h;ren.setSize(w,h,false);fxSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()} // fxSize: the bloom buffers (parts.js)
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===fitW&&h===fitH))return;fitW=w;fitH=h;stage.style.setProperty('--hs',Math.min(w/1920,h/880).toFixed(4));ren.setSize(w,h,false);fxSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()} // fxSize: the bloom buffers (parts.js)
 
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
 const mat=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.15},o));
@@ -176,8 +176,8 @@ function buildForest(open,alongX,sg,wl){
  // open door straight out through the woods (the trucks pull straight out and back straight in)
  const CRT=30,LW=5.5,u0=Math.min(...open)-7,u1=Math.max(...open)+7,uv=(x,z)=>[alongX?x:z,sg*((alongX?z:x)-wl)];
  const road=(x,z,m)=>{const [u,v]=uv(x,z);if(v<-1)return false;return v<CRT+m&&u>u0-m&&u<u1+m||open.some(o=>Math.abs(u-o)<LW+m)};
- // the parking lot in front of the front entrance (intro.js LOT_A / LOT_B1): no trees on it
- const lotIn=(x,z,m)=>{if(!fr)return false;const dx=x-fr.x,dz=z-fr.z,a=dx*fr.t[0]+dz*fr.t[1],b=dx*fr.n[0]+dz*fr.n[1];return Math.abs(a)<LOT_A+m&&b<1&&b>LOT_B1-m};
+ // the parking lot in front of the front entrance (intro.js PAVE_A / PAVE_B1, the paved rectangle): no trees on it
+ const lotIn=(x,z,m)=>{if(!fr)return false;const dx=x-fr.x,dz=z-fr.z,a=dx*fr.t[0]+dz*fr.t[1],b=dx*fr.n[0]+dz*fr.n[1];return Math.abs(a)<PAVE_A+m&&b<1&&b>PAVE_B1-m};
  const outside=(x,z)=>Math.hypot(Math.max(H.x0-x,x-H.x1,0),Math.max(H.z0-z,z-H.z1,0));
  // paved apron round the building, the truck court and the lanes out past the trees (a dashed yellow line down each)
  // (asphalt texture in world units, a 7 m tile, so every patch of paving lines up and keeps the same grain size)

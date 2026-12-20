@@ -27,7 +27,7 @@ sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0003;sun.shadow.normalBias=.
 const FX={on:false};
 // half-float targets need EXT_color_buffer_float, or the screen would stay black with no error
 try{if(ren.extensions.get('EXT_color_buffer_float')&&T.EffectComposer&&T.RenderPass&&T.UnrealBloomPass&&T.ShaderPass&&T.GammaCorrectionShader){
- const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType};
+ const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType,stencilBuffer:true}; // stencilBuffer: r128 then gives the target a 24-bit depth buffer (DEPTH24_STENCIL8) instead of 16-bit, which let the grass 5 cm under the parking lot show through it (Dec 20 2026)
  const rt=ren.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(4,4,o):new T.WebGLRenderTarget(4,4,o);
  const c=new T.EffectComposer(ren,rt);c.addPass(new T.RenderPass(scene,cam));
  const bl=new T.UnrealBloomPass(new T.Vector2(512,512),.16,.3,.93);c.addPass(bl);

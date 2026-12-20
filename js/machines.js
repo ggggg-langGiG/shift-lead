@@ -299,10 +299,10 @@ function gloveBoxTex(){return canvasTex(128,256,(g,w,h)=>{g.fillStyle='#eef2f7';
 function mVis(g,s,i,o){
  g.rotation.y=stRot(i);const K=kit(g);
  for(const x of[-2.05,2.05]){K.box(.12,2.3,.12,M.steel,x,1.15,-.55);K.box(.22,.012,.22,M.steelDk,x,.006,-.55)}
- K.box(4.4,.32,1.15,M.steel,0,2.46,-.1);K.box(3.9,.02,.12,glow('#aab3bc'),0,2.29,.25);          // hood with a (dimmed) light strip under it
+ K.box(4.4,.32,1.15,M.steel,0,2.46,-.1);          // hood (its light strip is gone: Justin, Dec 20 2026, it read as a bright line across the top of the window)
  // the backlit panel: a soft light box, not a flat white square (Justin, Dec 20 2026: after the hall went darker it read as
  // a hard white square and the clear jugs melted into it). A diffuser lit brightest in the middle, falling off to dimmer
- // edges, faint diffuser ribs, a dark gasket and a steel frame; tone-mapped like everything else so it sits in the darker
+ // edges (no diffuser ribs: Justin, Dec 20 2026, the lines showed on the window), a dark gasket and a steel frame; tone-mapped like everything else so it sits in the darker
  // hall, cool grey-blue so the jugs' pale rims and ribs show against it.
  K.box(4.0,1.3,.14,M.steel,0,1.6,-.55);
  {const tx=canvasTex(512,160,(c,w,h)=>{
@@ -310,7 +310,6 @@ function mVis(g,s,i,o){
    c.fillStyle=r;c.fillRect(0,0,w,h);
    const v=c.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(20,26,34,.35)');v.addColorStop(.18,'rgba(20,26,34,0)');v.addColorStop(.82,'rgba(20,26,34,0)');v.addColorStop(1,'rgba(20,26,34,.4)');
    c.fillStyle=v;c.fillRect(0,0,w,h);
-   c.fillStyle='rgba(60,70,82,.07)';for(let x=0;x<w;x+=16)c.fillRect(x,0,2,h); // diffuser ribs
    c.strokeStyle='#22272d';c.lineWidth=7;c.strokeRect(3.5,3.5,w-7,h-7)});        // gasket
   const lb=new T.MeshBasicMaterial({map:tx,color:new T.Color(1.05,1.08,1.16)});K.box(3.85,1.18,.02,lb,0,1.6,-.47)}
  K.box(4.1,.1,.5,M.steel,0,.78,-.3);for(const x of[-1.4,0,1.4])K.box(.06,.73,.06,M.steel,x,.365,-.3);

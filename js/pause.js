@@ -44,6 +44,7 @@ function gfxAutoTick(ms,ok){if(SET.gfx!=='auto'||GA.done)return;
 // one-time hint when the browser draws without the graphics card (software: SwiftShader etc.); shiftlead.gpuhint = shown
 const GHKEY='shiftlead.gpuhint';let ghDone=!GPU_SOFT;
 function gpuHint(){if(ghDone||!BOOT.done||TITLE.on||INTRO.on)return; // after clock-in only: on the start screen it covered the card's bottom
+ if(!GPU_SOFT&&!GPU_IGP){ghDone=true;return} // on the graphics card already: nothing to say
 ghDone=true;
  try{if(localStorage.getItem(GHKEY))return;localStorage.setItem(GHKEY,'1')}catch(e){}
  const d=document.createElement('div');d.id='gpuHint';d.setAttribute('role','alert');
@@ -57,7 +58,11 @@ ghDone=true;
   :br==='Chrome'?'in <code>chrome://settings/system</code> turn on "Use Graphics Acceleration When Available"'
   :'turn on hardware / graphics acceleration in its settings';
  const win=/Windows/.test(ua)?`Windows Settings → System → Display → Graphics → ${br==='Your Browser'?'your browser':br} → High Performance, and `:'';
- d.innerHTML=`<b style="color:#ffd21f">${br} Isn't Using Your Graphics Card</b>, so the game will run slow.<br>Fix: ${win}${how}. Then restart ${br==='Your Browser'?'the browser':br}. (Click to close.)`;
+ // built-in Intel / AMD graphics (Justin, Dec 20 2026: his RTX 4050 laptop ran the game on the motherboard's graphics).
+ // A web page can't pick the card itself (powerPreference is only a request), so tell them how to make the browser use it.
+ const brn=br==='Your Browser'?'your browser':br;
+ if(!GPU_SOFT)d.innerHTML=`<b style="color:#ffd21f">${br} Is Using Built-In Graphics (${GPU_N})</b>, not your graphics card, so the game will run slow.<br>If this computer has an NVIDIA or AMD card: ${/Windows/.test(ua)?`Windows Settings → System → Display → Graphics → ${brn} → Options → High Performance (pick the NVIDIA / AMD card). Or NVIDIA Control Panel → Manage 3D Settings → Program Settings → ${brn} → High-Performance NVIDIA Processor. `:''}Plug the laptop in, then quit ${brn} fully (also from the tray by the clock) and open it again. Still not? Laptops with a GPU switch: set it to the NVIDIA / discrete GPU only (NVIDIA Control Panel → Manage Display Mode, or the maker's app). Press F in game to check which card it's on. (Click to close.)`;
+ else d.innerHTML=`<b style="color:#ffd21f">${br} Isn't Using Your Graphics Card</b>, so the game will run slow.<br>Fix: ${win}${how}. Then restart ${br==='Your Browser'?'the browser':br}. (Click to close.)`;
  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),25000)}
 function gfxApply(){const q=gfxLvl(),dpr=window.devicePixelRatio||1;
  ren.setPixelRatio(q==='high'?Math.min(2,dpr):q==='med'?Math.min(1.25,dpr):Math.min(1,dpr)*.8);

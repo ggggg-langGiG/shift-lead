@@ -58,24 +58,39 @@ function buildEyeText(){const L=dockInfo,e=watchers[0];if(!L||!e)return;
  // side of it on one line, at the height the eye hits: "The Eye Is" [the eye] "Always Watching". gapH: half the patch
  // the eye covers, plus a margin. The whole line is slid along the wall if it would run off an end.
  const er=.62*EYE_K*H.distanceTo(C)/E.distanceTo(C),gapH=er+.45,cap=EYE_TXT.cap;
- const L1=stencilLine('eye1','The Eye Is'),L2=stencilLine('eye2','Always Watching');
  const yb=Math.max(6.4,Math.min(HH-1.2-cap,H.y-cap/2)); // baseline: capitals centred on the hit point (above the doors and racks, under the roof)
  const nx=alongX?0:-sg,nz=alongX?-sg:0,ru=alongX?nz:-nx; // ru: which way "right" runs along the wall (u), seen from inside
  // Justin (Dec 20 2026): from the washer the yellow wall columns stood in front of "Always Watching". The columns stand
  // .455 m in front of the painted face, so each one hides a strip of wall as seen from the washer (projected from C):
- // the words must keep clear of those strips. First choice: split round the eye (full size, then 85%); otherwise the
- // whole line left of the eye (as seen from inside), shrunk as far as needed (down to 50%).
+ // the words must keep clear of those strips. Choices, in order: split round the eye (full size, then 85%); the two
+ // halves stacked on one side of the eye ("The Eye Is" over "Always Watching", the bigger of the two sides, at least
+ // 60%); the whole line left of the eye (as seen from inside), shrunk as far as needed (down to 50%).
+ // Then (Justin, Dec 20 2026: "a yellow pole in front of the wall where it says the eye is always watching ... get that
+ // taken out"): any column whose strip still crosses the words is taken out (column, base plate, collider; scene.js
+ // keeps their parts in dockInfo.pilObj), and the words are placed again with the wall it freed.
  const u=alongX?H.x:H.z,w0=L.lo+1.5,w1=L.hi-1.5,cn2=alongX?C.z:C.x,dC=Math.abs(face-cn2),cu=alongX?C.x:C.z,f=dC/Math.max(.5,dC-.455);
- const blk=(L.pil||[]).map(p=>[cu+(p-cu)*f-.275*f-.35,cu+(p-cu)*f+.275*f+.35]);
- const clear=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b);return lo>=w0&&hi<=w1&&blk.every(([p,q])=>hi<p||lo>q)};
- const LF=stencilLine('eye0','The Eye Is Always Watching');
- const put=(Ln,uc,k)=>{const yc=yb+(Ln.base-.5)*Ln.h*k,[x,z]=alongX?[uc,face]:[face,uc];wallPlane(Ln.tex,Ln.w*k,Ln.h*k,x,yc,z,nx,nz,{roughness:.95})};
- let how='';
- for(const k of[1,.85])if(!how&&clear(u-ru*gapH,u-ru*(gapH+L1.w*k))&&clear(u+ru*gapH,u+ru*(gapH+L2.w*k))){
-  put(L1,u-ru*(gapH+L1.w*k/2),k);put(L2,u+ru*(gapH+L2.w*k/2),k);how='split '+k}
- if(!how){let k=1;for(;k>.5;k-=.05)if(clear(u-ru*gapH,u-ru*(gapH+LF.w*k)))break;
-  put(LF,u-ru*(gapH+LF.w*k/2),k);how='left '+k.toFixed(2)}
- EYE_TXT.at={u,how,blk,hit:[+H.x.toFixed(2),+H.y.toFixed(2),+H.z.toFixed(2)],yb,gapH,C:C.toArray(),w:[L1.w,L2.w,LF.w]}}
+ const strip=p=>[cu+(p-cu)*f-.275*f-.35,cu+(p-cu)*f+.275*f+.35];
+ const L1=stencilLine('eye1','The Eye Is'),L2=stencilLine('eye2','Always Watching'),LF=stencilLine('eye0','The Eye Is Always Watching');
+ const SP=1.6; // stacked: baseline to baseline, in capitals (the top line's drips stay clear of the bottom line's letters)
+ const plan=pil=>{const blk=pil.map(strip),clear=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b);return lo>=w0&&hi<=w1&&blk.every(([p,q])=>hi<p||lo>q)};
+  for(const k of[1,.85])if(clear(u-ru*gapH,u-ru*(gapH+L1.w*k))&&clear(u+ru*gapH,u+ru*(gapH+L2.w*k)))
+   return {how:'split '+k,blk,put:[[L1,u-ru*(gapH+L1.w*k/2),k,yb],[L2,u+ru*(gapH+L2.w*k/2),k,yb]],span:[[u-ru*gapH,u-ru*(gapH+L1.w*k)],[u+ru*gapH,u+ru*(gapH+L2.w*k)]]};
+  let st=null;for(const sd of[-1,1]){let k=1;for(;k>=.6-1e-9;k-=.02)if(clear(u+sd*ru*gapH,u+sd*ru*(gapH+L2.w*k)))break;if(k>=.6-1e-9&&(!st||k>st.k+1e-9))st={k,sd}}
+  if(st){const {k,sd}=st,ck=cap*k,b1=Math.max(6.4+ck*SP,Math.min(HH-1.2-ck,H.y+(ck*SP-ck)/2)),b2=b1-ck*SP,mid=w=>u+sd*ru*(gapH+L2.w*k/2);
+   return {how:'stacked '+(sd<0?'left ':'right ')+k.toFixed(2),blk,put:[[L1,mid(),k,b1],[L2,mid(),k,b2]],span:[[u+sd*ru*gapH,u+sd*ru*(gapH+L2.w*k)]]}}
+  let k=1;for(;k>.5;k-=.05)if(clear(u-ru*gapH,u-ru*(gapH+LF.w*k)))break;
+  return {how:'left '+k.toFixed(2),blk,put:[[LF,u-ru*(gapH+LF.w*k/2),k,yb]],span:[[u-ru*gapH,u-ru*(gapH+LF.w*k)]]}};
+ const cols=L.pilObj&&L.pilObj.length===(L.pil||[]).length?L.pilObj:(L.pil||[]).map(u=>({u}));
+ let pl=plan(cols.map(o=>o.u));
+ const hide=cols.filter(o=>{const [p,q]=strip(o.u);return pl.span.some(([a,b])=>Math.max(a,b)>=p&&Math.min(a,b)<=q)});
+ const cut=[];
+ for(const o of hide){if(!o.m||!o.c)continue; // (no parts recorded: leave it)
+  o.m.forEach(m=>{if(m.parent)m.parent.remove(m);m.geometry.dispose()});const i=colliders.indexOf(o.c);if(i>=0)colliders.splice(i,1);
+  const j=L.pil.indexOf(o.u);if(j>=0)L.pil.splice(j,1);cut.push(+o.u.toFixed(2))}
+ if(cut.length){if(typeof sun!=='undefined')sun.shadow.needsUpdate=true;pl=plan(L.pil)}
+ const put=(Ln,uc,k,b)=>{const yc=b+(Ln.base-.5)*Ln.h*k,[x,z]=alongX?[uc,face]:[face,uc];wallPlane(Ln.tex,Ln.w*k,Ln.h*k,x,yc,z,nx,nz,{roughness:.95})};
+ pl.put.forEach(a=>put(...a));
+ EYE_TXT.at={u,how:pl.how,blk:pl.blk,cut,span:pl.span,hit:[+H.x.toFixed(2),+H.y.toFixed(2),+H.z.toFixed(2)],yb,gapH,C:C.toArray(),w:[L1.w,L2.w,LF.w]}}
 
 // ---------- posters ----------
 // each: key, size (m), draw(ctx,W,H) on a canvas of 512 px per metre-ish

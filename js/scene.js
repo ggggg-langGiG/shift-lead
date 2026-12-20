@@ -380,7 +380,8 @@ function buildHall(rp){
   // the foundation wall under the floor, down to the yard outside (the hall floor is at dock height)
   // (its top sits 4 mm under the floor: at 0 it z-fought with the hall floor in the side doorway, the door "flicker")
   {const [x,z]=at((w.a+w.b)/2,w.c);bx(w.ax?w.b-w.a:.6,YD+.05,w.ax?.6:w.b-w.a,seamM,x,-(YD+.05)/2-.004,z)}
-  pil.forEach(u=>{const [x,z]=at(u,w.c+w.inn*.8);bx(.55,HH,.55,pilM,x,HH/2,z).castShadow=true;bx(.9,.06,.9,pilM,x,.03,z);colliders.push({minx:x-.5,maxx:x+.5,minz:z-.5,maxz:z+.5})});
+  if(robot)h.pilObj=[]; // the dock wall's columns' parts, so decor.js can take out one that stands in front of "The Eye Is Always Watching"
+  pil.forEach(u=>{const [x,z]=at(u,w.c+w.inn*.8),m=bx(.55,HH,.55,pilM,x,HH/2,z),b=bx(.9,.06,.9,pilM,x,.03,z),c={minx:x-.5,maxx:x+.5,minz:z-.5,maxz:z+.5};m.castShadow=true;colliders.push(c);if(robot)h.pilObj.push({u,m:[m,b],c})});
   const holes=[];
   if(robot)doors.forEach(d=>holes.push({u:d.u,w:4.6,y0:0,y1:4.8,door:d}));
   const sd=w.k===sdKey;
@@ -497,7 +498,7 @@ function buildHall(rp){
   for(let k=0;k<6;k++){const p=new T.Group();p.rotation.y=k*Math.PI/3;const b=new T.Mesh(bladeG,bladeM);b.position.x=2;b.rotation.x=.12;p.add(b);f.add(p)}
   fans.push(f)}
  buildWarehouse(); // the warehouse on the load end (whbuild.js): walls, roof, lights, columns, floor paint, dock doors, signs, WH.walk
- dockInfo={alongX,sg,dk,wl,P,lo,hi,doors,pil:h.pil}; // the dock wall's racks and cap pallets (plant.js buildDockWall)
+ dockInfo={alongX,sg,dk,wl,P,lo,hi,doors,pil:h.pil,pilObj:h.pilObj}; // the dock wall's racks and cap pallets (plant.js buildDockWall)
  // the woods round the plant, the yard and the truck roads: the factory's open doors and the warehouse's dock doors
  buildForest(doors.filter(d=>d.open).map(d=>d.u).concat(WH?WH.dockDoors.map(d=>d.u):[]),alongX,sg,wl);
  buildLot(); // the parking lot in front of the front entrance (intro.js)

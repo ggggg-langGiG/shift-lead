@@ -42,7 +42,7 @@ MINI.rej={
   const pusher=box(span-.1,.26,.06,mat('#ffc21a',{roughness:.5}),0,.3,.39); // push-back bar (rides just over the front rail)
   // a box of caps at the front
   const tray=box(.5,.12,.35,mat('#c9a16a'),-span/2+.1,.06,.6);
-  const capM=mat('#ff4a3d',{roughness:.45});
+  const capM=mat('#f4f6f7',{roughness:.45}); // new caps are white, like the full jugs on the floor (Justin, Dec 20 2026: they were red and read as pink)
   for(let k=0;k<6;k++){const c=new T.Mesh(capGeo7,capM);c.position.set(tray.position.x-.15+(k%3)*.15,.15,tray.position.z-.07+Math.floor(k/3)*.14);sc.add(c)}
   const g={i,n,b:[],t:0,msg:'',pusher,pushT:null};
   for(let k=0;k<n;k++){

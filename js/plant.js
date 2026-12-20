@@ -49,6 +49,9 @@ const ST_TOP=2.135,ST_N=7,ST_RUN=.30,ST_HALF=.82,ST_W=1.3,ST_FOOT=ST_HALF+(ST_N-
 // as far from the lane as fits, without the full walking gap. Last resort: ST_AFTER past the capper, sliding on until clear.
 const ST_AFTER=48; // map units (2.4 m) from the capper's middle (fallback only)
 const ST_GAP=1.4*20; // map units of clear floor kept between the reject lane's footprint and the stairs
+// ST_GAP_M: clear floor kept between the stairs and the machine on their other side (the capper on the Real line).
+// Justin, Dec 20 2026: the stairs go toward the capper corner, as close to it as this gap allows (was ST_GAP and halfway)
+const ST_GAP_M=.8*20;
 const stHalf=(o,d)=>(Math.abs(d[0])*o.hw+Math.abs(d[1])*o.hd)*20; // a footprint's half length along the belt, map units
 function stairSpot(D){const ri=IX.rej,or=stObj[ri];if(!or)return null;
  const sr=pp[ri],k0=segs.findIndex(g=>!g.bend&&sr>=g.s0-1e-6&&sr<=g.s0+g.len+1e-6);if(k0<0)return null;
@@ -62,9 +65,9 @@ function stairSpot(D){const ri=IX.rej,or=stObj[ri];if(!or)return null;
   return {eU:Math.abs(edge-sr),cU:Math.abs((edge+far)/2-sr),mU}};
  // the old spot's distance (radio batch rule, .8 m stairs): halfway from the lane to the downstream corner, clamped
  const dn=stretch(1),oD=(.4+.1)*20,oldU=(dn.mU>dn.eU&&lh+oD+2<=dn.eU-oD)?Math.min(Math.max(dn.cU/2,lh+oD+2),dn.eU-oD):null;
- const place=(dir,want)=>{const t=stretch(dir),lo=lh+ST_GAP+D,hi=Math.min(t.eU-D-1,t.mU-ST_GAP-D);
+ const place=(dir,want)=>{const t=stretch(dir),lo=lh+ST_GAP+D,hi=Math.min(t.eU-D-1,t.mU-ST_GAP_M-D);
   return lo>hi?null:sr+dir*Math.min(Math.max(want,lo),hi)};
- const up=place(-1,oldU!==null?oldU:stretch(-1).cU/2);if(up!==null)return up;
+ const up=place(-1,1e9);if(up!==null)return up; // upstream: as far from the lane (toward the capper) as fits
  const dw=place(1,oldU!==null?oldU:dn.cU/2);if(dw!==null)return dw;
  // no room for the walking gap on either side (the Real line preset: the lane is 1.4 m from the capper and 2.5 m from the
  // corner): the closest fit to the radio batch spot, between the lane and the corner, as far from the lane as fits

@@ -3,7 +3,13 @@
 // conveyors, fences...) is in parts.js and the machine models in machines.js; both load right after this file.
 // ---------- three setup ----------
 const stage=$('stage'),cv=$('cv');
-const ren=new T.WebGLRenderer({canvas:cv,antialias:true});
+const ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}); // ask for the graphics card, not the built-in Intel one
+// which GPU Chrome draws on (Dec 20 2026, permanent FPS boost): GPU = the renderer string, GPU_N = a short name for the
+// F readout, GPU_SOFT = no graphics card at all (software drawing), GPU_IGP = built-in / weak graphics (Auto starts at Medium)
+const GPU=(()=>{try{const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)):''}catch(e){return ''}})();
+const GPU_N=(()=>{const m=GPU.match(/ANGLE \(([^,]*),\s*([^,]*)/);return (m?m[2]:GPU).replace(/\(0x[0-9a-f]+\)|\((R|TM)\)/ig,'').replace(/Direct3D.*|vs_\d.*|OpenGL.*/i,'').replace(/\s+/g,' ').trim()||'Unknown GPU'})();
+const GPU_SOFT=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(GPU);
+const GPU_IGP=GPU_SOFT||(/intel|uhd|iris/i.test(GPU)&&!/nvidia|geforce|radeon|\barc\b/i.test(GPU));
 ren.setPixelRatio(Math.min(2,devicePixelRatio));
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.outputEncoding=T.sRGBEncoding;
@@ -948,10 +954,11 @@ const jug=(c,op,o)=>new T.MeshPhysicalMaterial(Object.assign({color:c,transparen
 // soft edges for the clear empties: where the surface turns away from you (the outline, the ribs' sides, the shoulder)
 // the plastic gets more solid and a little bluer-white, like real PET seen edge-on. No lines, just a fade.
 function jugEdge(m,a,c){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',
- `{float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.2);diffuseColor.a=mix(diffuseColor.a,${a.toFixed(2)},fr);
-  outgoingLight+=fr*vec3(${c.map(v=>v.toFixed(3)).join(',')});}
+ `{float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),1.6);diffuseColor.a=mix(diffuseColor.a,${a.toFixed(2)},fr);
+ outgoingLight+=fr*vec3(${c.map(v=>v.toFixed(3)).join(',')});
+ outgoingLight=mix(outgoingLight,vec3(.02,.045,.09),smoothstep(.62,.97,fr)*.6);} // soft dark outline right at the silhouette (Justin, Dec 20 2026: empties too see-through, give them a frame)
  #include <output_fragment>`)};m.customProgramCacheKey=()=>'jugEdge';return m}
-const bMat={e:jugEdge(jug('#5e9de8',.36),.88,[.05,.11,.24]),f:jug('#2a78dc',.8),dirty:mat('#7a5a2a',{roughness:.6}),
+const bMat={e:jugEdge(jug('#86bdf2',.42),.95,[.07,.13,.24]),f:jug('#2a78dc',.8),dirty:mat('#7a5a2a',{roughness:.6}),
  chemW:jug('#3f7fe0',.8,{emissive:'#0d2a5a'}),  // in the chemical wash: blue chemical foam
  chemR:jug('#35c2a8',.8,{emissive:'#0b3a32'}),  // in the chemical rinse: teal
  cap:mat('#f4f6f7',{roughness:.45}),oldCap:mat('#3d86d8',{roughness:.45}),

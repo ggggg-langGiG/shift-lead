@@ -83,7 +83,7 @@ const slt=mi=>ST[mi].k==='fill'?SLT_F:SLT_L;
 const CAP_USE=100/(FILL_RATE*LEN/2*.85);
 // quota: QUOTA / QUOTA_UP in config.js (the line racks about 120 a shift with no breakdowns at 1x)
 const PAL_N=4; // cap boxes on the pallet at clock-in (Justin, Dec 20 2026): each one grabbed is gone until next shift
-const REACH=2; // E works within about 2 m of a machine's footprint, a dose button, the hopper or the pallet (Justin, Dec 2026)
+const REACH=2,PAL_REACH=1; // E works within about 2 m of a machine's footprint, a dose button, the hopper or the pallet (Justin, Dec 2026)
 const DECAP_REACH=1.2; // the decapper reaches 1.2 m farther (Justin, Dec 19 2026: its scrap bins stand in the way, he had to get right up on it)
 const laneSpot=k=>Math.max(.05,LANE_STOP-.17-.36*k); // where the k-th bottle in the reject lane rests: metres down the lane (against the stopper first)
 // Reject spills (Justin, Dec 18 2026): once the lane holds its LANE (6), any more rejects fly off the end of the lane and
@@ -194,7 +194,8 @@ function nearest(){
  stObj.forEach((o,i)=>{const dx=Math.max(Math.abs(P.x-o.cx)-o.hw,0),dz=Math.max(Math.abs(P.z-o.cz)-o.hd,0),d=Math.hypot(dx,dz);
   if(d>REACH+(ST[i].k==='decap'?DECAP_REACH:0))return;const sc=d-(need(i)?.6:0)+(ST[i].wash?.3:0);if(sc<bd){bd=sc;best={t:'st',i}}});
  props.forEach(p=>{const e=p.kind==='caps'?.65:1.1,d=Math.hypot(Math.max(Math.abs(P.x-p.x)-e,0),Math.max(Math.abs(P.z-p.z)-e,0));
-  if(d>REACH)return;const sc=d-(p.kind==='hopper'&&R&&R.carry?.6:0);if(sc<bd){bd=sc;best={t:'prop',p}}});
+  const pal=p.kind==='caps'&&R&&!R.carry&&R.boxes>0; // cap pallet: reaches 1 m farther and wins over the filler / hopper next to it when your hands are empty (Justin, Dec 20 2026: had to stand right on it)
+  if(d>REACH+(pal?PAL_REACH:0))return;const sc=d-(p.kind==='hopper'&&R&&R.carry?.6:0)-(pal?.8:0);if(sc<bd){bd=sc;best={t:'prop',p}}});
  doses.forEach(d=>{const dd=Math.hypot(P.x-d.x,P.z-d.z);if(dd>REACH+.15)return;const sc=dd-2;if(sc<bd){bd=sc;best={t:'dose',d,i:d.i}}});
  // the crossover stairs (plant.js): E at either foot climbs over the belt
  // (no E any more: walking into them takes them, player.js movePlayer)

@@ -90,14 +90,16 @@ let creator=false;try{creator=localStorage.getItem(CKEY)==='1'}catch(e){}
 const save=()=>{if(creator)return;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const loadCareer=()=>{let s=fresh();try{const v=JSON.parse(localStorage.getItem(SAVE));if(v&&v.upg)s=Object.assign(fresh(),v,{upg:Object.assign(fresh().upg,v.upg)})}catch(e){}return s};
 // Settings from the pause menu (Justin, Dec 18 2026; pause.js), saved under shiftlead.settings:
-// sens = mouse sensitivity (multiplier, .05-2; shown as 0.00-1.00), gfx = graphics quality ('low' / 'med' / 'high').
+// sens = mouse sensitivity (multiplier, .05-2; shown as 0.00-1.00), gfx = graphics quality ('auto' / 'low' / 'med' / 'high').
+// gfx 'auto' is the default (Dec 20 2026, permanent FPS boost; pause.js gfxAutoTick). gv:1 marks settings saved since then: an
+// older save's 'high' was just the old default, so it becomes 'auto' once; an older 'low' / 'med' is kept.
 // (Music / sound effects volume live in shiftlead.audio, the camera view in shiftlead.view, creator mode in shiftlead.creator.)
 // fov = first-person field of view in degrees (vertical, 50-120 since Dec 20 2026, was 50-100; Justin, Dec 19 2026: "eyes feel too close"; third
 // person stays 55).
-const SETKEY='shiftlead.settings',SET={sens:1,gfx:'high',fov:70};
+const SETKEY='shiftlead.settings',SET={sens:1,gfx:'auto',fov:70,gv:1};
 // the pause menu shows sensitivity on a 0.00-1.00 scale (Justin, Dec 20 2026): 0.50 = the old normal 1x, 1.00 = 2x,
 // 0.00 = .05x (very slow, never frozen). SET.sens is still the multiplier itself.
 const sensToUI=m=>Math.max(0,Math.min(1,(m-.05)/1.95)),sensFromUI=s=>.05+1.95*s;
-try{const v=JSON.parse(localStorage.getItem(SETKEY));if(v){if(Number.isFinite(v.sens))SET.sens=Math.max(.05,Math.min(2,v.sens));if(Number.isFinite(v.fov))SET.fov=Math.max(50,Math.min(120,v.fov));if(['low','med','high'].includes(v.gfx))SET.gfx=v.gfx}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(SETKEY));if(v){if(Number.isFinite(v.sens))SET.sens=Math.max(.05,Math.min(2,v.sens));if(Number.isFinite(v.fov))SET.fov=Math.max(50,Math.min(120,v.fov));if(['auto','low','med','high'].includes(v.gfx))SET.gfx=v.gfx==='high'&&!v.gv?'auto':v.gfx}}catch(e){}
 const setSave=()=>{try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];

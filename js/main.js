@@ -19,9 +19,10 @@ document.body.classList.toggle('nohud',localStorage.getItem('shiftlead.hud')==='
 addEventListener('keydown',e=>{if(e.code!=='KeyH'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||PAUSE.on||TITLE.on||INTRO.on)return;
  const off=document.body.classList.toggle('nohud');try{localStorage.setItem('shiftlead.hud',off?'0':'1')}catch(_){}});
 function fpsTick(ms){if(!FPS.on)return;FPS.n++;FPS.t+=ms;FPS.worst=Math.max(FPS.worst,ms);
- if(FPS.t>=500){FPS.el.textContent=`FPS ${Math.round(FPS.n*1000/FPS.t)} · Slowest Frame ${Math.round(FPS.worst)} ms · ${SET.gfx==='high'?'High':SET.gfx==='med'?'Medium':'Low'}`;FPS.n=FPS.t=FPS.worst=0}}
+ if(FPS.t>=500){FPS.el.textContent=`FPS ${Math.round(FPS.n*1000/FPS.t)} · Slowest Frame ${Math.round(FPS.worst)} ms · ${gfxLabel()} · ${GPU_N}`;FPS.n=FPS.t=FPS.worst=0}}
 function loop(now){
- const ms=now-last,dt=Math.min(.05,ms/1000);last=now;bootTick(ms);fpsTick(ms);
+ const ms=now-last,dt=Math.min(.05,ms/1000);last=now;bootTick(ms);fpsTick(ms);gpuHint();
+ gfxAutoTick(ms,BOOT.done&&running&&!editing&&!PAUSE.on&&!INTRO.on&&!TITLE.on&&!MG.on); // Auto graphics quality (pause.js)
  if(PAUSE.on){render(0);hud();requestAnimationFrame(loop);return} // pause menu open (pause.js): the shift is frozen, the picture still draws
  if(INTRO.on)introTick(dt); // the opening scene (intro.js): the car, the lot, the punch clock
  else if(running&&!editing){sim(dt);if(running)crewTick(dt);mgUpdate(dt);if(!MG.on)movePlayer(dt)}else if(!R)movePlayer(dt); // crewTick: coworker, helper, smoke break (crew.js)

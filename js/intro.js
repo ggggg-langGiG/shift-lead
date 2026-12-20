@@ -205,7 +205,10 @@ function carsFit(){carsStart();if(!CARS.list||!CARS.list.length||!LOT.parked)ret
  LOT.parked.forEach((p,i)=>{if(p.c.userData.glb)return;const m=CARS.list[(i+LOT.parked[0].k)%CARS.list.length].clone(true); /* each one a different model, round the list */m.scale.setScalar(CAR_K);m.rotation.y=p.flip?Math.PI:0;
   p.c.children.forEach(o=>o.visible=false);p.c.add(m);p.c.userData.glb=m;carShadow(p.c,m)})}
 // the dark patch under a car model, sized to it (its own box, car-local)
-function carShadow(c,m){const b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3());c.updateWorldMatrix(true,false);
+// The whole chain's world matrices are brought up to date first: Box3.setFromObject only refreshes the model itself, so
+// the lead's car (model inside a 'turn' group nobody had updated yet) got its box at the world's origin, and its patch
+// lay as a big black blob in the middle of the hall floor (Justin, Dec 20 2026: "a black circle in the middle of the floor").
+function carShadow(c,m){c.updateWorldMatrix(true,true);const b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3());
  const q=new T.Mesh(new T.PlaneGeometry(1,1),lotMats().under);q.rotation.x=-Math.PI/2;q.scale.set(s.x*1.15,s.z*1.15,1); /* (the box is world-aligned: the lot's rows run along a wall) */
  const ctr=b.getCenter(new T.Vector3());q.position.set(ctr.x,b.min.y+.004,ctr.z);LOT.g.add(q)}
 // a point in the car's own metres (x = toward its driver's door, z = forward) in the world

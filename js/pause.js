@@ -12,6 +12,11 @@
 //   (shiftlead.creator).
 // - Graphics quality: High = full resolution (up to 2x on high-DPI screens), 4096 shadows, bloom. Medium = up to
 //   1.25x, 2048 shadows, bloom. Low = 0.8x resolution, 1024 shadows, no bloom (gfxApply).
+// - Auto (the default, Dec 20 2026: Justin's laptop got ~20 FPS on High): starts at the level it settled on last time
+//   (shiftlead.gfxauto), or High (Medium on built-in / software graphics, GPU_IGP in scene.js). In real play (not the
+//   start screen, opening scene, pause menu or a close-up) it waits GA_WARM s, averages GA_WIN s, and steps down
+//   High -> Medium -> Low while that's under GA_MIN FPS, then stops measuring for this page load. It never steps up,
+//   except once from a remembered Low when the frame rate is very high (GA_UP). gfxLvl() = the level in use.
 // - New Game (after an "are you sure?"): wipes the career save (shiftlead.v2) and the tutorial flag (shiftlead.tut)
 //   and clocks straight in to shift 1 with the tutorial. The layout and the settings are kept.
 const PAUSE={on:false,page:'main',self:false,openT:0};
@@ -20,7 +25,32 @@ const PAUSE={on:false,page:'main',self:false,openT:0};
  d.innerHTML='<div class="pcard" id="pcard"></div>';$('stage').appendChild(d)}
 
 // ---------- graphics quality ----------
-function gfxApply(){const q=SET.gfx,dpr=window.devicePixelRatio||1;
+const GAKEY='shiftlead.gfxauto',GA_WARM=1.5,GA_WIN=3,GA_MIN=45,GA_UP=110,GA_LV=['low','med','high'];
+const GA={lvl:GPU_IGP?'med':'high',warm:0,n:0,t:0,done:false,up:false};
+try{const v=localStorage.getItem(GAKEY);if(GA_LV.includes(v))GA.lvl=v}catch(e){}
+const gfxLvl=()=>SET.gfx==='auto'?GA.lvl:SET.gfx;
+const gfxName=q=>q==='high'?'High':q==='med'?'Medium':'Low';
+const gfxLabel=()=>SET.gfx==='auto'?`Auto (${gfxName(GA.lvl)})`:gfxName(SET.gfx);
+function gfxAutoSet(q){GA.lvl=q;try{localStorage.setItem(GAKEY,q)}catch(e){}gfxApply();if(PAUSE.on)pauseDraw()}
+// called every frame from main.js; ok = real play is on screen
+function gfxAutoTick(ms,ok){if(SET.gfx!=='auto'||GA.done)return;
+ if(!ok||document.hidden){GA.warm=GA.n=GA.t=0;return}
+ if(GA.warm<GA_WARM*1000){GA.warm+=ms;return} // let a fresh start / a quality change settle first
+ GA.n++;GA.t+=Math.min(ms,250);if(GA.t<GA_WIN*1000)return;
+ const f=GA.n*1000/GA.t;GA.warm=GA.n=GA.t=0;
+ if(f<GA_MIN&&GA.lvl!=='low'){gfxAutoSet(GA.lvl==='high'?'med':'low');return}
+ if(f>=GA_UP&&GA.lvl==='low'&&!GA.up){GA.up=true;gfxAutoSet('med');return}
+ GA.done=true;try{localStorage.setItem(GAKEY,GA.lvl)}catch(e){}}
+// one-time hint when Chrome draws without the graphics card (software: SwiftShader etc.); shiftlead.gpuhint = shown
+const GHKEY='shiftlead.gpuhint';let ghDone=!GPU_SOFT;
+function gpuHint(){if(ghDone||!BOOT.done||TITLE.on||INTRO.on)return; // after clock-in only: on the start screen it covered the card's bottom
+ghDone=true;
+ try{if(localStorage.getItem(GHKEY))return;localStorage.setItem(GHKEY,'1')}catch(e){}
+ const d=document.createElement('div');d.id='gpuHint';d.setAttribute('role','alert');
+ d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(720px,92vw);background:#111d;border:2px solid #ffd21f;border-radius:12px;padding:12px 18px;color:#fff;font:600 17px/1.35 sans-serif;box-shadow:0 8px 24px #000a;cursor:pointer';
+ d.innerHTML='<b style="color:#ffd21f">Chrome Isn\'t Using Your Graphics Card</b>, so the game will run slow.<br>Fix: Windows Settings → System → Display → Graphics → Chrome → High Performance, and in <code>chrome://settings/system</code> turn on "Use Graphics Acceleration When Available". Then restart Chrome. (Click to close.)';
+ d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),25000)}
+function gfxApply(){const q=gfxLvl(),dpr=window.devicePixelRatio||1;
  ren.setPixelRatio(q==='high'?Math.min(2,dpr):q==='med'?Math.min(1.25,dpr):Math.min(1,dpr)*.8);
  const s=q==='high'?4096:q==='med'?2048:1024;
  if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.needsUpdate=true}
@@ -98,7 +128,7 @@ function pauseDraw(){const c=$('pcard'),p=PAUSE.page;c.classList.toggle('wide',p
   <div class="prow"><label for="psSfx">Sound effects</label><input type="range" id="psSfx" min="0" max="100" value="${AUD.sfxVol}"><output id="psSfxO">${AUD.sfxVol}</output></div>
   <div class="prow"><label for="psSens">Mouse sensitivity</label><input type="range" id="psSens" min="0" max="100" step="1" value="${Math.round(sensToUI(SET.sens)*100)}"><output id="psSensO">${sensToUI(SET.sens).toFixed(2)}</output></div>
   <div class="prow"><label for="psFov">First-person view (FOV)</label><input type="range" id="psFov" min="50" max="120" step="1" value="${SET.fov}"><output id="psFovO">${SET.fov}°</output></div>
-  <div class="prow two"><span>Graphics quality</span>${segB('gfx',[['low','Low'],['med','Medium'],['high','High']],SET.gfx)}</div>
+  <div class="prow two"><span>Graphics quality</span>${segB('gfx',[['auto',SET.gfx==='auto'?gfxLabel():'Auto'],['low','Low'],['med','Medium'],['high','High']],SET.gfx)}</div>
   <div class="prow two"><span>Camera</span>${segB('cam',[['tp','Third person'],['fp','First person']],C.fp?'fp':'tp')}</div>
   <div class="prow two"><span>Creator mode</span>${segB('cre',[['0','Off'],['1','On']],creator?'1':'0')}</div>
   <p class="tip">Creator mode: no write-ups, free upgrades, nothing saved. Settings save automatically.</p>
@@ -123,7 +153,7 @@ $('pcard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(d.pa==='new'){PAUSE.page='new';pauseDraw()}
  else if(d.pa==='back'){if(PAUSE.from==='intro')pauseClose();else{PAUSE.page='main';pauseDraw()}}
  else if(d.pa==='wipe')newGame();
- else if(d.gfx){SET.gfx=d.gfx;setSave();gfxApply();pauseDraw()}
+ else if(d.gfx){SET.gfx=d.gfx;if(d.gfx==='auto'){GA.done=GA.up=false;GA.warm=GA.n=GA.t=0}setSave();gfxApply();pauseDraw()}
  else if(d.cam){if((d.cam==='fp')!==C.fp)toggleView();pauseDraw()}
  else if(d.cre){if((d.cre==='1')!==creator)creatorSet(d.cre==='1');pauseDraw()}});
 // New Game: wipe the career and the tutorial flag, then clock straight in to shift 1 (start() starts the tutorial)

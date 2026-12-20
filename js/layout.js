@@ -77,12 +77,13 @@ PRESET_WAYS['Real line']=Object.fromEntries(Object.entries(PRESET_WAYS['Real lin
 // - the decapper and the sniffer sit in the middle of the short vertical leg of their U-bends on the left side, running
 //   up, each with a full bend's room clear of its footprint (the Us made taller and wider for them: decapper row
 //   418 -> 340, sniffer row 310 -> 224, leak tester 180 -> 140, so its top bend is a little tighter);
-// - the reject lane moved down from the capper (320 -> 380) so there's room for the crossover stairs on its capper side
+// - the reject lane moved down from the capper (320 -> 380, then 370: about the middle between the capper and the load
+//   robot's cell, Justin) so there's room for the crossover stairs on its capper side
 //   with the full walking gap (stairSpot, ST_GAP) and for the reject bucket on its far side (buildRBin); the belt then
 //   runs straight down into the load robot (moved right under it, 750 -> 800; the tight U after the kickout is gone:
 //   it left no floor for the bucket).
 {const P=PRESETS['Real line'],W=PRESET_WAYS['Real line'];
- P[IX.decap]=[172,415];P[IX.sniff]=[401.5,282];P[IX.leak]=[146.5,140];P[IX.rej]=[800,380];P[IX.load]=[800,490];
+ P[IX.decap]=[172,415];P[IX.sniff]=[401.5,282];P[IX.leak]=[146.5,140];P[IX.rej]=[800,370];P[IX.load]=[800,490];
  W[0]=[[172,490]];                     // unload robot: out to the left, then up into the decapper
  W[1]=[[172,340],[401.5,340]];         // decapper -> up, right, up into the sniffer
  W[2]=[[401.5,224],[146.5,224]];       // sniffer -> up, left, up into the leak tester
@@ -146,7 +147,7 @@ function setLayout(r){pos=r.p.map(p=>[...p]);ways=r.w.map(g=>g&&g.map(q=>[...q])
 // (Dec 2026), so every save without the current mark is dropped once and the game starts on 'Real line' (his line
 // sketch, decapper on the straight after the corner); from then on whatever he builds is kept. Bump LRESET to force
 // another one-time reset. Layout codes (copy / paste) don't need r.
-const LRESET=3;
+const LRESET=4;
 const saveL=()=>{try{localStorage.setItem(LSAVE,JSON.stringify({p:pos,w:ways,v:visD,d:dirs,n:rackN,r:LRESET,t:1}))}catch(e){}};
 try{const l=JSON.parse(localStorage.getItem(LSAVE));
  // a save from before the tighter line: keep a copy, pull it in once (tightP above), save it with t:1

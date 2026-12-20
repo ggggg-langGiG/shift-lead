@@ -146,7 +146,7 @@ function crewJobs(n){const cover=n.name==='coworker',J=[],add=(k,p,pri,act,look,
  const pal=prop('caps'),hop=prop('hopper');
  // the cap hopper: the helper keeps it over half full, the coworker on your break refills it when it's low; not while
  // the lead is already carrying a box over, or the pallet is empty / being swapped
- if(pal&&hop&&R.boxes>0&&!R.carry&&JK.ph==='idle'&&R.caps<(cover?35:HELP_CAPS))J.push(capsJob(n,R.caps<=15?0:2));
+ if(pal&&hop&&R.boxes>0&&R.carry!=='caps'&&JK.ph==='idle'&&R.caps<(cover?35:HELP_CAPS))J.push(capsJob(n,R.caps<=15?0:2));
  // the helper swaps the empty pallet (pallet jack, jackTick)
  if(!cover&&JK.ph==='call'&&HALL.side)add('jack',HALL.side.inP,0,()=>{JK.ph='fetch';leave(n)},null,()=>JK.ph==='call');
  if(cover){
@@ -565,7 +565,7 @@ function smokeStart(){
  if(R.smk){if(R.smk.ph==='smoke'&&R.smk.t>SM.drags)R.smk.quit=1;return} // B again: finish this drag, flick it and head back
  if(R.smokeCd>0){say(`No smoke break yet: the next one is in ${Math.ceil(R.smokeCd)} s (about one an hour).`);return}
  if(P.vault||P.climb||P.y>.05){return}
- if(R.carry){say('Put the box of caps in the hopper before your smoke break.');return}
+ if(R.carry){say(R.carry==='jugs'?'Take the reject jugs to the baler before your smoke break.':'Put the box of caps in the hopper before your smoke break.');return}
  if(!HALL.side){say('There is no side door to go out of.');return}
  navGrid();
  R.smk={ph:'call',t:0,face:P.face,home:[P.x,P.z]};R.breaks++;

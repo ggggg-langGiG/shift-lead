@@ -56,6 +56,7 @@ function mgLeave(){
  if(!MG.on||!['in','show','play'].includes(MG.phase))return;
  const i=MG.i,lm=mgLeftEarly();MG.result=null;MG.drag=null;MG.phase='out';MG.t=0;$('mg').hidden=true;
  if(lm){say(lm);return}
+ if(!R||!R.st[i])return; // (the baler isn't a station: MG.i -1)
  say(R.st[i].state==='trip'?`Left the ${nm(i)} for now. It stays down until you come back and clear it.`:`Left the ${nm(i)} for now.`)}
  // (the mouse can't be grabbed back from an Esc press: Chrome doesn't count Esc as a click. One click on the floor does it.)
 // W / A / S / D (Justin, Dec 19 2026): out of the close-up at once, straight back to walking (player.js then holds the
@@ -86,7 +87,7 @@ function mgPanel(){
  if(MG.phase==='result'&&MG.result){const r=MG.result;
   el.innerHTML=`<h3 class="${r.good?'ok':'bad'}">${r.title}</h3><ul>${r.lines.map(l=>`<li class="${l.ok?'ok':'bad'}">${l.ok?'✔':'✖'} ${l.text}</li>`).join('')}</ul>`;return}
  const ph=MG.def.panel(MG.game);if(!ph){el.hidden=true;return} // a game with no panel text (the robots): no panel at all while playing
- el.innerHTML=ph+'<p class="mgEsc"><kbd>Esc</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> leave for now (it stays down)</p>';
+ el.innerHTML=ph+'<p class="mgEsc"><kbd>Esc</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> leave for now'+(MG.i>=0?' (it stays down)':'')+'</p>';
 }
 $('mg').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!MG.on||MG.phase!=='play')return;
  if(b.dataset.act==='done')mgFinish();else{MG.def.act(MG.game,b.dataset.act,+b.dataset.n);mgPanel()}});

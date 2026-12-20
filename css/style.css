@@ -261,3 +261,17 @@ body.cinema #hdr{visibility:hidden}
 #rtoast{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:26;pointer-events:none;background:var(--bg);border:2px solid var(--yel);border-radius:12px;padding:8px 18px;font-family:Bungee,sans-serif;font-size:20px;color:var(--yel);box-shadow:0 8px 24px #000a}
 #rtoast[hidden]{display:none}
 body.nohud .stage .hud.tl,body.nohud .stage .hud.tr{display:none!important}
+/* Forklift Driver role (fkplay.js): role picker on the start / end cards, the forklift HUD, factory HUD hidden */
+.role{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.role .ghost{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.7}
+.role .ghost small{font-size:.7em;color:var(--dim);font-weight:400}
+.role .ghost.on{opacity:1;border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset;color:var(--yel);background:#ffd21f1a}
+body.title .card[data-v=intro] .role .ghost{font-size:clamp(17px,2.4vh,24px);padding:clamp(8px,1.4vh,14px)}
+body.fork .hud.tl,body.fork .hud.tr,body.fork #prompt,body.fork #sel,body.fork #carry,body.fork #xh,body.fork .tut{display:none!important}
+#fkHud{position:absolute;top:10px;left:10px;width:24em;font-size:calc(22px*var(--hs,1));display:flex;flex-direction:column;gap:.3em;pointer-events:none}
+#fkHud .fkJob{background:#000b;border-left:.25em solid var(--yel);padding:.35em .6em;font-weight:700;font-size:1.15em}
+#fkHud .fkJob small{color:var(--yel);font-weight:400}
+#fkHud .fkMsg{background:#000a;padding:.25em .6em;color:#ffd9a0}
+#fkHud .fkMsg.ok{color:var(--grn)}
+#fkHud .fkStat{background:#0009;padding:.25em .6em;font-size:.85em;color:var(--dim)}
+body:not(.fork) #fkHud,body.nohud #fkHud .al{display:none}

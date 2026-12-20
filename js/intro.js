@@ -383,7 +383,7 @@ function introFinish(){if(!INTRO.on)return;const fr=HALL.front;INTRO.on=false;IN
  stage.focus();lockMouse()}
 function introSkip(){if(INTRO.on&&INTRO.seen)introFinish()}
 // clocking in: the scene, then the shift (main.js / pause.js call this instead of start())
-function clockIn(){titleEnd();introPlay(start)}
+function clockIn(){titleEnd();if(typeof fkEnd==='function')fkEnd();introPlay(start)} // (fkEnd: a forklift driver's truck goes back to the AI until the next shift starts: fkplay.js)
 // the start screen (Justin, Dec 19 2026): on page load the start-game card sits over a slow aerial drift above the
 // parking lot, the building behind it; ends when you clock in (any Start / Clock In / New Game / Load Game)
 const TITLE={on:false};

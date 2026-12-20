@@ -112,7 +112,7 @@ function washTrip(which){const st=R.st[IX.chem];if(st.state!=='ok')return;st.sta
 // tutCalm: while the first-shift tutorial is on, the line runs smooth (Justin, Dec 19 2026): luck() is 0, so no random
 // breakdowns, slot jams, leakers, bad / dirty returns, sniffer drift or capper misses; the chemical tanks and the
 // decapper's scrap bins don't change and no random chaos events fire. The line itself keeps running as normal.
-const tutCalm=()=>typeof TUT!=='undefined'&&TUT.on;
+const tutCalm=()=>(typeof TUT!=='undefined'&&TUT.on)||(typeof FK!=='undefined'&&FK.on); // (Forklift Driver role, fkplay.js: the AI runs the line, calm like the tutorial)
 // R.smk: from the moment B is pressed until he's back, nothing breaks at random (Justin, Dec 19 2026: he can't move
 // while the coworker walks over, so a machine going down then isn't fair)
 const luck=()=>tutCalm()||(R&&R.smk)?0:R&&R.luck>0?LUCK_K:1;
@@ -203,6 +203,8 @@ function nearest(){
  if(R)for(const q of R.spill){const dd=Math.hypot(P.x-q.x,P.z-q.z);if(dd>REACH)continue;const sc=dd-.7;if(sc<bd){bd=sc;best={t:'spill'}}}
  // the reject bucket beside the lane (scene.js rbinAt): E empties it
  if(R&&rbinAt&&R.rbin>0){const dd=Math.max(0,Math.hypot(P.x-rbinAt.x,P.z-rbinAt.z)-rbinAt.r);if(dd<=REACH){const sc=dd-(R.rbin>=RBIN?.8:.2);if(sc<bd){bd=sc;best={t:'rbin'}}}}
+ // the baler (baler.js): E there with reject jugs in your arms opens the baler mini-game
+ if(typeof balerNear==='function'){const q=balerNear();if(q&&q.sc<bd){bd=q.sc;best=q}}
  // a jammed or drifting section gets fixed first, even from its dose button
  if(best&&best.t==='dose'&&R&&R.st[best.i].state!=='ok')best={t:'st',i:best.i};
  return best;
@@ -211,6 +213,8 @@ function promptFor(n){
  if(!n||!R)return null;
  if(n.t==='stairs')return '<kbd>E</kbd>Climb the stairs over the belt';
  if(n.t==='spill')return `<kbd>E</kbd>Pick up the ${R.spill.length} spilled reject jug${R.spill.length>1?'s':''}`;
+ if(n.t==='baler')return balerPrompt();
+ if(n.t==='rbin'&&typeof balerBucketPrompt==='function')return balerBucketPrompt(); // pick the jugs up and take them to the baler (baler.js)
  if(n.t==='rbin')return `<kbd>E</kbd>Empty the reject bucket (${binPct('rbin')}%${R.rbin>RBIN?': OVERFLOWING':''})`;
  if(n.t==='prop'){
   if(n.p.kind==='hopper')return R.carry==='caps'?'<kbd>E</kbd>Load caps into the bulk hopper':`Bulk cap hopper (${Math.round(R.caps)}%)${R.caps<35?' — grab a box from the pallet':''}`;
@@ -241,6 +245,8 @@ function interact(){
  const n=nearest();if(!n)return;
  if(n.t==='stairs'){climbStairs(n.k);return} // player.js: climb up, over the belt and down the other side
  if(n.t==='spill'){clearSpill('');return}
+ if(n.t==='baler'){balerE();return} // baler.js: the baler mini-game with jugs in your arms
+ if(n.t==='rbin'&&typeof balerBucketE==='function'){balerBucketE();return} // baler.js: lift the jugs out as one armful
  if(n.t==='rbin'){const ov=R.rbin>RBIN;R.rbin=0;say(ov?'Emptied the overflowing reject bucket and picked up the jugs around it.':'Emptied the reject bucket.');return}
  if(n.t==='prop'){
   // (player.js boxInto / boxTake: he lifts the box and tips it into the hopper, or reaches down and picks one off the
@@ -418,7 +424,7 @@ const binPct=k=>Math.round(k==='sniff'?R.sbin/SBIN*100:k==='rbin'?R.rbin/RBIN*10
 // (wuLast: performance.now() of the last write-up; real time, so the line speed and close-ups don't change it).
 let wuLast=-1e9;
 // Also none while you're on a smoke break (R.smk, crew.js): leaving the line for it is allowed.
-const wuBlocked=()=>creator||(typeof TUT!=='undefined'&&TUT.on)||(R&&R.smk)||performance.now()-wuLast<WU_CD*1000;
+const wuBlocked=()=>creator||(typeof FK!=='undefined'&&FK.on)||(typeof TUT!=='undefined'&&TUT.on)||(R&&R.smk)||performance.now()-wuLast<WU_CD*1000;
 // returns true if the write-up landed (false: blocked, e.g. inside the cool-down)
 function writeUp(why,quiet){if(!R||R.fired||wuBlocked())return false;wuLast=performance.now();R.wu.push(why);const n=R.wu.length;
  say(`📝 WRITE-UP ${n}/${WU_FIRE}: ${why}`);

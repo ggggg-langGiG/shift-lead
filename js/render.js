@@ -51,6 +51,7 @@ const hourNow=()=>INTRO.on?INTRO.h:TITLE.on?TITLE_H:R?SHIFT_H0+Math.min(R.t,LEN)
 function render(dt){
  tm+=dt;
  fit(); // resize the canvas (if the window changed) right before drawing, so a resize never leaves an empty frame
+ if(typeof balerCarry==='function')balerCarry(player); // baler.js: an armful of reject jugs instead of the cap box
  peopleTick(dt); // people.js: knees, elbows, the waist, and the optional worker model following the rig
  if(MG.view){mgRender();return} // in a machine close-up (minigame.js)
  // camera: look direction from yaw/pitch
@@ -383,7 +384,7 @@ function hud(){
   wn.style.display=note?'block':'none';if(note)wn.style.opacity=Math.min(1,note.t/.6);
   for(const el of[$('mini'),$('ed')])el.querySelectorAll('.eye').forEach(g=>{const live=+g.dataset.e===R.eye.k;g.firstChild.setAttribute('fill',live?'#ff3b2f':'#2a2f35')})}
  const r=$('rush');if(R.rush){r.style.display='block';r.textContent=`Rush: ${Math.floor(R.made-R.rush.start)} / ${R.rush.need} · ${Math.ceil(R.rush.left)}s`}else r.style.display='none';
- const c=$('carry');c.style.display=R.carry?'block':'none';c.textContent=R.carry==='caps'?'Carrying caps → load them into the bulk cap hopper':'';
+ const c=$('carry');c.style.display=R.carry?'block':'none';c.textContent=R.carry==='caps'?'Carrying caps → load them into the bulk cap hopper':R.carry==='jugs'?'Carrying reject jugs → take them to the baler':'';
  const al=[];
  ST.forEach((s,i)=>{const st=R.st[i];if(st.state==='jam')al.push(`<div class="al">${nm(i)} is down</div>`);if(st.state==='drift')al.push(`<div class="al w">${nm(i)} out of calibration</div>`);if(st.state==='trip')al.push(`<div class="al">${st.leak?TRIP.leakL[1]:TRIP[s.k]?TRIP[s.k][1]:nm(i)+' tripped'}</div>`)});
  if(R.lane.length>=REJ_WARN&&R.st[IX.rej].state!=='trip')al.push(`<div class="al w">Reject lane: ${R.lane.length} bottles</div>`);

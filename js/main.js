@@ -25,7 +25,7 @@ function loop(now){
  gfxAutoTick(ms,BOOT.done&&running&&!editing&&!PAUSE.on&&!INTRO.on&&!TITLE.on&&!MG.on); // Auto graphics quality (pause.js)
  if(PAUSE.on){render(0);hud();requestAnimationFrame(loop);return} // pause menu open (pause.js): the shift is frozen, the picture still draws
  if(INTRO.on)introTick(dt); // the opening scene (intro.js): the car, the lot, the punch clock
- else if(running&&!editing){sim(dt);if(running)crewTick(dt);mgUpdate(dt);if(!MG.on)movePlayer(dt)}else if(!R)movePlayer(dt); // crewTick: coworker, helper, smoke break (crew.js)
+ else if(running&&!editing){sim(dt);if(running)crewTick(dt);mgUpdate(dt);if(FK.on)fkTick(dt);else if(!MG.on)movePlayer(dt)}else if(!R)movePlayer(dt); // crewTick: coworker, helper, smoke break (crew.js)
  render(dt);hud();audioTick();tutTick(dt); // audioTick: fault chimes (audio.js); tutTick: first-shift tutorial (tutorial.js)
  requestAnimationFrame(loop);
 }
@@ -92,10 +92,11 @@ function rotateSt(i){ensureDirs();const cw=d=>[-d[1]||0,d[0]||0];
 $('applyL').onclick=()=>{try{const r=readL(JSON.parse($('pasteL').value));if(!r)throw 0;editL(()=>setLayout(r));$('applyL').textContent='Applied'}catch(e){$('applyL').textContent='That code did not work'}setTimeout(()=>$('applyL').textContent='Apply layout',2000)};
 
 // screens
-function start(){P.vault=null;P.press=null;P.sj=null;if(P.climb){P.climb=null;P.y=0;placePlayer(P.x,P.z,false)}newShift();running=true;$('ov').hidden=true;togglePanels(false);tutMaybe()} // tutMaybe: a new career's first clock-in starts the tutorial
+function start(){P.vault=null;P.press=null;P.sj=null;if(P.climb){P.climb=null;P.y=0;placePlayer(P.x,P.z,false)}newShift();running=true;$('ov').hidden=true;togglePanels(false);fkBegin();if(!FK.on)tutMaybe()} // tutMaybe: a new career's first clock-in starts the tutorial; fkBegin: the Forklift Driver role (fkplay.js) drives a warehouse forklift instead, no tutorial
 function endShift(){
  running=false;$('card').dataset.v='end';if(MG.on)mgClose();if(document.pointerLockElement)document.exitPointerLock();
  smokeAbort(); // the bell rang during a smoke break: back inside (crew.js)
+ if(FK.on){forkEnd();return} // Forklift Driver role: the warehouse report card (no quota, no write-ups)
  const made=Math.floor(R.made),ratio=made/R.quota;
  // under quota at the bell: an automatic write-up (Justin); if that's the 3rd, you're fired after all
  if(!R.fired&&made<R.quota)writeUp(`Ended the shift under quota (${made} / ${R.quota}).`,true);
@@ -116,7 +117,7 @@ function endShift(){
  S.cash+=pay;if(passed)S.shift++;save();
  const col=['var(--yel)','var(--grn)','var(--grn)','var(--blu)','var(--red)'][gi];
  $('card').innerHTML=`<h2>${passed?'Shift complete':'Missed quota'}</h2><div class="grade" style="color:${col}">${g}</div>
- <div class="rep"><span>Good bottles racked</span><b>${made} / ${R.quota}</b><span>Defects shipped</span><b>${R.def}${R.def>5?' (grade −1)':''}</b><span>Rejected by sensors</span><b>${R.rej}</b><span>Visual window trips</span><b>${R.trips}</b><span>Machine jams (robots, decapper, leak tester, filler)</span><b>${R.mtrips}</b><span>Bottles kicked to the reject lane</span><b>${R.kicked}</b><span>Reject jugs spilled on the floor</span><b>${R.spilled}</b><span>Smoke breaks</span><b>${R.breaks}</b>${whRep()}<span>Bad bottles pulled (window)</span><b>${R.pulled}</b><span>Bad bottles missed (window)</span><b>${R.missed}</b><span>Good bottles pulled by mistake</span><b>${R.wrong}${R.wrong?` (−$${R.wrong*2})`:''}</b><span>Machines fixed</span><b>${R.fixed}</b><span>Write-ups</span><b>${R.wu.length} / ${WU_FIRE}</b><span>Rush bonus</span><b>$${R.bonus}</b><span>Paycheck${passed?'':' (half pay)'}</span><b>$${pay}</b></div>
+ <div class="rep"><span>Good bottles racked</span><b>${made} / ${R.quota}</b><span>Defects shipped</span><b>${R.def}${R.def>5?' (grade −1)':''}</b><span>Rejected by sensors</span><b>${R.rej}</b><span>Visual window trips</span><b>${R.trips}</b><span>Machine jams (robots, decapper, leak tester, filler)</span><b>${R.mtrips}</b><span>Bottles kicked to the reject lane</span><b>${R.kicked}</b><span>Reject jugs spilled on the floor</span><b>${R.spilled}</b>${R.baled?`<span>Reject jugs baled</span><b>${R.baled}</b>`:''}<span>Smoke breaks</span><b>${R.breaks}</b>${whRep()}<span>Bad bottles pulled (window)</span><b>${R.pulled}</b><span>Bad bottles missed (window)</span><b>${R.missed}</b><span>Good bottles pulled by mistake</span><b>${R.wrong}${R.wrong?` (−$${R.wrong*2})`:''}</b><span>Machines fixed</span><b>${R.fixed}</b><span>Write-ups</span><b>${R.wu.length} / ${WU_FIRE}</b><span>Rush bonus</span><b>$${R.bonus}</b><span>Paycheck${passed?'':' (half pay)'}</span><b>$${pay}</b></div>
  ${R.def?`<p class="defBy">Defects shipped, by cause: ${Object.entries(R.defBy).map(([k,n])=>`${n} × ${DEFSHORT[k]||k}`).join(' · ')}</p>`:''}
  ${wuList}<p>${passed?'Next shift the quota goes up. Spend some cash first.':'Same shift again. Upgrades might help.'}</p>
  <div class="shop" id="shop"></div><button class="go" id="go">Clock in for shift ${S.shift}</button>`;
@@ -137,11 +138,25 @@ function intro(){
  $('card').innerHTML=`<h1 class="ttl">Shift Lead</h1>
  <p>Work the returnable bottle line for a 12-hour shift and hit quota. The last 4 hours are overtime: things break more.</p>
  <p class="tip">Esc anytime for the pause menu: Controls and Settings are in there.</p>
+ ${roleHTML()}
  <button class="go" id="go">Start Game · Shift ${S.shift}</button>
  <div class="imenu"><button class="ghost" data-ip="controls">Controls</button><button class="ghost" data-ip="saves">Save / Load Game</button><button class="ghost" data-ip="settings">Settings</button><button class="ghost" data-ip="new">New Game</button></div>`;
  // clock-in card menu (Justin, Dec 19 2026): the pause menu's pages, opened straight from here (Back returns to this card); no shop here
  $('card').querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>pausePage(b.dataset.ip));
- $('go').onclick=clockIn;
+ $('go').onclick=clockIn;roleWire();
 }
+// role choice on the start card and the end-of-shift card (fkplay.js role / roleSet, saved as shiftlead.role)
+const roleHTML=()=>`<div class="role" role="radiogroup" aria-label="Role"><button class="ghost${role==='lead'?' on':''}" data-role="lead" role="radio" aria-checked="${role==='lead'}">Line Lead<small>Run The Bottle Line</small></button><button class="ghost${role==='fork'?' on':''}" data-role="fork" role="radio" aria-checked="${role==='fork'}">Forklift Driver<small>Work The Warehouse</small></button></div>`;
+function roleWire(){$('card').querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{roleSet(b.dataset.role);$('card').querySelectorAll('[data-role]').forEach(o=>{const on=o.dataset.role===role;o.classList.toggle('on',on);o.setAttribute('aria-checked',on)})})}
+// the Forklift Driver's report card (fkplay.js; the AI ran the line): the warehouse numbers, a paycheck for the racks
+// you moved. No quota, no write-ups, and it doesn't move the Line Lead's shift number on (crude first version).
+const FK_PAY=15;
+function forkEnd(){const n=FK.moved,gi=n>=12?0:n>=9?1:n>=6?2:n>=3?3:4,g='SABCF'[gi],w=typeof whStatus==='function'?whStatus():null;
+ const pay=Math.max(0,n*FK_PAY-(w?w.short|0:0)*10);S.cash+=pay;save();
+ const col=['var(--yel)','var(--grn)','var(--grn)','var(--blu)','var(--red)'][gi];
+ $('card').innerHTML=`<h2>Shift Complete · Forklift Driver</h2><div class="grade" style="color:${col}">${g}</div>
+ <div class="rep"><span>Racks You Moved</span><b>${n}</b>${whRep()}<span>Paycheck ($${FK_PAY} A Rack, −$10 A Short Trailer)</span><b>$${pay}</b></div>
+ <p>The Line Ran Itself Tonight. Pick A Role For The Next Shift:</p>${roleHTML()}<button class="go" id="go">Clock In Again</button>`;
+ roleWire();$('go').onclick=clockIn;$('ov').hidden=false}
 window.shift={chaos,state:()=>({S,R,pos,P})};
 buildWorld();fit();titleStart();intro();$('load').remove();requestAnimationFrame(loop);

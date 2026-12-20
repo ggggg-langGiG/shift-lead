@@ -13,6 +13,11 @@ function bootTick(ms){if(BOOT.done)return;const el=$('boot');if(!el){BOOT.done=t
 const FPS={on:false,n:0,t:0,worst:0,el:null};
 addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||PAUSE.on)return;
  FPS.on=!FPS.on;if(!FPS.el){FPS.el=document.createElement('div');FPS.el.id='fps';document.body.appendChild(FPS.el)}FPS.el.hidden=!FPS.on;FPS.n=FPS.t=FPS.worst=0;FPS.el.textContent='FPS …'});
+// H hides / shows the HUD boxes (quota side and status / alerts side) so a streamer or a small screen sees the floor.
+// Remembered in shiftlead.hud ('0' = hidden). Only .hud.tl / .hud.tr hide (css body.nohud); notices, prompts, tutorial stay.
+document.body.classList.toggle('nohud',localStorage.getItem('shiftlead.hud')==='0');
+addEventListener('keydown',e=>{if(e.code!=='KeyH'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||PAUSE.on||TITLE.on||INTRO.on)return;
+ const off=document.body.classList.toggle('nohud');try{localStorage.setItem('shiftlead.hud',off?'0':'1')}catch(_){}});
 function fpsTick(ms){if(!FPS.on)return;FPS.n++;FPS.t+=ms;FPS.worst=Math.max(FPS.worst,ms);
  if(FPS.t>=500){FPS.el.textContent=`FPS ${Math.round(FPS.n*1000/FPS.t)} · Slowest Frame ${Math.round(FPS.worst)} ms · ${SET.gfx==='high'?'High':SET.gfx==='med'?'Medium':'Low'}`;FPS.n=FPS.t=FPS.worst=0}}
 function loop(now){

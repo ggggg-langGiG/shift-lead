@@ -26,8 +26,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #cv{display:block;width:100%;height:100%;touch-action:none}
 .hud{position:absolute;pointer-events:none;font-size:14px}
 .box{background:#0d0f11d9;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
-.tl{top:10px;right:10px;width:min(600px,34%);display:grid;gap:10px;font-size:28.5px} /* halfway between 20px / 420px and the doubled 40px / 840px, then 5% smaller (Justin, Dec 20 2026); on the right */
-.tl .box{padding:14px 19px;border-radius:11px}.tl .track{height:25px;border-radius:12px}
+/* HUD size scales with the window (Dec 20 2026): 28.5px text at ~1920 wide / ~900+ tall (Justin's monitor, unchanged),
+   about 18px (63%) at 1280x720, never under 13px; the short-window term keeps it small when the stage is short.
+   Everything else (width, gaps, padding, tracks, stripe) is in em, so it shrinks with the text. */
+.tl{top:10px;right:10px;width:min(21.05em,34%);display:grid;gap:.35em;font-size:clamp(13px,min(1.64vw - 3px,3.5vh - 3px),28.5px)} /* halfway between 20px / 420px and the doubled 40px / 840px, then 5% smaller (Justin, Dec 20 2026): 28.5px / 600px at full size; on the right */
+.tl .box{padding:.49em .67em;border-radius:.39em}.tl .track{height:.88em;border-radius:.42em}
 .m span{display:flex;justify-content:space-between;color:var(--dim);font-weight:600}
 .m b{color:var(--ink)}
 .track{height:12px;background:#000;border-radius:6px;overflow:hidden;margin-top:2px}
@@ -42,8 +45,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .wu p.wuline{font-size:22px;font-style:italic;color:#ffd7cf;margin-bottom:6px}
 .card .firedLine{font-family:Bungee,sans-serif;font-size:34px;color:var(--red);margin:6px 0 10px;text-align:center}
 .card .defBy{font-size:14px;opacity:.85;margin:-4px 0 10px}
-.tr{top:10px;left:10px;width:min(600px,34%);display:grid;gap:10px;font-size:28.5px} /* same size as the other side (Justin Dec 20 2026); on the left */
-.tr .al{padding:14px 19px;border-radius:10px;border-inline-start-width:7px}
+.tr{top:10px;left:10px;width:min(21.05em,34%);display:grid;gap:.35em;font-size:clamp(13px,min(1.64vw - 3px,3.5vh - 3px),28.5px)} /* same size as the other side, scales with the window the same way (Justin Dec 20 2026); on the left */
+.tr .al{padding:.49em .67em;border-radius:.35em;border-inline-start-width:max(4px,.25em)}
 .al{padding:6px 10px;border-radius:8px;background:#0d0f11d9;border-inline-start:5px solid var(--red);font-weight:600}
 /* in a mini-game close-up both HUD sides lose their dark backdrop so they don't hide the bottles (Justin, Dec 20 2026);
    the text stays, with a shadow so it still reads; alerts keep their coloured stripe */
@@ -257,3 +260,4 @@ body.cinema #hdr{visibility:hidden}
 #rwDot{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--yel);box-shadow:0 0 0 2px #111;z-index:2;transform:translate(-50%,-50%)}
 #rtoast{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:26;pointer-events:none;background:var(--bg);border:2px solid var(--yel);border-radius:12px;padding:8px 18px;font-family:Bungee,sans-serif;font-size:20px;color:var(--yel);box-shadow:0 8px 24px #000a}
 #rtoast[hidden]{display:none}
+body.nohud .stage .hud.tl,body.nohud .stage .hud.tr{display:none!important}

@@ -45,7 +45,7 @@ const CONTROLS=[
  ['Moving',[['W A S D','Walk'],['Shift','Sprint (hold)'],['Space','Jump, or vault a belt you walk at'],['Mouse','Look around (click the floor to grab the mouse)'],['Scroll','Zoom the camera'],['V','First / third person']]],
  ['Working',[['E','Use the machine you stand next to'],['Click','Inspect a machine'],['B','Smoke break: a coworker covers the line'],['Walk','Up the yellow stairs: over the belt (they walk like the floor)'],['Space','On the stairs: jump (off over a rail if you jump high enough)']]],
  ['In a close-up',[['Click','Fix what\'s wrong'],['Drag / Arrows','Turn the view (robots)'],['Esc / W A S D','Leave (the machine stays down)']]],
- ['Menus & sound',[['Esc','Pause menu'],['P','Panels (layout, line speed, chat chaos)'],['M','Mute'],['F','Show / hide the FPS counter'],['Q (hold)','Radio station wheel: point the mouse (or press 1-4), let go to tune']]],
+ ['Menus & sound',[['Esc','Pause menu'],['P','Panels (layout, line speed, chat chaos)'],['M','Mute'],['F','Show / hide the FPS counter'],['H','Show / hide the HUD boxes'],['Q (hold)','Radio station wheel: point the mouse (or press 1-4), let go to tune']]],
  ['On the floor',[['Red !','A machine is down: walk up, press E'],['Amber !','Needs you soon'],['Watcher eye','Hopping belts, machines left down, overflowing bins or spilled jugs = a write-up'],['Write-ups',`${WU_FIRE} in one shift and you're fired`]]]];
 const controlsHTML=()=>`<div class="ctl">${CONTROLS.map(([h,rows])=>`<section><h3>${h}</h3>${rows.map(([k,t])=>`<div class="crow"><kbd>${k}</kbd><span>${t}</span></div>`).join('')}</section>`).join('')}</div>`;
 // ---------- save slots (Justin, Dec 19 2026) ----------

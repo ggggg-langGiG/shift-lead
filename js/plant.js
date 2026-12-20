@@ -26,6 +26,7 @@ function buildPlant(){
  buildDockWall();
  buildWatchers();
  if(typeof buildDecor==='function')buildDecor(); // the big wall text behind the eye and the wall posters (decor.js)
+ if(typeof buildBaler==='function')buildBaler(); // the film baler corner in the warehouse (baler.js)
 }
 
 // ---------- crossover stairs over the belt (Justin, Dec 2026 write-up batch) ----------

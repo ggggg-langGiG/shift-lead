@@ -131,12 +131,70 @@ function buildWarehouse(){if(!WH)return;
  whSign('ped',['Pedestrian Walkway'],'#ffffff','#1a1a1a',2.4,.55,.38,WH_WALK.d+3.4,3.2,ea,.05,true);
  // ---- the storage block: solid for the lead and the camera (racks stand there); forklifts drive into the lane ends
  {const p=P(lo-.15,ln.d0+.15),q=P(hi+.15,ln.d1-.15);W_.store={minx:Math.min(p[0],q[0]),maxx:Math.max(p[0],q[0]),minz:Math.min(p[1],q[1]),maxz:Math.max(p[1],q[1]),wh:'store'};colliders.push(W_.store)}
+ whRacking(); // the green uprights, orange beams and lane-front tags round the lanes
  // ---- where the lead may stand: the factory's box, the warehouse floor, and the walk-through doorway joining them
  {const r=(p,q)=>({x0:Math.min(p[0],q[0]),x1:Math.max(p[0],q[0]),z0:Math.min(p[1],q[1]),z1:Math.max(p[1],q[1])});
   W_.floor=r(P(1.45,1.45),P(WH_W-1.45,WH_D-1.45)); // (1.45: clear of the columns by the walls, so walking along a wall never snags)
   const lat=WH_WALK.w/2-PR-.02;W_.door=r(P(-1.3,WH_WALK.d-lat),P(1.55,WH_WALK.d+lat));
   W_.walk=[HALL.pb,W_.floor,W_.door]}
 }
+// ---- storage racking (racking look batch, Dec 20 2026, from Justin's photos): drive-in style framing round the floor
+// lanes. Sage-green punched uprights stand ONLY on the lane boundaries (a = a0-1 + 2k), in frames of two (WHR.f0 + f*WHR.fp
+// and .8 m behind) with horizontal and diagonal braces in the boundary plane, orange step beams along each boundary
+// (between the two rack levels and up high) and across the lane fronts / backs above the top rack. A lane is 2.0 m wide:
+// racks are 1.46 m (.27 m clear of a boundary), a forklift's footprint is +-.82 m (WHF_HW), so a .12 m upright on the
+// boundary leaves .12 m to the footprint and ~.3 m to the truck itself. Cross beams sit at WHR.yX (bottom 4.36 m), over a
+// top-level rack on raised forks (~4.05 m). On each lane's front upright: a location tag (arrow toward the lane, barcode,
+// made-up code), a big white lane number and a yellow "Do Not Exceed 2" sign. Scenery only, inside WH.store.
+const WHR={f0:13.2,fp:4.2,nf:5,fd:.8,h:4.6,uw:.12,ud:.1,yB:[1.98,4.2],yX:4.45};
+function whRackTex(){if(WHB.rk&&WHB.rkR===WHB.rkRight)return WHB.rk;WHB.rkR=WHB.rkRight;
+ const up=canvasTex(64,128,(g,w,h)=>{g.fillStyle='#8aa898';g.fillRect(0,0,w,h);
+  for(let i=0;i<40;i++){g.fillStyle=`rgba(${i%2?40:200},${i%2?50:210},${i%2?45:200},.12)`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*4,2+Math.random()*4)}
+  g.fillStyle='#1f2422';for(const x of[.2,.8])for(const y of[.25,.75]){g.beginPath();g.arc(x*w,y*h,w*.11,0,7);g.fill()}});
+ up.wrapS=up.wrapT=T.RepeatWrapping;up.repeat.set(1,WHR.h/.24);
+ // the lane-front decals: one 80 x 1000 px column per lane (.11 x 1.375 m on the post, y .55 .. 1.925)
+ const CW=80,CH=1000,lab=canvasTex(CW*12,CH,(g,w,h)=>{g.clearRect(0,0,w,h);
+  for(let k=0;k<12;k++){const x0=k*CW,R=WHB.rkRight;
+   // location tag (top): white, arrow, barcode, code
+   g.fillStyle='#f4f4f0';g.fillRect(x0+4,20,CW-8,300);g.fillStyle='#111';
+   g.save();g.translate(x0+CW/2,60);if(!R)g.scale(-1,1);g.beginPath();g.moveTo(26,0);g.lineTo(6,-18);g.lineTo(6,-7);g.lineTo(-26,-7);g.lineTo(-26,7);g.lineTo(6,7);g.lineTo(6,18);g.closePath();g.fill();g.restore();
+   let y=95,s=k*7919+13;while(y<255){s=(s*16807)%2147483647;const t=1+s%5;g.fillRect(x0+10,y,CW-20,t);y+=t+1+(s>>3)%4}
+   g.font='700 21px Barlow, Arial Narrow, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('L'+String(k+1).padStart(2,'0')+'-A1',x0+CW/2,292);
+   // big white lane number
+   g.fillStyle='#f6f6f2';g.font=`700 ${k>=9?58:84}px Barlow, sans-serif`;g.fillText(String(k+1),x0+CW/2,520);
+   // yellow sign (bottom)
+   g.fillStyle='#f5d31c';g.fillRect(x0+3,690,CW-6,170);g.fillStyle='#111';g.font='800 17px Barlow, Arial Narrow, sans-serif';
+   g.fillText('Do Not',x0+CW/2,725);g.fillText('Exceed',x0+CW/2,755);g.font='800 52px Barlow, sans-serif';g.fillText('2',x0+CW/2,815)}});
+ return WHB.rk={up:mat('#ffffff',{map:up,roughness:.65,metalness:.3}),beam:mat('#ee5f1c',{roughness:.55,metalness:.3}),
+  plate:mat('#59675f',{roughness:.7,metalness:.3}),lab:mat('#ffffff',{map:lab,transparent:true,alphaTest:.3,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}}
+function whRacking(){const W_=WH,P=W_.P,ln=WH_LN,ed=W_.ed,R={...WHR};
+ // is +a on the right of someone in the front aisle looking down the lanes (+d)? (the tag arrows point into the lane)
+ WHB.rkRight=(-ed[1])*W_.ea[0]+ed[0]*W_.ea[1]>0;const M=whRackTex();
+ const yaw=W_.yaw(ed),q0=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw),m4=new T.Matrix4(),one=new T.Vector3(1,1,1),qx=new T.Quaternion(),q=new T.Quaternion();
+ const at=(a,d,y)=>{const [x,z]=P(a,d);return new T.Vector3(x,y,z)};
+ const inst=(geo,m,list,sh)=>{const im=new T.InstancedMesh(geo,m,list.length);list.forEach((t,i)=>im.setMatrixAt(i,t));im.castShadow=!!sh;im.receiveShadow=true;world.add(im);return im};
+ const bounds=[];for(let k=0;k<=ln.n;k++)bounds.push(ln.a0-ln.pitch/2+k*ln.pitch);
+ const ds=[];for(let f=0;f<R.nf;f++)ds.push(R.f0+f*R.fp,R.f0+f*R.fp+R.fd); // upright positions along each boundary (front .. 30.8)
+ const ups=[],pls=[],hor=[],dia=[],bms=[];
+ const D=R.fd,dl=1.0,dg=Math.hypot(D,dl),th=Math.atan2(D,dl);
+ for(const a of bounds){
+  for(const d of ds){ups.push(m4.clone().compose(at(a,d,R.h/2),q0,one));pls.push(m4.clone().compose(at(a,d,.012),q0,one))}
+  for(let f=0;f<R.nf;f++){const dm=R.f0+f*R.fp+D/2;
+   for(const y of[.25,4.45])hor.push(m4.clone().compose(at(a,dm,y),q0,one));
+   for(let i=0;i<4;i++){qx.setFromAxisAngle(new T.Vector3(1,0,0),(i%2?1:-1)*th);q.copy(q0).multiply(qx);dia.push(m4.clone().compose(at(a,dm,.25+dl*(i+.5)),q,one))}}
+  for(const y of R.yB)bms.push(m4.clone().compose(at(a,(ds[0]+ds[ds.length-1])/2,y),q0,one))}
+ inst(new T.BoxGeometry(R.uw,R.h,R.ud),M.up,ups,1);inst(new T.BoxGeometry(.22,.024,.2),M.plate,pls);
+ inst(new T.BoxGeometry(.05,.05,D),M.up,hor,1);inst(new T.BoxGeometry(.04,dg,.04),M.up,dia,1);
+ const L=ds[ds.length-1]-ds[0];inst(new T.BoxGeometry(.1,.14,L),M.beam,bms,1);
+ // across the lane fronts and backs, above the top rack
+ {const A=bounds[bounds.length-1]-bounds[0],g=new T.BoxGeometry(A,.16,.13),am=(bounds[0]+bounds[bounds.length-1])/2;
+  const qa=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),W_.yaw(W_.ea)-Math.PI/2);
+  inst(g,M.beam,[ds[0],ds[ds.length-1]].map(d=>m4.clone().compose(at(am,d,R.yX),qa,one)),1)}
+ // the decals on each lane's front upright (the boundary at the lane's -a side), facing the front aisle
+ const qf=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),W_.yaw([-ed[0],-ed[1]]));
+ for(let k=0;k<ln.n;k++){const g=new T.PlaneGeometry(.11,1.375),uv=g.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setX(i,(k+uv.getX(i))/12);
+  const o=new T.Mesh(g,M.lab);o.position.copy(at(bounds[k],ds[0]-R.ud/2-.004,.55+1.375/2));o.quaternion.copy(qf);world.add(o)}}
 // a hanging (or wall) sign: a thin box with the text on both big faces, facing along `face` (unit [x,z]); on two rods
 // from the roof unless `flat` (then t = its thickness: mounted on a wall)
 function whSign(key,lines,bg,fg,w,h,a,d,y,face,t,flat){const Mt=whMats(),[x,z]=WH.P(a,d),px=Math.round(w*160),py=Math.round(h*160);

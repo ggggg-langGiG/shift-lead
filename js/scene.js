@@ -513,26 +513,59 @@ function buildHall(rp){
 // nothing to do they sit idle. Each trip is a list of steps (drive to a point, or wait and drop / pick up a rack).
 let forks=[],fans=[];
 function forkliftModel(){
- const g=new T.Group(),Y=mat('#f2b705',{roughness:.5}),K=mat('#1d2126',{roughness:.7}),St=mat('#8a96a3',{metalness:.6,roughness:.4});
+ // (forklift look batch, Dec 20 2026, from Justin's photo: a sit-down three-wheel electric counterbalance truck: yellow
+ // body and counterweight, grey battery box on the side, black open overhead guard with a slatted roof, black mast,
+ // grey side-shift frame carrying blue twin forks with steel tips, a red "Stay Back 10 Feet" octagon on the back)
+ const g=new T.Group(),Y=mat('#f0c010',{roughness:.5}),K=mat('#1b1e22',{roughness:.7}),St=mat('#8a96a3',{metalness:.6,roughness:.4});
+ const Gy=mat('#a3a8ab',{roughness:.6,metalness:.2}),Bl=mat('#2342b8',{roughness:.5,metalness:.3}),Ti=mat('#c9ced3',{metalness:.8,roughness:.3}),Ru=mat('#111214',{roughness:.9});
  const b=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;(p||g).add(o);return o};
  // the forks point to local +z
  // (Dec 20 2026: the seat sits low on the body and the guard is higher, so a seated full-size driver fits under it)
  // the body is built round an open footwell for the driver's legs (Justin, Dec 20 2026: his shins sank into a solid body):
- // rear block under the seat, floor slab + black tread plate, side walls, a front wall and a cowl over his toes
- b(1.15,.7,1.0,Y,0,.65,-.65);b(1.15,.12,.9,Y,0,.36,.3);b(.9,.03,.82,K,0,.435,.27);
+ // rear block under the seat (yellow frame band, grey battery box inset on the sides, yellow top cover overhanging),
+ // floor slab + black tread plate, side walls, a front wall and a cowl over his toes. Widths differ so no faces share a plane.
+ b(1.15,.22,1.0,Y,0,.41,-.65);b(1.11,.46,.96,Gy,0,.71,-.65);b(1.19,.09,1.04,Y,0,.975,-.65);
+ b(1.15,.12,.9,Y,0,.36,.3);b(.9,.03,.82,K,0,.435,.27);
  for(const sx of[-1,1])b(.115,.58,.9,Y,sx*.5175,.71,.3);b(.92,.58,.07,Y,0,.71,.715);b(.6,.23,.3,K,0,.965,.53);
- b(1.1,.6,.5,K,0,.75,-1.05);b(.52,.12,.46,K,0,1.06,-.45);b(.52,.55,.08,K,0,1.36,-.7); // body, counterweight, seat, backrest
- for(const sx of[-1,1])for(const z of[.45,-.9])b(.07,1.5,.07,K,sx*.5,1.74,z);b(1.1,.06,1.5,K,0,2.5,-.22); // overhead guard
+ for(const sx of[-1,1])b(.2,.035,.5,K,sx*.6,.5,.3); // side step plates
+ b(1.12,.62,.5,Y,0,.74,-1.05);b(1.0,.1,.06,Ru,0,.48,-1.315); // counterweight, rubber bumper on its back
+ b(.52,.12,.46,K,0,1.06,-.45);b(.52,.55,.08,K,0,1.36,-.7);for(const sx of[-1,1])b(.07,.3,.4,K,sx*.27,1.2,-.47); // seat, backrest, side bolsters
+ // open overhead guard: black posts (the front pair slanting back a little), a frame and slats across the roof
+ for(const sx of[-1,1]){b(.07,1.5,.07,K,sx*.5,1.74,-.9);const p=b(.07,1.52,.07,K,sx*.5,1.74,.4);p.rotation.x=-.06}
+ for(const sx of[-1,1])b(.07,.06,1.45,K,sx*.5,2.5,-.24);for(const z of[.46,-.94])b(1.07,.06,.07,K,0,2.5,z);
+ for(let i=0;i<7;i++)b(.95,.03,.07,K,0,2.5,-.78+i*.2);
+ {const bc=new T.Mesh(new T.CylinderGeometry(.05,.06,.09,10),mat('#ff8a1a',{emissive:'#ff6a00',emissiveIntensity:.6,toneMapped:false}));bc.position.set(-.4,2.575,-.86);g.add(bc)} // amber beacon
  const wheel=new T.Group();wheel.position.set(0,1.45,.12);wheel.rotation.x=-2.18;g.add(wheel); // steering wheel (moved to the driver's hands: forkDriver): the ring's face tilted ~35° off flat toward the driver, column running down and forward into the dash
- {const w=new T.Mesh(new T.TorusGeometry(.17,.022,8,20),K);w.castShadow=true;wheel.add(w);const c=new T.Mesh(new T.CylinderGeometry(.025,.025,.85,8),K);c.rotation.x=Math.PI/2;c.position.z=-.425;wheel.add(c)}
- for(const sx of[-1,1])b(.1,2.4,.12,St,sx*.38,1.2,.85);                                         // mast
+ {const w=new T.Mesh(new T.TorusGeometry(.15,.02,8,20),K);w.castShadow=true;wheel.add(w);const c=new T.Mesh(new T.CylinderGeometry(.025,.025,.85,8),K);c.rotation.x=Math.PI/2;c.position.z=-.425;wheel.add(c);
+  const kn=new T.Mesh(new T.CylinderGeometry(.018,.018,.06,8),mat('#c02020'));kn.rotation.x=Math.PI/2;kn.position.set(.12,0,.04);wheel.add(kn)} // spinner knob
+ // black mast: outer and inner channels, cross ties, the lift cylinder
+ for(const sx of[-1,1]){b(.1,2.4,.12,K,sx*.38,1.2,.85);b(.08,2.3,.1,K,sx*.28,1.2,.92)}
+ for(const y of[.25,2.35])b(.86,.1,.08,K,0,y,.82);{const cy=new T.Mesh(new T.CylinderGeometry(.05,.05,1.9,10),St);cy.position.set(0,1.1,.8);g.add(cy)}
  const car=new T.Group();car.position.set(0,.12,.95);g.add(car);
- b(.95,.6,.08,K,0,.35,0,car);for(const sx of[-1,1])b(.13,.05,1.15,St,sx*.3,.03,.6,car);        // carriage + forks
- const wg=new T.CylinderGeometry(.27,.27,.22,14);wg.rotateZ(Math.PI/2);
- for(const sx of[-1,1])for(const z of[.55,-.85]){const w=new T.Mesh(wg,K);w.position.set(sx*.56,.27,z);g.add(w)}
+ // grey side-shift frame (top and bottom bars, end plates, a cylinder) and two pairs of blue forks with steel tips,
+ // each pair centred on the rack's fork pockets (x +-.34)
+ b(.95,.1,.07,Gy,0,.52,0,car);b(.92,.1,.07,Gy,0,.12,0,car);for(const sx of[-1,1])b(.06,.48,.09,Gy,sx*.45,.32,0,car);
+ {const sc=new T.Mesh(new T.CylinderGeometry(.03,.03,.7,8),St);sc.rotation.z=Math.PI/2;sc.position.set(0,.32,-.01);car.add(sc)}
+ for(const sx of[-1,1])for(const f of[-.05,.05]){const x=sx*.34+f;b(.08,.62,.05,Bl,x,.31,.06,car);b(.08,.05,.6,Bl,x,.03,.36,car);b(.07,.04,.58,Ti,x,.025,.95,car)}
+ // chunky small tyres: two drive wheels under the mast, a twin steer wheel under the counterweight (three-wheel truck)
+ const wg=new T.CylinderGeometry(.3,.3,.24,16);wg.rotateZ(Math.PI/2);const hg=new T.CylinderGeometry(.15,.15,.25,10);hg.rotateZ(Math.PI/2);
+ for(const sx of[-1,1]){const w=new T.Mesh(wg,Ru);w.position.set(sx*.55,.3,.52);w.castShadow=true;g.add(w);const h=new T.Mesh(hg,Ti);h.position.set(sx*.551,.3,.52);g.add(h)}
+ const rg=new T.CylinderGeometry(.2,.2,.13,14);rg.rotateZ(Math.PI/2);for(const sx of[-1,1]){const w=new T.Mesh(rg,Ru);w.position.set(sx*.085,.2,-.88);g.add(w)}
+ // "Stay Back 10 Feet" stop sign on the back and both sides of the counterweight
+ {const sm=new T.MeshStandardMaterial({map:stayBackTex(),transparent:true,alphaTest:.5,roughness:.6});const sg=new T.PlaneGeometry(.34,.34);
+  [[0,.74,-1.304,Math.PI],[.566,.74,-1.05,Math.PI/2],[-.566,.74,-1.05,-Math.PI/2]].forEach(([x,y,z,r])=>{const o=new T.Mesh(sg,sm);o.position.set(x,y,z);o.rotation.y=r;g.add(o)})}
  const tor=b(.42,.5,.3,mat('#ff7a1a'),0,1.37,-.45);const hd=new T.Mesh(new T.SphereGeometry(.15,12,10),mat('#e7b48d'));hd.position.set(0,1.75,-.45);g.add(hd); // box driver (until the real one loads)
  const rk=rackModel();rk.g.position.set(0,.06,.85);car.add(rk.g);
  world.add(g);return {g,car,rk,wheel,boxMan:[tor,hd]}}
+// the red octagon decal: the canvas is drawn once, a new texture each call (buildWorld disposes the old world's textures)
+let _stayCv=null;
+function stayBackTex(){
+ if(!_stayCv){_stayCv=document.createElement('canvas');_stayCv.width=_stayCv.height=256;const c=_stayCv.getContext('2d');
+  const oct=r=>{c.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;c.lineTo(128+r*Math.cos(a),128+r*Math.sin(a))}c.closePath()};
+  oct(124);c.fillStyle='#ffffff';c.fill();oct(112);c.fillStyle='#c4161c';c.fill();
+  c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.font='bold 50px Arial,sans-serif';
+  c.fillText('Stay',128,76);c.fillText('Back',128,128);c.font='bold 44px Arial,sans-serif';c.fillText('10 Feet',128,180)}
+ const t=new T.CanvasTexture(_stayCv);t.anisotropy=4;return t}
 // The seated forklift driver (Justin, Dec 20 2026): models/driver.glb.js (window.DRIVER_GLB_B64, tools/make-driver.bat:
 // 'Forklift Driver.fbx' with its 'Driving .fbx' clip as 'Drive'), one per forklift, parsed once and kept between world
 // rebuilds (userData.shared). Sized so his head clears the guard, hips on the seat, the wheel moved to his hands.

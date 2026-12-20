@@ -41,14 +41,23 @@ function gfxAutoTick(ms,ok){if(SET.gfx!=='auto'||GA.done)return;
  if(f<GA_MIN&&GA.lvl!=='low'){gfxAutoSet(GA.lvl==='high'?'med':'low');return}
  if(f>=GA_UP&&GA.lvl==='low'&&!GA.up){GA.up=true;gfxAutoSet('med');return}
  GA.done=true;try{localStorage.setItem(GAKEY,GA.lvl)}catch(e){}}
-// one-time hint when Chrome draws without the graphics card (software: SwiftShader etc.); shiftlead.gpuhint = shown
+// one-time hint when the browser draws without the graphics card (software: SwiftShader etc.); shiftlead.gpuhint = shown
 const GHKEY='shiftlead.gpuhint';let ghDone=!GPU_SOFT;
 function gpuHint(){if(ghDone||!BOOT.done||TITLE.on||INTRO.on)return; // after clock-in only: on the start screen it covered the card's bottom
 ghDone=true;
  try{if(localStorage.getItem(GHKEY))return;localStorage.setItem(GHKEY,'1')}catch(e){}
  const d=document.createElement('div');d.id='gpuHint';d.setAttribute('role','alert');
  d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(720px,92vw);background:#111d;border:2px solid #ffd21f;border-radius:12px;padding:12px 18px;color:#fff;font:600 17px/1.35 sans-serif;box-shadow:0 8px 24px #000a;cursor:pointer';
- d.innerHTML='<b style="color:#ffd21f">Chrome Isn\'t Using Your Graphics Card</b>, so the game will run slow.<br>Fix: Windows Settings → System → Display → Graphics → Chrome → High Performance, and in <code>chrome://settings/system</code> turn on "Use Graphics Acceleration When Available". Then restart Chrome. (Click to close.)';
+ // the steps depend on the browser (Justin, Dec 20 2026: players may be on Edge, Firefox, Opera, Brave..., not only Chrome)
+ const ua=navigator.userAgent,br=/Edg\//.test(ua)?'Edge':/Firefox\//.test(ua)?'Firefox':/OPR\//.test(ua)?'Opera':navigator.brave?'Brave':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Your Browser';
+ const how=br==='Firefox'?'in Firefox Settings → General → Performance, untick "Use Recommended Performance Settings" and tick "Use Hardware Acceleration When Available"'
+  :br==='Edge'?'in <code>edge://settings/system</code> turn on "Use Graphics Acceleration When Available"'
+  :br==='Opera'?'in <code>opera://settings</code> → System turn on "Use Graphics Acceleration When Available"'
+  :br==='Brave'?'in <code>brave://settings/system</code> turn on "Use Graphics Acceleration When Available"'
+  :br==='Chrome'?'in <code>chrome://settings/system</code> turn on "Use Graphics Acceleration When Available"'
+  :'turn on hardware / graphics acceleration in its settings';
+ const win=/Windows/.test(ua)?`Windows Settings → System → Display → Graphics → ${br==='Your Browser'?'your browser':br} → High Performance, and `:'';
+ d.innerHTML=`<b style="color:#ffd21f">${br} Isn't Using Your Graphics Card</b>, so the game will run slow.<br>Fix: ${win}${how}. Then restart ${br==='Your Browser'?'the browser':br}. (Click to close.)`;
  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),25000)}
 function gfxApply(){const q=gfxLvl(),dpr=window.devicePixelRatio||1;
  ren.setPixelRatio(q==='high'?Math.min(2,dpr):q==='med'?Math.min(1.25,dpr):Math.min(1,dpr)*.8);

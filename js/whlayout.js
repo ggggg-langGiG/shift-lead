@@ -1,0 +1,37 @@
+// ---------- warehouse geometry (Justin, Dec 20 2026: warehouse extension) ----------
+// The shared plan every warehouse file works from (whbuild.js builds it, warehouse.js runs it, player.js walks it).
+// The warehouse is a big building attached to the factory's side wall at the LOAD end of the rack conveyor (the end
+// the full racks leave from), flush with the dock wall. Everything is in world metres, in warehouse coordinates:
+//   a = distance from the shared side wall's centre line INTO the warehouse (0 .. WH_W)
+//   d = distance from the dock wall's line INWARD, toward the front of the building (0 .. WH_D)
+// whFrame() (called once in buildHall, before the walls) works out where that is for the current layout and stores
+// it in WH; WH.P(a,d) gives the world [x,z] of a point, WH.ad(x,z) the other way round.
+//
+// Inside (d ranges):  0 .. 13   dock / staging aisle: the drive lane from the factory comes in along d = WH_LANE_D,
+//                               the dock doors are in the d = 0 wall (trailers outside, like the factory's)
+//                    13 .. 31   floor storage lanes: WH_LN.n lanes running in d, racks 2 high, WH_LN.slots deep
+//                    31 .. 40   back aisle (put-away side: flow-through lanes, so picking from the front is FIFO)
+// Side aisles a 0 .. 5 and 31 .. 36 join the front and back aisles.
+// The shared wall has two openings: the forklift drive opening (in line with the factory's forklift lane) and a
+// walk-through doorway for the lead (inside the factory's walkable area).
+const WH_W=36,WH_D=40,WH_H=11;                 // size along the factory wall (a), depth (d), wall height
+const WH_LANE_D=2.9;                           // drive lane centre line (the factory forklifts drive at d 2.9 too)
+const WH_DRIVE={d0:.4,d1:5.4,h:4.8};           // drive opening in the shared wall (d range, height)
+const WH_WALK={d:10,w:1.8,h:3.0};              // walk-through doorway in the shared wall (centre d, clear width, height)
+const WH_DOCKS=[10,19,28],WH_DOOR_W=4.6;       // dock door centres (a) in the warehouse's d = 0 wall
+const WH_LN={n:12,a0:7,pitch:2.0,d0:13,d1:31,slots:13,sp:1.3,hi:2}; // lanes: centres a0 + k*pitch; slot j centre d0+.7+j*sp; 2 high
+const WH_AISLE={front:[0,13],back:[31,WH_D],sideA:[0,5],sideB:[31,WH_W]};
+let WH=null;
+// alongX/sg/wl/lo/hi: as in buildHall (the dock wall frame); dir: +1 if the rack line runs unload -> load toward +along
+function whFrame(alongX,sg,wl,lo,hi,dir){
+ const side=dir>0?hi:lo,sideKey=alongX?(dir>0?'x1':'x0'):(dir>0?'y1':'y0');
+ const P=(a,d)=>{const u=side+dir*a,c=wl-sg*d;return alongX?[u,c]:[c,u]};
+ const ad=(x,z)=>{const u=alongX?x:z,c=alongX?z:x;return [(u-side)*dir,(wl-c)*sg]};
+ const c0=P(0,0),c1=P(WH_W,WH_D),box={x0:Math.min(c0[0],c1[0]),x1:Math.max(c0[0],c1[0]),z0:Math.min(c0[1],c1[1]),z1:Math.max(c0[1],c1[1])};
+ // unit vectors in world: ea = +a, ed = +d (both [x,z]); yaw of a heading along +a / +d (three.js rotation.y, model faces +z)
+ const ea=alongX?[dir,0]:[0,dir],ed=alongX?[0,-sg]:[-sg,0],yaw=v=>Math.atan2(v[0],v[1]);
+ // storage slot: lane k (0..n-1), slot j (0 = front / pick end, slots-1 = back / put-away end), level l (0 floor, 1 top)
+ const laneA=k=>WH_LN.a0+k*WH_LN.pitch,slotD=j=>WH_LN.d0+.7+j*WH_LN.sp;
+ WH={alongX,sg,wl,side,sideKey,dir,P,ad,box,ea,ed,yaw,laneA,slotD,
+  slot:(k,j,l)=>{const [x,z]=P(laneA(k),slotD(j));return {x,y:l*(RACK_H+.02),z}}};
+ return WH}

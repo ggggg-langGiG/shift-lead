@@ -334,7 +334,7 @@ function mapSVG(el,interactive){
  const W=120,H=72;
  const d='M'+segs.map(g=>g.a.join(' ')).join('L')+(segs.length?'L'+segs[segs.length-1].b.join(' '):'');
  const rk='M'+rackPath().pts.map(p=>p.join(' ')).join('L'); // fresh, so it follows the robots while you drag them in the editor
- el.innerHTML=`<path d="${rk}" fill="none" stroke="#2a2f35" stroke-width="38" stroke-linejoin="round"/><path d="${rk}" fill="none" stroke="#5a4a3a" stroke-width="3" stroke-dasharray="4 6"/>`+
+ el.innerHTML=(typeof whMapSVG==='function'?whMapSVG():'')+`<path d="${rk}" fill="none" stroke="#2a2f35" stroke-width="38" stroke-linejoin="round"/><path d="${rk}" fill="none" stroke="#5a4a3a" stroke-width="3" stroke-dasharray="4 6"/>`+
   `<path d="${d}" fill="none" stroke="#0b0d10" stroke-width="22"/><path d="${d}" fill="none" stroke="#4b545e" stroke-width="4" stroke-dasharray="10 12"/>`+
   ST.map((s,i)=>{
    // washer sections are drawn edge to edge so the washer reads as one long machine
@@ -365,6 +365,7 @@ let sigA='',sigP='',sigSel='';
 function hud(){
  $('sShift').textContent=S.shift;$('sCash').textContent=creator?'∞':'$'+S.cash;$('sClock').textContent=clock();
  $('creatorTag').hidden=!creator; // creator mode (tutorial.js): unlimited cash, no write-ups
+ if(typeof whTick==='function')whTick(); // warehouse (whbuild.js): the minimap follows the lead into it; the shadow camera follows the camera
  for(const el of[$('mini'),$('ed')]){const me=el.querySelector('.me');if(me){me.setAttribute('cx',P.x*20+500);me.setAttribute('cy',P.z*20+310)}
   el.querySelectorAll('[data-i]').forEach(g=>{const i=+g.dataset.i,st=R?R.st[i].state:'ok';g.querySelector('.r').setAttribute('stroke',st==='jam'||st==='trip'?'#ff4a3d':st==='drift'?'#ffc21a':'#0b0d10');g.querySelector('.r').setAttribute('stroke-width',st==='ok'?3:10)})}
  $('xh').style.display=C.lock&&!MG.on?'block':'none';
@@ -387,6 +388,7 @@ function hud(){
  ST.forEach((s,i)=>{const st=R.st[i];if(st.state==='jam')al.push(`<div class="al">${nm(i)} is down</div>`);if(st.state==='drift')al.push(`<div class="al w">${nm(i)} out of calibration</div>`);if(st.state==='trip')al.push(`<div class="al">${st.leak?TRIP.leakL[1]:TRIP[s.k]?TRIP[s.k][1]:nm(i)+' tripped'}</div>`)});
  if(R.lane.length>=REJ_WARN&&R.st[IX.rej].state!=='trip')al.push(`<div class="al w">Reject lane: ${R.lane.length} bottles</div>`);
  if(R.spill.length)al.push(`<div class="al">${R.spill.length} reject jug${R.spill.length>1?'s':''} on the floor by the lane: pick ${R.spill.length>1?'them':'it'} up (E)</div>`);
+ al.push(...whHud()); // warehouse: stock, the trailer at the dock, the outfeed backing up (whHud below, warehouse.js whStatus)
  al.push(...smokeHud()); // smoke break: ready / on break / cool-down, and the lucky streak after one (crew.js)
  // a washer chemical tank ran empty: the washer stops until you dose it (Justin, Dec 18 2026; the alarm: audio.js).
  // The "Washer stopped" line itself comes from the chemical wash section's trip above.
@@ -406,4 +408,25 @@ function hud(){
  if(sl!==sigSel){sigSel=sl;$('sel').style.display=sl?'block':'none';$('sel').innerHTML=sl}
  const p=$('pep');p.disabled=R.pep>0||!running;p.textContent=R.pep>0?`Pep talk in ${Math.ceil(R.pep)}s`:'Pep talk (+15 morale)';
 }
+// ---------- warehouse HUD lines (Dec 20 2026, warehouse batch) ----------
+// m:ss for a countdown in real seconds
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+// The rack outfeed (rackLine.L[5], where the forklift picks the full rack off): how long the rack sitting there has
+// waited (sim seconds, R.t), and whether the load robot is held up because of it (its rack on L[2] is full and can't
+// roll on). whOut() updates R.whOut {r: the rack, t0: when it arrived, max: the longest wait this shift}.
+const WH_OUT_WARN=10;
+function whOut(){if(!R||!rackLine||rackLine.R!==R)return null;const o=R.whOut||(R.whOut={r:null,t0:0,max:0}),r=rackHere(rackLine.L[5]);
+ if(r!==o.r){o.r=r;o.t0=R.t}const w=r&&r.nFull>0?R.t-o.t0:0;if(w>o.max)o.max=w;
+ const lr=rackHere(rackLine.L[2]),stop=!!r&&!!lr&&lr.nFull>=RACK_N&&!slotFree(rackLine.L[3]);
+ return {wait:w,stop}}
+function whHud(){const o=[],w=typeof whStatus==='function'?whStatus():null,f=whOut();
+ if(w){const t=w.trailer;
+  o.push(`<div class="al g">🏭 Warehouse: ${w.stock} / ${w.cap} Racks</div>`);
+  // every docked trailer (up to 2 at once), soonest to leave first; " · Pulling" while racks are pulled out of storage (FIFO)
+  const ts=w.trailers||(t?[t]:[]);
+  for(const q of ts)o.push(`<div class="al ${q.left<30?'w':'g'}">🚚 Dock ${q.door}: ${q.n} / ${q.cap} · Leaves In ${mmss(q.left)}${q.mode!=='live'?' · Pulling':''}</div>`);
+  if(!ts.length&&w.next!=null)o.push(`<div class="al g">🚚 Next Trailer In ${mmss(w.next)}</div>`)}
+ if(f&&f.stop&&f.wait>3)o.push('<div class="al">Outfeed Backed Up: Load Robot Stopped</div>');
+ else if(f&&f.wait>WH_OUT_WARN)o.push('<div class="al w">Outfeed Backed Up: Full Rack Waiting For A Forklift</div>');
+ return o}
 function say(t){if(!R)return;R.log.unshift(`${clock()} — ${t}`);R.log=R.log.slice(0,40);$('log').innerHTML=R.log.map(l=>`<li>${l}</li>`).join('')}

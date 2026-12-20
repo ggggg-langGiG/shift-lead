@@ -116,12 +116,15 @@ function endShift(){
  S.cash+=pay;if(passed)S.shift++;save();
  const col=['var(--yel)','var(--grn)','var(--grn)','var(--blu)','var(--red)'][gi];
  $('card').innerHTML=`<h2>${passed?'Shift complete':'Missed quota'}</h2><div class="grade" style="color:${col}">${g}</div>
- <div class="rep"><span>Good bottles racked</span><b>${made} / ${R.quota}</b><span>Defects shipped</span><b>${R.def}${R.def>5?' (grade −1)':''}</b><span>Rejected by sensors</span><b>${R.rej}</b><span>Visual window trips</span><b>${R.trips}</b><span>Machine jams (robots, decapper, leak tester, filler)</span><b>${R.mtrips}</b><span>Bottles kicked to the reject lane</span><b>${R.kicked}</b><span>Reject jugs spilled on the floor</span><b>${R.spilled}</b><span>Smoke breaks</span><b>${R.breaks}</b><span>Bad bottles pulled (window)</span><b>${R.pulled}</b><span>Bad bottles missed (window)</span><b>${R.missed}</b><span>Good bottles pulled by mistake</span><b>${R.wrong}${R.wrong?` (−$${R.wrong*2})`:''}</b><span>Machines fixed</span><b>${R.fixed}</b><span>Write-ups</span><b>${R.wu.length} / ${WU_FIRE}</b><span>Rush bonus</span><b>$${R.bonus}</b><span>Paycheck${passed?'':' (half pay)'}</span><b>$${pay}</b></div>
+ <div class="rep"><span>Good bottles racked</span><b>${made} / ${R.quota}</b><span>Defects shipped</span><b>${R.def}${R.def>5?' (grade −1)':''}</b><span>Rejected by sensors</span><b>${R.rej}</b><span>Visual window trips</span><b>${R.trips}</b><span>Machine jams (robots, decapper, leak tester, filler)</span><b>${R.mtrips}</b><span>Bottles kicked to the reject lane</span><b>${R.kicked}</b><span>Reject jugs spilled on the floor</span><b>${R.spilled}</b><span>Smoke breaks</span><b>${R.breaks}</b>${whRep()}<span>Bad bottles pulled (window)</span><b>${R.pulled}</b><span>Bad bottles missed (window)</span><b>${R.missed}</b><span>Good bottles pulled by mistake</span><b>${R.wrong}${R.wrong?` (−$${R.wrong*2})`:''}</b><span>Machines fixed</span><b>${R.fixed}</b><span>Write-ups</span><b>${R.wu.length} / ${WU_FIRE}</b><span>Rush bonus</span><b>$${R.bonus}</b><span>Paycheck${passed?'':' (half pay)'}</span><b>$${pay}</b></div>
  ${R.def?`<p class="defBy">Defects shipped, by cause: ${Object.entries(R.defBy).map(([k,n])=>`${n} × ${DEFSHORT[k]||k}`).join(' · ')}</p>`:''}
  ${wuList}<p>${passed?'Next shift the quota goes up. Spend some cash first.':'Same shift again. Upgrades might help.'}</p>
  <div class="shop" id="shop"></div><button class="go" id="go">Clock in for shift ${S.shift}</button>`;
  shop();$('go').onclick=clockIn;$('ov').hidden=false;
 }
+// warehouse lines on the report card (Dec 20 2026; warehouse.js whStatus, if it's loaded)
+function whRep(){const w=typeof whStatus==='function'?whStatus():null;if(!w)return '';
+ return `<span>Racks shipped</span><b>${w.shipped|0}</b><span>Racks put away in the warehouse</span><b>${w.stored|0}</b><span>Racks pulled from the warehouse (oldest first)</span><b>${w.pulled|0}</b><span>Trailers shipped short</span><b>${w.short|0}</b>`}
 const DEFSHORT={smell:'smelly jug let through at the window',debris:'dirty jug let through at the window','weak wash':'chemical wash tank empty','weak rinse':'chemical rinse tank empty','no ozone':'ozone off'};
 function shop(){
  // creator mode (tutorial.js): every upgrade is free (cash untouched)

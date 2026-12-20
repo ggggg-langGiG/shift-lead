@@ -14,7 +14,7 @@ function hits(x,z,y){
  for(const c of colliders)if(solidFor(c,y)&&inBox(x,z,c,PR))return true;
  if(y<.9)for(const c of conveyors)if(inBox(x,z,c,PR))return true;
  if(walks.length&&surfMax(x,z,.3)>y+STEP)return true; // the side of a platform or a stair: too high to step onto
- const b=HALL.pb;return x<b.x0||x>b.x1||z<b.z0||z>b.z1} // inside the walls, and out of the forklift lane
+ return !walkIn(x,z)} // inside the walls, and out of the forklift lane (whbuild.js: the factory, the warehouse and the doorway between)
 // Push a spot out of every box it overlaps (a few passes for spots touching two boxes at once).
 function pushOut(x,z,y){
  for(let k=0;k<4;k++){let hit=false;
@@ -24,7 +24,7 @@ function pushOut(x,z,y){
    else{const l=x-c.minx,rr=c.maxx-x,u=z-c.minz,dd=c.maxz-z,m=Math.min(l,rr,u,dd); // centre inside: nearest face
     if(m===l)x=c.minx-PR-1e-3;else if(m===rr)x=c.maxx+PR+1e-3;else if(m===u)z=c.minz-PR-1e-3;else z=c.maxz+PR+1e-3}};
   colliders.forEach(c=>{if(solidFor(c,y))one(c)});if(y<.9)conveyors.forEach(one);
-  const b=HALL.pb;x=Math.max(b.x0,Math.min(b.x1,x));z=Math.max(b.z0,Math.min(b.z1,z));
+  [x,z]=walkClamp(x,z); // nearest walkable spot (whbuild.js): slides along the walls and into the warehouse doorway
   if(!hit)break}
  return [x,z]}
 const onBelt=(x,z)=>conveyors.some(c=>x>c.minx&&x<c.maxx&&z>c.minz&&z<c.maxz);
@@ -86,7 +86,7 @@ function camBlocked(x,z,y){
  // on a smoke break the camera may pass through the side doorway (it used to slam in against the wall there, and the
  // lead flickered see-through: crew.js walks you through it)
  const sd=HALL.side;if(R&&R.smk&&sd){const dx=x-sd.x,dz=z-sd.z,a=dx*sd.t[0]+dz*sd.t[1],b=dx*sd.n[0]+dz*sd.n[1];if(Math.abs(b)<1&&Math.abs(a)<SD_W/2-.12&&y>.15&&y<SD_H-.08)return false}
- if(x<HALL.x0+.6||x>HALL.x1-.6||z<HALL.z0+.6||z>HALL.z1-.6){
+ if((x<HALL.x0+.6||x>HALL.x1-.6||z<HALL.z0+.6||z>HALL.z1-.6)&&!whCamOK(x,z,y)){ // whCamOK: inside the warehouse, or in its two openings (whbuild.js)
   // on a smoke break the lead goes outside (crew.js): out there the camera is free (only the wall and the yard stop it)
   if(R&&R.smk&&(x<HALL.x0-.5||x>HALL.x1+.5||z<HALL.z0-.5||z>HALL.z1+.5))return y<-YD+.3;
   return true}

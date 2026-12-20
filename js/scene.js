@@ -172,7 +172,7 @@ function treeLineTex(){const W=1024,H=256,c=document.createElement('canvas');c.w
   else{const rr=16+r()*14;for(const dx of[0,W,-W]){g.beginPath();g.arc(cx+dx,top+rr,rr,0,7);g.fill();g.fillRect(cx+dx-rr,top+rr,rr*2,H)}}} // a round crown
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.anisotropy=ANISO;return t}
 function buildForest(open,alongX,sg,wl){
- const H=HALL,fr=H.front,key=[H.x0,H.x1,H.z0,H.z1,alongX,sg,wl,fr?fr.x:0,fr?fr.z:0,...open].map(v=>typeof v==='number'?v.toFixed(1):v).join();
+ const H=HALL,fr=H.front,WB=WH&&WH.box,key=[H.x0,H.x1,H.z0,H.z1,alongX,sg,wl,fr?fr.x:0,fr?fr.z:0,...(WB?[WB.x0,WB.x1,WB.z0,WB.z1]:[]),...open].map(v=>typeof v==='number'?v.toFixed(1):v).join();
  if(key===FOR.key)return;FOR.key=key;
  if(FOR.g){scene.remove(FOR.g);FOR.g.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.isMesh&&o.geometry&&!Object.values(FOR.m).includes(o.geometry))o.geometry.dispose()})} // (the patches' geometries are their own clones: disposed too)
  const Mt=forestMats(),g=FOR.g=new T.Group();g.position.y=-YD;scene.add(g);
@@ -180,18 +180,25 @@ function buildForest(open,alongX,sg,wl){
  const mx=(H.x0+H.x1)/2,mz=(H.z0+H.z1)/2,APR=6,CLR=11,OUTR=185;
  // the trucks' ground: a paved court in front of the dock wall (deep enough for a docked 18-wheeler), then one lane per
  // open door straight out through the woods (the trucks pull straight out and back straight in)
- const CRT=30,LW=5.5,u0=Math.min(...open)-7,u1=Math.max(...open)+7,uv=(x,z)=>[alongX?x:z,sg*((alongX?z:x)-wl)];
- const road=(x,z,m)=>{const [u,v]=uv(x,z);if(v<-1)return false;return v<CRT+m&&u>u0-m&&u<u1+m||open.some(o=>Math.abs(u-o)<LW+m)};
+ // (warehouse batch: one court per group of doors, so the returns door and the warehouse's three docks get their own)
+ const CRT=30,LW=5.5,uv=(x,z)=>[alongX?x:z,sg*((alongX?z:x)-wl)],courts=[];
+ open.slice().sort((p,q)=>p-q).forEach(o=>{const c=courts[courts.length-1];if(c&&o-7-c[1]<2)c[1]=o+7;else courts.push([o-7,o+7])});
+ const road=(x,z,m)=>{const [u,v]=uv(x,z);if(v<-1)return false;return v<CRT+m&&courts.some(([u0,u1])=>u>u0-m&&u<u1+m)||open.some(o=>Math.abs(u-o)<LW+m)};
  // the parking lot in front of the front entrance (intro.js PAVE_A / PAVE_B1, the paved rectangle): no trees on it
  const lotIn=(x,z,m)=>{if(!fr)return false;const dx=x-fr.x,dz=z-fr.z,a=dx*fr.t[0]+dz*fr.t[1],b=dx*fr.n[0]+dz*fr.n[1];return Math.abs(a)<PAVE_A+m&&b<1&&b>PAVE_B1-m};
- const outside=(x,z)=>Math.hypot(Math.max(H.x0-x,x-H.x1,0),Math.max(H.z0-z,z-H.z1,0));
+ const outB=(b,x,z)=>Math.hypot(Math.max(b.x0-x,x-b.x1,0),Math.max(b.z0-z,z-b.z1,0)),outside=(x,z)=>Math.min(outB(H,x,z),WB?outB(WB,x,z):1e9); // (the warehouse too)
  // paved apron round the building, the truck court and the lanes out past the trees (a dashed yellow line down each)
  // (asphalt texture in world units, a 7 m tile, so every patch of paving lines up and keeps the same grain size)
  const wuv=p=>{const a=p.geometry.attributes.position,uvA=p.geometry.attributes.uv;for(let k=0;k<a.count;k++)uvA.setXY(k,(p.position.x+a.getX(k))/7,(-p.position.z+a.getY(k))/7);uvA.needsUpdate=true};
  {const pw=H.x1-H.x0+APR*2,pd=H.z1-H.z0+APR*2,ap=new T.Mesh(new T.PlaneGeometry(pw,pd),Mt.pave);ap.rotation.x=-Math.PI/2;ap.position.set(mx,-.05,mz);wuv(ap);g.add(ap);
   const pave=(ua,ub,va,vb,y,m)=>{const uc=(ua+ub)/2,vc=wl+sg*(va+vb)/2,wu=ub-ua,wv=vb-va,p=new T.Mesh(new T.PlaneGeometry(alongX?wu:wv,alongX?wv:wu),m);
    p.rotation.x=-Math.PI/2;p.position.set(alongX?uc:vc,y,alongX?vc:uc);wuv(p);g.add(p)};
-  pave(u0,u1,0,CRT,-.04,Mt.paveC);const L=OUTR+40;
+  // the warehouse's apron: the part of its box + APR that the factory's apron doesn't already cover (no overlap: no flicker)
+  if(WB){const A={x0:H.x0-APR,x1:H.x1+APR,z0:H.z0-APR,z1:H.z1+APR},B={x0:WB.x0-APR,x1:WB.x1+APR,z0:WB.z0-APR,z1:WB.z1+APR},pcs=[];
+   if(B.x0<A.x0)pcs.push([B.x0,Math.min(A.x0,B.x1),B.z0,B.z1]);if(B.x1>A.x1)pcs.push([Math.max(A.x1,B.x0),B.x1,B.z0,B.z1]);
+   const mx0=Math.max(A.x0,B.x0),mx1=Math.min(A.x1,B.x1);if(mx1>mx0){if(B.z0<A.z0)pcs.push([mx0,mx1,B.z0,Math.min(A.z0,B.z1)]);if(B.z1>A.z1)pcs.push([mx0,mx1,Math.max(A.z1,B.z0),B.z1])}
+   for(const [a0,a1,b0,b1] of pcs){if(a1-a0<.01||b1-b0<.01)continue;const p=new T.Mesh(new T.PlaneGeometry(a1-a0,b1-b0),Mt.pave);p.rotation.x=-Math.PI/2;p.position.set((a0+a1)/2,-.05,(b0+b1)/2);wuv(p);g.add(p)}}
+  for(const [u0,u1] of courts)pave(u0,u1,0,CRT,-.04,Mt.paveC);const L=OUTR+40;
   // the dashes are one mesh (one draw call; they used to be ~60 separate ones), same spots and sizes as before
   const dp=[],dn=[],du=[],di=[];
   for(const o of open){pave(o-LW+1,o+LW-1,CRT-1,L,-.03,Mt.paveL);
@@ -339,7 +346,10 @@ function buildHall(rp){
  const lo=alongX?x0:z0,hi=alongX?x1:z1,P=(a,c)=>alongX?[a,c]:[c,a],al=p=>alongX?wx(p[0]):wz(p[1]);
  const la=al(rp.pts[0]),lb=al(rp.pts[3]),dir=lb>=la?1:-1,cl=v=>Math.max(lo+4,Math.min(hi-4,v));
  // open bay doors: one past the infeed end (racks of returns come in), one past the outfeed end (full racks go out)
- const dA=cl(la-dir*7),dB=cl(lb+dir*7),doors=[{u:dA,open:1},{u:dB,open:1}];
+ // (warehouse batch, Dec 20 2026: the outbound door past the outfeed is a CLOSED door now; full racks go to the
+ // warehouse through the drive opening and leave on trailers at its dock doors: whlayout.js / whbuild.js)
+ whFrame(alongX,sg,wl,lo,hi,dir);
+ const dA=cl(la-dir*7),dB=cl(lb+dir*7),doors=[{u:dA,open:1},{u:dB,open:WH?0:1}];
  for(let u=lo+7;u<=hi-7;u+=12)if(doors.every(d=>Math.abs(d.u-u)>7))doors.push({u,open:0});
  const pb={x0:x0+1.2,x1:x1-1.2,z0:z0+1.2,z1:z1-1.2};pb[(alongX?'z':'x')+(sg<0?'0':'1')]=dk-sg*.6;
  HALL={x0,x1,z0,z1,pb,side:null,front:null};
@@ -350,7 +360,13 @@ function buildHall(rp){
  // for a smoke and leans on the wall beside it; the coworker comes in and goes out through it. sdU = where along that
  // wall (moved clear of the columns in the wall loop below).
  const endLo=Math.min(Math.abs(dA-lo),Math.abs(dB-lo))<=Math.min(Math.abs(hi-dA),Math.abs(hi-dB));
- const sdKey=alongX?(endLo?'x0':'x1'):(endLo?'y0':'y1');let sdU=dk-sg*3.4;
+ // (warehouse batch: the warehouse covers the side wall at the load end, so the side door goes in the other end wall)
+ const sdKey=WH?{x0:'x1',x1:'x0',y0:'y1',y1:'y0'}[WH.sideKey]:alongX?(endLo?'x0':'x1'):(endLo?'y0':'y1');let sdU=dk-sg*3.4;
+ // the shared wall's two openings (along that wall: drive opening in line with the forklift lane, walk-through doorway)
+ // and the stretch of it the warehouse covers (no windows there)
+ const whU=d=>{const p=WH.P(0,d);return alongX?p[1]:p[0]},whSpan=WH?[Math.min(whU(0),whU(WH_D)),Math.max(whU(0),whU(WH_D))]:null;
+ const whHoles=WH?[{u:(whU(WH_DRIVE.d0)+whU(WH_DRIVE.d1))/2,w:Math.abs(whU(WH_DRIVE.d1)-whU(WH_DRIVE.d0)),y0:0,y1:WH_DRIVE.h,wh:'drive'},
+  {u:whU(WH_WALK.d),w:WH_WALK.w+.2,y0:0,y1:WH_WALK.h+.12,wh:'walk'}]:[];
  // walls: four runs; windows on three sides, bay doors on the robots' side. Pillars every 13 m (solid).
  const sides=[{k:'y0',ax:true,c:z0,a:x0-.3,b:x1+.3,inn:1},{k:'y1',ax:true,c:z1,a:x0-.3,b:x1+.3,inn:-1},{k:'x0',ax:false,c:x0,a:z0,b:z1,inn:1},{k:'x1',ax:false,c:x1,a:z0,b:z1,inn:-1}];
  for(const w of sides){
@@ -358,7 +374,8 @@ function buildHall(rp){
   const piece=(u0,u1,y0,y1)=>{if(u1-u0<.01||y1-y0<.01)return;const L=u1-u0,u=(u0+u1)/2,[x,z]=at(u,w.c);
    const o=bx(w.ax?L:.6,y1-y0,w.ax?.6:L,wallM,x,(y0+y1)/2,z);o.material=wallBox(o.geometry,w.ax,w.inn,x,(y0+y1)/2,z);o.receiveShadow=true};
   // yellow steel columns along the wall (solid)
-  const pil=[];for(let u=w.a+1.6;u<=w.b-1.6;u+=13)if(!robot||doors.every(d=>Math.abs(d.u-u)>3.3))pil.push(u);
+  const shw=!!WH&&w.k===WH.sideKey; // the wall shared with the warehouse
+  const pil=[];for(let u=w.a+1.6;u<=w.b-1.6;u+=13)if((!robot||doors.every(d=>Math.abs(d.u-u)>3.3))&&(!shw||whHoles.every(o=>Math.abs(o.u-u)>o.w/2+.9)))pil.push(u);
   if(robot)h.pil=pil; // the dock wall's columns: the racks and cap pallets stacked along it keep clear of them (plant.js)
   // the foundation wall under the floor, down to the yard outside (the hall floor is at dock height)
   // (its top sits 4 mm under the floor: at 0 it z-fought with the hall floor in the side doorway, the door "flicker")
@@ -370,15 +387,17 @@ function buildHall(rp){
   // the hole is the clear opening plus the frame (posts and header sit inside it, never against a wall face: no flicker)
   if(sd){for(let k=0;k<20&&pil.some(p=>Math.abs(p-sdU)<SD_W/2+.95);k++)sdU-=sg*.5;holes.push({u:sdU,w:SD_W+.2,y0:0,y1:SD_H+.12,side:1})}
   const fr=w.k===frKey;if(fr){frU=frontU(w,pil);holes.push({u:frU,w:FD_W+.2,y0:0,y1:FD_H+.12,front:1})}
+  if(shw)holes.push(...whHoles.map(o=>Object.assign({},o)));
   // windows (Justin, Dec 2026: bigger): nearly pillar to pillar (was 7 m wide) and from 1.4 m up to 9 m (was 2.4-5.6 m)
   // (none near the side door: that bay is plain wall, so the lead leaning beside the door has solid wall at their back)
-  if(!robot)for(let k=0;k+1<pil.length;k++){const gap=pil[k+1]-pil[k],u=(pil[k]+pil[k+1])/2,ww=Math.min(11,gap-2);if(gap>=8&&!(sd&&Math.abs(u-sdU)<ww/2+2.8)&&!(fr&&Math.abs(u-frU)<ww/2+4))holes.push({u,w:ww,y0:1.4,y1:9})}
+  if(!robot)for(let k=0;k+1<pil.length;k++){const gap=pil[k+1]-pil[k],u=(pil[k]+pil[k+1])/2,ww=Math.min(11,gap-2);if(gap>=8&&!(sd&&Math.abs(u-sdU)<ww/2+2.8)&&!(fr&&Math.abs(u-frU)<ww/2+4)&&!(shw&&u+ww/2>whSpan[0]-.5&&u-ww/2<whSpan[1]+.5))holes.push({u,w:ww,y0:1.4,y1:9})}
   holes.sort((p,q)=>p.u-q.u);let cur=w.a;
   // (kept for the wall signs and posters, decor.js: where this wall's windows, doors and columns are)
   (HALL.walls=HALL.walls||[]).push({k:w.k,ax:w.ax,c:w.c,inn:w.inn,a:w.a,b:w.b,robot,pil:pil.slice(),holes:holes.map(o=>({u:o.u,w:o.w,y0:o.y0,y1:o.y1}))});
   for(const o of holes){const u0=o.u-o.w/2,u1=o.u+o.w/2;piece(cur,u0,0,HH);piece(u0,u1,0,o.y0);piece(u0,u1,o.y1,HH);cur=u1;
    const [x,z]=at(o.u,w.c),yc=(o.y0+o.y1)/2,hh=o.y1-o.y0;
    if(o.front)HALL.front=buildFrontDoor(w,o.u,bx); // the front entrance, time clock and card rack (intro.js)
+   else if(o.wh)whOpening(o,w,at,bx); // the warehouse's drive opening / walk-through doorway (whbuild.js)
    else if(o.side){
     // the side door (Justin, Dec 18 2026: bigger, SD_W x SD_H clear): dark steel frame, a grey steel door that swings
     // out (crew.js: the lead pushes it open, steps out and pulls it shut behind them), a lamp over it outside, an exit
@@ -477,8 +496,10 @@ function buildHall(rp){
   const bladeG=new T.BoxGeometry(3.4,.04,.32),bladeM=mat('#d9dde0',{metalness:.5,roughness:.4});
   for(let k=0;k<6;k++){const p=new T.Group();p.rotation.y=k*Math.PI/3;const b=new T.Mesh(bladeG,bladeM);b.position.x=2;b.rotation.x=.12;p.add(b);f.add(p)}
   fans.push(f)}
+ buildWarehouse(); // the warehouse on the load end (whbuild.js): walls, roof, lights, columns, floor paint, dock doors, signs, WH.walk
  dockInfo={alongX,sg,dk,wl,P,lo,hi,doors,pil:h.pil}; // the dock wall's racks and cap pallets (plant.js buildDockWall)
- buildForest(doors.filter(d=>d.open).map(d=>d.u),alongX,sg,wl); // the woods round the plant, the yard and the truck road
+ // the woods round the plant, the yard and the truck roads: the factory's open doors and the warehouse's dock doors
+ buildForest(doors.filter(d=>d.open).map(d=>d.u).concat(WH?WH.dockDoors.map(d=>d.u):[]),alongX,sg,wl);
  buildLot(); // the parking lot in front of the front entrance (intro.js)
  buildForklifts(rp,{alongX,sg,dk,wl,P,al,la,lb,dA,dB});
 }
@@ -520,7 +541,7 @@ function forkDriver(f,k){
  if(DRV.sc[k]){drvAttach(f,DRV.sc[k]);return}
  if(!window.DRIVER_GLB_B64||!T.GLTFLoader||DRV.busy)return;DRV.busy=true;
  const buf=b64buf(window.DRIVER_GLB_B64),parse=()=>new Promise((ok,no)=>new T.GLTFLoader().parse(buf.slice(0),'',ok,no));
- Promise.all([parse(),parse()]).then(gs=>{gs.forEach((g,i)=>{const d=drvMake(g);if(d)DRV.sc[i]=d});forks.forEach((f2,i)=>DRV.sc[i]&&drvAttach(f2,DRV.sc[i]))})
+ Promise.all(forks.map(parse)).then(gs=>{gs.forEach((g,i)=>{const d=drvMake(g);if(d)DRV.sc[i]=d});forks.forEach((f2,i)=>DRV.sc[i]&&drvAttach(f2,DRV.sc[i]))})
   .catch(e=>console.warn('Shift Lead: models/driver.glb did not load',e))}
 function drvMake(gl){const sc=gl.scene,c=gl.animations.find(a=>/drive/i.test(a.name))||gl.animations[0];if(!c)return null;
  const B={};sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.userData.shared=1;if(o.material)[].concat(o.material).forEach(m=>m.userData.shared=1)}
@@ -552,10 +573,13 @@ function buildForklifts(rp,L){
  // nose-up spot for a slot: the forklift's middle 1.8 m out from the slot, so the rack on its forks sits on the slot
  const nose=u=>{const p=rackAt(rp,u);return [wx(p[0]+rp.n[0]*36),wz(p[1]+rp.n[1]*36)]};
  // l1: parked just inside the door, l2: in the lane, lined up with the conveyor leg; tk: the truck at its door
- [['in',dA,la,rp.uSl[0]],['out',dB,lb,rp.lSl[5]]].forEach(([kind,door,leg,u])=>{const f=forkliftModel();
+ // (warehouse batch, Dec 20 2026: the load side's forklift and trailer moved out to the warehouse: warehouse.js runs
+ // WHF_N forklifts there that take full racks off the last slot; the returns forklift and trailer here are unchanged)
+ [['in',dA,la,rp.uSl[0]]].forEach(([kind,door,leg,u])=>{const f=forkliftModel();
   const l1=P(door,dk+sg*3.1),l2=P(leg,dk+sg*3.1),fp=nose(u),tk=buildTruck(kind,door,L);
   f.rk.ret.count=kind==='in'?RACK_N:0;setFull(f.rk.full,0);f.rk.g.visible=kind==='in';
   forks.push(Object.assign(f,{kind,l1,l2,fp,tk,steps:[],k:0,t:0,acted:false,x:l1[0],z:l1[1],hd:Math.atan2(l2[0]-l1[0],l2[1]-l1[1])}))});
+ if(typeof whSetup==='function'){whSetup(Object.assign({},L,{fp:nose(rp.lSl[5]),l2:P(lb,dk+sg*3.1)}));forks.push(...whForks(L))}
  forks.forEach((f,k)=>forkDriver(f,k));
 }
 // what a forklift does at a wait step: set a rack down on the first slot, pick one off the last slot, take a rack out of
@@ -568,8 +592,9 @@ function forkAct(f,act){const rl=rackLine,tk=f.tk;
  if(act==='tfree')tk.busy=false}
 function updateForklifts(dt){
  const rl=rackLine;forks.forEach((f,k)=>{if(f.drv)f.drv.mx.update(dt);else if(window.DRIVER_GLB_B64&&!DRV.busy)forkDriver(f,k)});
- if(forks.R!==R){forks.R=R;forks.forEach(f=>{f.steps=[];f.k=0;f.t=0;f.acted=false;f.rk.g.visible=f.kind==='in';f.x=f.l1[0];f.z=f.l1[1];resetTruck(f.tk)})} // a new shift
- for(const f of forks){updateTruck(f.tk,dt);
+ if(forks.R!==R){forks.R=R;forks.forEach(f=>{if(f.wh)return;f.steps=[];f.k=0;f.t=0;f.acted=false;f.rk.g.visible=f.kind==='in';f.x=f.l1[0];f.z=f.l1[1];resetTruck(f.tk)})} // a new shift
+ if(typeof whSim==='function')whSim(dt); // the warehouse forklifts and trailers (warehouse.js)
+ for(const f of forks){if(f.wh)continue;updateTruck(f.tk,dt);
   if(f.k>=f.steps.length){f.steps=[];f.k=0;f.t=0;f.acted=false; // parked: is there work?
    const trip=act=>[{go:f.l2},{go:f.fp},{wait:.9,act},{go:f.l2,rev:1},{go:f.l1}];
    // into the trailer: line up with the rack's spot, drive in, pick it up / set it down, back out

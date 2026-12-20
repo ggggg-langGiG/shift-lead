@@ -52,7 +52,7 @@ const WH_SIDE=[3.3,33.5],WH_ROAD=[8,35.5]; // side aisles (a) and front / back r
 const WH_PARK=[[14.5,3.4],[23.5,3.4],[32,3.4]]; // parking bays between the dock doors (a,d), nose toward the dock wall
 const WH_STOCK0=[60,120];            // racks in storage at clock-in
 const WH_AGE0=[2400,300];            // their ages at clock-in (oldest, newest; seconds before the shift)
-const WH_TR_N=12; // racks an outbound trailer takes (Justin, Dec 20 2026: fewer, so they leave full; was the returns trailers' 23)
+const WH_TR_N=8; // racks an outbound trailer takes (Justin, Dec 20 2026: fewer, so they leave full; was the returns trailers' 23)
 const WH_TR_FIRST=[15,30],WH_TR_GAP=[125,175],WH_TR_DWELL=[130,160],WH_TR_MAX=2; // trailers: first arrival, gap, time at the dock, max docked
 const WH_IDLE=15;                    // no rack off the line for this long = the line is stopped: pull FIFO
 const WH_GAP0=30,WH_GAP2=26;      // first guess of the seconds between racks off the line (then measured); under GAP2 two forklifts stay on the outfeed

@@ -1,0 +1,20 @@
+SHIFT LEAD - moving to Claude Code
+
+1. Unzip this folder somewhere easy, like Documents\shift-lead
+
+2. Open PowerShell and go into the folder:
+   cd $HOME\Documents\shift-lead
+
+3. Start Claude Code:
+   claude
+
+4. Paste this as your first message:
+
+   Read CLAUDE.md. This is my game Shift Lead. Open index.html, give me a quick
+   summary of how it's built, then split it into separate files (html, css, and
+   a few js modules) without changing how the game plays. Use the shift-boss
+   agent to review before you tell me it's done.
+
+To play the game at any time: double-click index.html (needs internet for the 3D engine).
+
+hello?

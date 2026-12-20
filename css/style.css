@@ -1,0 +1,259 @@
+/* Shift Lead styles: page, top bar, 3D stage + HUD, lower panels */
+:root{color-scheme:dark;--bg:#16181b;--steel:#2e343b;--line:#3d454e;--ink:#eef0f2;--dim:#9aa3ad;--yel:#ffc21a;--red:#ff4a3d;--grn:#3ddc84;--blu:#4aa8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+/* Justin, Dec 19 2026: every word of on-screen text starts with a capital letter, no matter what (HUD, cards, menus,
+   mini-game panels, tutorial, radio log). Typed-in fields and layout codes are left as typed. */
+body{text-transform:capitalize}
+button,select{text-transform:inherit} /* Chrome gives form controls text-transform:none by default */
+textarea,input,code{text-transform:none}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,textarea{font:inherit}
+button{font-weight:700;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--steel);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:repeating-linear-gradient(-45deg,var(--yel) 0 18px,#111 18px 36px);height:10px}
+.bar{background:#111}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.bar h1{font-size:clamp(26px,5vw,40px);color:var(--yel);margin-inline-end:auto}
+.stat{display:flex;flex-direction:column;line-height:1.1}
+.stat b{font-size:20px;font-family:Bungee,sans-serif;font-weight:400}
+.stat span{font-size:13px;color:var(--dim)}
+.stage{position:relative;height:min(76vh,760px);min-height:440px;background:#1a1d21;overflow:hidden;outline:none}
+.stage:focus-visible{box-shadow:inset 0 0 0 3px var(--yel)}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;pointer-events:none;font-size:14px}
+.box{background:#0d0f11d9;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.tl{top:10px;right:10px;width:min(600px,34%);display:grid;gap:10px;font-size:28.5px} /* halfway between 20px / 420px and the doubled 40px / 840px, then 5% smaller (Justin, Dec 20 2026); on the right */
+.tl .box{padding:14px 19px;border-radius:11px}.tl .track{height:25px;border-radius:12px}
+.m span{display:flex;justify-content:space-between;color:var(--dim);font-weight:600}
+.m b{color:var(--ink)}
+.track{height:12px;background:#000;border-radius:6px;overflow:hidden;margin-top:2px}
+.fill{height:100%;width:0;background:var(--yel)}
+.rush{background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:6px 10px;display:none}
+.wul{text-align:start;color:#ffb3ad;font-weight:600;margin:6px auto;max-width:520px}
+/* watcher eye live (game.js watchSim) and the write-up notice in the middle of the screen */
+.eyeOn{background:#5a0c08e6;color:#fff;font-weight:700;border-radius:8px;padding:6px 10px;display:none;border:2px solid var(--red)}
+.wu{top:22%;left:50%;transform:translateX(-50%);display:none;text-align:center;background:#1a0504f0;border:3px solid var(--red);border-radius:12px;padding:12px 22px;max-width:80%;transition:opacity .4s}
+.wu h3{margin:0 0 4px;font-family:Bungee,sans-serif;font-weight:400;font-size:26px;color:var(--red);letter-spacing:.04em}
+.wu p{margin:0;font-size:17px;font-weight:700;color:#fff}
+.wu p.wuline{font-size:22px;font-style:italic;color:#ffd7cf;margin-bottom:6px}
+.card .firedLine{font-family:Bungee,sans-serif;font-size:34px;color:var(--red);margin:6px 0 10px;text-align:center}
+.card .defBy{font-size:14px;opacity:.85;margin:-4px 0 10px}
+.tr{top:10px;left:10px;width:min(600px,34%);display:grid;gap:10px;font-size:28.5px} /* same size as the other side (Justin Dec 20 2026); on the left */
+.tr .al{padding:14px 19px;border-radius:10px;border-inline-start-width:7px}
+.al{padding:6px 10px;border-radius:8px;background:#0d0f11d9;border-inline-start:5px solid var(--red);font-weight:600}
+/* in a mini-game close-up both HUD sides lose their dark backdrop so they don't hide the bottles (Justin, Dec 20 2026);
+   the text stays, with a shadow so it still reads; alerts keep their coloured stripe */
+body.inMG .tl .box,body.inMG .tr .al{background:none;text-shadow:0 0 4px #000,0 2px 3px #000}
+body.inMG .tl .box{border-color:transparent}
+.al.w{border-color:var(--yel)}.al.g{border-color:var(--grn);color:var(--grn)}
+/* creator mode tag (header bar) and the first-shift tutorial pop-up (tutorial.js) */
+.ctag{background:var(--red);color:#fff;font-family:Bungee,sans-serif;font-weight:400;font-size:12px;letter-spacing:.06em;border-radius:6px;padding:3px 8px;align-self:center}
+.ctag[hidden]{display:none}
+.tut{bottom:74px;left:50%;transform:translateX(-50%);width:min(580px,92%);border-color:var(--yel);z-index:20}
+.tut[hidden]{display:none}
+/* the opening card: big, centred, everything behind it dimmed (the shadow is the dim layer) */
+.tut.big{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(760px,92%);padding:34px 40px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62)}
+.tut.big h3{font-size:42px;margin-bottom:14px}
+.tut.big h3 span{font-size:16px}
+.tut.big p{font-size:24px;margin-bottom:22px}
+.tut.big .tf{font-size:18px}
+.tut.big kbd{font-size:16px;padding:2px 10px}
+/* machine cards: still big, but off to one side of the machine (tutorial.js tutSpot sets left / right and width);
+   the dimming comes from #tutDim, which leaves a spotlight hole over the machine, ringed by #tutRing */
+.tut.big.side{top:50%;transform:translateY(-50%);box-shadow:0 10px 40px rgba(0,0,0,.6);padding:28px 30px}
+.tut.big.side h3{font-size:32px}
+.tut.big.side p{font-size:20px;margin-bottom:14px}
+.tut.big.side .tf{flex-wrap:wrap;row-gap:8px}
+.tut.big kbd{white-space:nowrap}
+.tut .bang{color:var(--red);font-weight:900}
+.tut .hl-y{color:var(--yel)}
+.tut .heavy{font-weight:800;color:var(--red)}
+.tut .hl-y,.tut .hl-r{font-weight:600}
+.tut .hl-r{color:#fff;background:rgba(255,255,255,.16);padding:1px 5px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tut .tc{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:9px}
+.tut .tc li{display:flex;align-items:baseline;gap:10px;font-size:18px;line-height:1.3}
+.tut .tc kbd{flex:none;min-width:58px;text-align:center}
+#tutDim{position:absolute;inset:0;pointer-events:none;z-index:19}
+#tutRing{position:absolute;pointer-events:none;z-index:19;border:3px solid var(--yel);border-radius:50%;box-shadow:0 0 24px rgba(255,194,26,.55),inset 0 0 24px rgba(255,194,26,.3);animation:tutRing 1.4s ease-in-out infinite}
+#tutDim[hidden],#tutRing[hidden]{display:none}
+@keyframes tutRing{50%{opacity:.45}}
+.tut h3{margin:0 0 6px;font-family:Bungee,sans-serif;font-weight:400;font-size:19px;color:var(--yel)}
+.tut h3 span{display:block;font-family:Barlow,sans-serif;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.tut p{margin:0 0 8px;font-size:16px;line-height:1.35}
+.tut .tf{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.tut .tf .sk{margin-inline-start:auto;display:flex;align-items:center;gap:6px;color:var(--dim)}
+.tut kbd{display:inline-block;background:var(--yel);color:#111;border-radius:6px;padding:0 7px;font-family:Bungee,sans-serif;font-weight:400;font-size:12px}
+.tut .sk kbd{background:#3a3f45;color:#ddd}
+.tut button{pointer-events:auto;background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer}
+.prompt{bottom:16px;left:50%;transform:translateX(-50%);font-size:17px;font-weight:700;text-align:center;max-width:90%}
+.prompt kbd{display:inline-block;background:var(--yel);color:#111;border-radius:6px;padding:0 8px;margin-inline-end:6px;font-family:Bungee,sans-serif;font-weight:400}
+.bl{bottom:10px;left:10px;width:min(220px,30%)}
+.bl svg{display:block;width:100%;height:auto}
+.sel{bottom:70px;left:50%;transform:translateX(-50%);display:none}
+.carry{bottom:62px;left:50%;transform:translateX(-50%);color:var(--yel);font-weight:700;display:none}
+.hint{bottom:10px;right:10px;color:var(--dim);font-size:13px;text-align:end}
+.ov{position:absolute;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.card{background:var(--bg);border:3px solid var(--yel);border-radius:16px;max-width:540px;width:100%;max-height:100%;overflow:auto;padding:20px}
+.card h2{font-size:clamp(24px,5vw,34px);color:var(--yel);margin-bottom:8px}
+.card p{margin:0 0 12px}
+.grade{font-family:Bungee,sans-serif;font-size:68px;line-height:1;text-align:center;margin:4px 0}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:14px}
+.rep span{color:var(--dim)}.rep b{text-align:end}
+.shop{display:grid;gap:8px;margin-bottom:14px}
+.shop button{display:flex;justify-content:space-between;text-align:start;gap:8px}
+.shop small{display:block;color:var(--dim);font-weight:400}
+.go{width:100%;background:var(--yel);color:#111;border-color:var(--yel);font-size:18px}
+.ghost{width:100%;margin-top:8px;background:none}
+#boot{position:fixed;inset:0;background:#000;z-index:9999;pointer-events:none;transition:opacity 1s ease}
+#boot.off{opacity:0}
+#boot .bootIn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+#boot .bootT{color:#cfd5db;font-weight:700;font-size:20px;letter-spacing:.04em;margin-bottom:12px}
+#boot .bootDots{display:flex;gap:10px;justify-content:center}
+#boot .bootDots i{width:10px;height:10px;border-radius:50%;background:var(--yel);opacity:.2;animation:bootBlink 1s ease-in-out infinite}
+#boot .bootDots i:nth-child(2){animation-delay:.2s}
+#boot .bootDots i:nth-child(3){animation-delay:.4s}
+@keyframes bootBlink{0%,100%{opacity:.2}40%{opacity:1}}
+.load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:12px}
+.ctl .lbl{font-weight:700;color:var(--dim);font-size:14px}
+.seg{display:flex;gap:4px}
+.seg button{padding:6px 12px}
+.on{background:var(--yel);color:#111;border-color:var(--yel)}
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px;padding-bottom:24px}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--steel);border-radius:14px;padding:14px;border:2px solid var(--line)}
+.panel h2{font-size:20px;margin-bottom:8px}
+.panel p{margin:0 0 10px;color:var(--dim);font-size:15px}
+#ed{display:block;width:100%;height:auto;background:#1a1d21;border-radius:10px;border:2px solid var(--line);touch-action:none;cursor:grab}
+.edrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details{flex-basis:100%}
+textarea{width:100%;min-height:60px;font-size:16px;background:#0d0f11;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px}
+.chaos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chaos button{font-size:14px;text-align:start}
+.bad{border-color:#7a1d17}.good{border-color:#1e6b43}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.log{list-style:none;margin:0;padding:0;font-size:15px;max-height:260px;overflow:auto}
+.log li{padding:5px 0;border-top:1px solid var(--line)}
+.log li:first-child{color:var(--yel);font-weight:600}
+.xh{top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000a;display:none}
+/* machine mini-games (minigame.js) */
+.fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3}
+.mgp{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,94%);z-index:4;font-size:15px}
+.mgp[hidden]{display:none}
+/* the small flat green restart button in the slot close-ups (mg-slots.js places it under the jugs each frame) */
+.mgGo{position:absolute;left:50%;transform:translateX(-50%);z-index:4;min-height:0;min-width:min(380px,60%);padding:22px 60px;font-size:44px;line-height:1.1;border-radius:16px;background:#4a3f12;border:2px solid #6b5a1a;color:#a8996a;cursor:not-allowed;box-shadow:none}
+.mgGo.on{background:#ffd21f;border-color:#ffe56b;color:#1e1800;cursor:pointer}
+.mgGo.on:hover{background:#ffdc4a}
+.mgGo.push{transform:translateX(-50%) scale(.92)}
+.mgGo[hidden],#mg[hidden]+.mgGo{display:none}
+.mgp h3{font-size:20px;color:var(--yel);margin-bottom:6px}
+.mgp h3.ok{color:var(--grn)}.mgp h3.bad{color:var(--red)}
+.mgp p{margin:0 0 8px}
+.mgp .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.mgp .row button{flex:1}
+#fps{position:fixed;left:10px;bottom:10px;z-index:50;background:#000c;color:#7dff9a;font:700 16px/1.2 monospace;padding:6px 10px;border-radius:6px;pointer-events:none;text-transform:none} /* F: FPS counter (main.js); words written capitalised already, "ms" kept lower case */
+.mgp .go{min-height:64px;padding:14px} /* taller restart button, easier to hit (Justin, Dec 20 2026; was 44px) */
+.mgp button.pull{background:var(--red);border-color:var(--red);color:#fff}
+.mgp ul{list-style:none;margin:0;padding:0}
+.mgp li{padding:3px 0}.mgp li.ok{color:var(--grn)}.mgp li.bad{color:var(--red)}
+.mgp .note{font-size:13px;color:var(--dim);margin-top:6px}
+.mgp .mgEsc{font-size:13px;color:var(--dim);margin:6px 0 0}
+.mgp .mgEsc kbd{display:inline-block;background:#2a2f35;color:#fff;border-radius:5px;padding:0 6px;margin-inline-end:4px;font-family:Bungee,sans-serif;font-weight:400;font-size:12px}
+/* full-window game + drop-down panels */
+body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.stage{flex:1 1 auto;height:auto;min-height:300px}
+.bar .wrap{max-width:none}
+#panelsBtn{min-height:38px;padding:4px 12px}
+#panelsBtn small{color:var(--dim);font-weight:600}
+/* sound: mute button + volume slider (audio.js) */
+.snd{display:flex;align-items:center;gap:6px;margin-left:auto}
+#muteBtn{min-height:38px;min-width:42px;padding:4px 8px;font-size:18px;line-height:1}
+#vol{width:110px;accent-color:var(--yel)}
+.drawer{position:fixed;left:0;right:0;top:var(--hb,72px);max-height:calc(100vh - var(--hb,72px));overflow:auto;background:#16181bf5;border-bottom:3px solid var(--yel);z-index:30;box-shadow:0 12px 30px #000a}
+.drawer[hidden]{display:none}/* pause menu (Esc, pause.js): opens instantly, no fades */
+.pause{position:absolute;inset:0;z-index:40;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+.pause[hidden]{display:none}
+.pcard{background:var(--bg);border:3px solid var(--yel);border-radius:16px;width:min(440px,100%);max-height:100%;overflow:auto;padding:20px;display:grid;gap:10px}
+.pcard h2{font-size:30px;color:var(--yel);text-align:center;margin-bottom:4px}
+.pcard p{margin:0;color:var(--dim);text-align:center}
+.pcard .go{margin:0}
+.pcard .warn{background:var(--red);border-color:var(--red);color:#fff}
+.pcard .prow{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;align-items:center;gap:10px}
+.pcard .prow.two{grid-template-columns:150px minmax(0,1fr)}
+.pcard .prow label,.pcard .prow>span:first-child{font-weight:700}
+.pcard .prow output{text-align:end;font-weight:700;color:var(--yel)}
+.pcard input[type=range]{width:100%;accent-color:var(--yel)}
+.pcard .seg{flex-wrap:wrap}
+.pcard .seg button{flex:1;min-height:38px}
+.pcard .seg button[aria-pressed=true]{background:var(--yel);color:#111;border-color:var(--yel)}
+.pcard .slot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.pcard .slot div{display:grid;gap:2px}
+.pcard .slot span{color:var(--dim);font-size:13px}
+.pcard .slot button{min-width:70px}
+.pcard .slot button:disabled{opacity:.4;cursor:default}
+/* the start screen (intro.js titleStart): the parking lot shows behind the card, no top bar or HUD */
+body.title #hdr{display:none}
+body.title .stage .hud{display:none!important}
+body.title .ov{background:radial-gradient(ellipse at center,#0009 0%,#0005 55%,#0002 100%);justify-content:center;align-items:center}
+body.title .card{background:#12161cdd;backdrop-filter:blur(4px)}
+/* start-game card: big and dead centre (Justin, Dec 19 2026); only the intro card, the end-of-shift / fired cards keep their layout */
+body.title .card[data-v=intro]{max-width:min(860px,92vw);padding:clamp(24px,4vh,48px) clamp(28px,4vw,56px);text-align:center;border-width:4px;border-radius:22px;box-shadow:0 20px 60px #000c}
+body.title .card[data-v=intro] h1.ttl{font-size:clamp(56px,9vh,104px);margin-bottom:clamp(10px,2vh,22px);line-height:1}
+body.title .card[data-v=intro] p{font-size:clamp(17px,2.4vh,24px);margin-bottom:clamp(10px,1.8vh,20px)}
+body.title .card[data-v=intro] .tip{color:var(--dim);font-size:clamp(14px,1.9vh,19px)}
+body.title .card[data-v=intro] .go{font-size:clamp(22px,3.3vh,34px);padding:clamp(12px,2vh,22px);margin-top:clamp(6px,1vh,12px);border-radius:14px}
+body.title .card[data-v=intro] .imenu{gap:clamp(10px,1.5vh,16px);margin-top:clamp(10px,1.6vh,18px)}
+body.title .card[data-v=intro] .imenu .ghost{margin:0;font-size:clamp(17px,2.4vh,24px);padding:clamp(10px,1.6vh,18px)}
+.card h1.ttl{margin:0 0 8px;font-size:44px;letter-spacing:.04em;color:var(--yel);text-shadow:0 3px 0 #000}
+/* the opening scene (intro.js): letterbox bars, the time caption, a skip button, a fade */
+body.cinema .stage .hud,body.cinema .stage .ov{display:none!important}
+body.cinema #hdr{visibility:hidden}
+.cine{position:absolute;inset:0;pointer-events:none;z-index:30}
+.cine[hidden]{display:none}
+.cine .cb{position:absolute;left:0;right:0;height:9vh;background:#000}
+.cine .cb.t{top:0}.cine .cb.b{bottom:0}
+.cine .cap{position:absolute;left:36px;bottom:calc(9vh + 22px);font-family:Bungee,sans-serif;font-size:34px;color:#fff;opacity:0;transition:opacity 1.2s;text-shadow:0 2px 10px #000a}
+.cine .cap.show{opacity:.92}
+.cine .cap small{display:block;font-family:Barlow,sans-serif;font-size:16px;font-weight:600;color:#ffffffb0;margin-top:2px}
+.cine .skip{position:absolute;right:28px;bottom:calc(9vh + 22px);pointer-events:auto;background:#0008;border:1px solid #fff4;color:#fffc;padding:8px 14px;border-radius:8px}
+.cine .skip[hidden]{display:none}
+.cine .cf{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .5s}
+.imenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pcard.wide{width:min(820px,100%)}
+/* controls page (pause menu, and the clock-in card): sections in two columns, key on the left, plain words on the right */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px 30px;text-align:left;margin:6px 0 8px}
+.ctl section{display:grid;gap:9px;align-content:start}
+.ctl h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--yel);border-bottom:1px solid var(--line);padding-bottom:6px;margin:0 0 2px}
+.ctl .crow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:baseline;font-size:15px;line-height:1.35}
+.ctl kbd{justify-self:start;white-space:nowrap}
+#ctlBox[hidden]{display:none}
+.pcard .tip{font-size:13px;color:var(--dim);text-align:center}
+.cred p{margin:.5em 0;line-height:1.35}.cred code{font-size:.85em;opacity:.75;text-transform:none}
+/* radio station wheel: hold Q (radio.js rwOpen). Four quadrant slices: top Rock, right House, bottom Jazz, left Lo-Fi */
+#rwheel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:26;pointer-events:none}
+#rwheel[hidden]{display:none}
+.rwRing{position:relative;width:min(380px,70vmin);height:min(380px,70vmin);border-radius:50%;overflow:hidden;border:3px solid var(--yel);background:#0d0f12;box-shadow:0 14px 40px #000c}
+.rwRing::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(45deg,transparent calc(50% - 2px),#0d0f12 calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(-45deg,transparent calc(50% - 2px),#0d0f12 calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))}
+.rwSl{position:absolute;inset:0;background:#16181bee;color:var(--ink);transition:background .08s}
+.rwSl[data-i="0"]{clip-path:polygon(50% 50%,0 0,100% 0)}
+.rwSl[data-i="1"]{clip-path:polygon(50% 50%,100% 0,100% 100%)}
+.rwSl[data-i="2"]{clip-path:polygon(50% 50%,100% 100%,0 100%)}
+.rwSl[data-i="3"]{clip-path:polygon(50% 50%,0 100%,0 0)}
+.rwSl span{position:absolute;font-family:Bungee,sans-serif;font-size:clamp(13px,2.4vmin,19px);text-align:center;width:34%;line-height:1.1;transform:translate(-50%,-50%)}
+.rwSl[data-i="0"] span{left:50%;top:17%}.rwSl[data-i="1"] span{left:82%;top:50%}
+.rwSl[data-i="2"] span{left:50%;top:83%}.rwSl[data-i="3"] span{left:18%;top:50%}
+.rwSl.cur{background:#2a2410ee}
+.rwSl.cur span::after{content:'Now Playing';display:block;font-family:inherit;font-size:.55em;color:var(--yel);margin-top:4px;letter-spacing:.06em}
+.rwSl.hi{background:var(--yel);color:#111}
+.rwSl.hi.cur span::after{color:#111}
+.rwHub{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:#0d0f12;border:2px solid var(--line);display:grid;place-items:center;align-content:center;gap:2px;z-index:1;text-align:center}
+.rwHub i{font-style:normal;font-size:clamp(20px,4vmin,30px);line-height:1}
+.rwHub b{font-size:clamp(11px,1.9vmin,14px);color:var(--yel);padding:0 6px}
+#rwDot{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--yel);box-shadow:0 0 0 2px #111;z-index:2;transform:translate(-50%,-50%)}
+#rtoast{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:26;pointer-events:none;background:var(--bg);border:2px solid var(--yel);border-radius:12px;padding:8px 18px;font-family:Bungee,sans-serif;font-size:20px;color:var(--yel);box-shadow:0 8px 24px #000a}
+#rtoast[hidden]{display:none}

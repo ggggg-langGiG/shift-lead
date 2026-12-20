@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shift Lead: make the car model</title>
+<!-- Takes the lead's car out of models\Characters\Car.glb (a pack of 10 cars, "Generic passenger car pack" by Comrade1280,
+     CC-BY 4.0: credited in the game's Credits) and writes it as one small .glb (textures cut to 1024 px), base64 in #out.
+     tools\make-car.bat runs this in Chrome (headless) and writes models\car.glb.js.
+     The car comes out facing +z (front), its left side (the driver's door) at +x, wheels on y = 0, centred, in metres
+     (real size: the game scales it up to the 2.25 m worker). The driver's door is cut out of the body as its own mesh
+     ('DoorL'), its origin on the front hinge line, so the game can swing it open. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+</head><body><pre id="log"></pre><pre id="out"></pre>
+<script>
+createImageBitmap=undefined; // (headless Chrome: GLTFLoader's textures only finish this way)
+const log=s=>{document.getElementById('log').textContent+=s+'\n'};
+const SRC='../models/Characters/Car.glb',PICK=/^SUV/i,TEX=1024;
+// The door, in the car's own frame after it's turned to face +z (metres): front hinge at z = DZ0, back edge at DZ1,
+// from the sill DY0 up to the window line's top DY1, on the +x side (x > DX). Set from a look at the model.
+const DOOR=window.DOOR||{DX:.6,DZ0:1.07,DZ1:-.07,DY0:.3,DY1:1.68};
+const SH={};
+function shrink(t){if(!t||!t.image)return null;if(SH[t.uuid])return SH[t.uuid];const i=t.image,s=Math.min(1,TEX/Math.max(i.width,i.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ const n=new THREE.CanvasTexture(c);n.flipY=t.flipY;n.wrapS=t.wrapS;n.wrapT=t.wrapT;n.encoding=t.encoding;return SH[t.uuid]=n}
+const ready=t=>new Promise(ok=>{const k=()=>{const i=t&&t.image;if(!t||i&&(i.complete===undefined||i.complete&&(i.naturalWidth||i.width)))ok();else setTimeout(k,50)};k()});
+new THREE.GLTFLoader().load(SRC,async g=>{try{
+ const all=g.scene;all.updateMatrixWorld(true);
+ let body=null;all.traverse(o=>{if(!body&&PICK.test(o.name)&&o.children.some(c=>c.isMesh))body=o});
+ if(!body)throw new Error('no car matching '+PICK);
+ const bb=new THREE.Box3().setFromObject(body).expandByScalar(.15);
+ // the body's own meshes and the wheels standing inside its box
+ const meshes=[];all.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p!==body)p=p.parent;
+  const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());if(p===body||(/wheel/i.test(o.name+o.parent.name)&&bb.containsPoint(c)))meshes.push(o)});
+ log('car '+body.name+', '+meshes.length+' meshes');
+ // into world space (metres, y up), then turned about y so the car's length (the body's own long axis: LONGAX, its
+ // local y in this pack) runs along z, front at +z (FRONT = -1 flips it)
+ const out=new THREE.Group();const geos=[];
+ for(const o of meshes){const gm=o.geometry.clone();gm.applyMatrix4(o.matrixWorld);geos.push([o,gm])}
+ const la=new THREE.Vector3();la[window.LONGAX||'y']=1;la.transformDirection(body.matrixWorld);la.y=0;la.normalize();
+ const F=window.FRONT||-1,yaw=Math.atan2(la.x*F,la.z*F);log('length axis in world '+la.toArray().map(v=>v.toFixed(2))+', turning '+(yaw*57.3).toFixed(1)+' deg');
+ const M=new THREE.Matrix4().makeRotationY(-yaw);for(const [,gm] of geos)gm.applyMatrix4(M); const b2=new THREE.Box3();geos.forEach(([,gm])=>{gm.computeBoundingBox();b2.union(gm.boundingBox)});
+ const c2=b2.getCenter(new THREE.Vector3());const sh=new THREE.Matrix4().makeTranslation(-c2.x,-b2.min.y,-c2.z);
+ geos.forEach(([,gm])=>{gm.applyMatrix4(sh);gm.computeVertexNormals&&0});
+ const b3=new THREE.Box3();geos.forEach(([,gm])=>{gm.computeBoundingBox();b3.union(gm.boundingBox)});log('car box '+b3.min.toArray().map(v=>v.toFixed(2))+' / '+b3.max.toArray().map(v=>v.toFixed(2)));
+ // materials: textures shrunk
+ const maps=[];geos.forEach(([o])=>[].concat(o.material).forEach(p=>['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k=>p[k]&&maps.push(p[k]))));await Promise.all(maps.map(ready));
+ const MC={};const matOf=p=>{if(MC[p.uuid])return MC[p.uuid];const q=p.clone();['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'].forEach(k=>{if(q[k])q[k]=shrink(q[k])});return MC[p.uuid]=q};
+ // cut the driver's door out of the body: triangles wholly inside the door box on the +x side
+ const D=DOOR;let cut=0;
+ for(const [o,gm] of geos){const mesh=new THREE.Mesh(gm,matOf(o.material));mesh.name=o.name;
+  const isBody=/body|glass/i.test(o.name)&&!/wheel/i.test(o.name);
+  if(isBody&&!window.NOCUT){const g0=gm.index?gm.toNonIndexed():gm,P=g0.attributes.position,keep=[],door=[];
+   for(let i=0;i<P.count;i+=3){let inD=true;for(let j=0;j<3;j++){const x=P.getX(i+j),y=P.getY(i+j),z=P.getZ(i+j);if(!(x>D.DX&&z<D.DZ0&&z>D.DZ1&&y>D.DY0&&y<D.DY1)){inD=false;break}}(inD?door:keep).push(i)}
+   const sub=(ids)=>{const n=new THREE.BufferGeometry();for(const k in g0.attributes){const a=g0.attributes[k],arr=new a.array.constructor(ids.length*3*a.itemSize);ids.forEach((i,t)=>{for(let j=0;j<3;j++)for(let c=0;c<a.itemSize;c++)arr[(t*3+j)*a.itemSize+c]=a.array[(i+j)*a.itemSize+c]});n.setAttribute(k,new THREE.BufferAttribute(arr,a.itemSize,a.normalized))}return n};
+   if(door.length){cut+=door.length;const dg=sub(door);dg.translate(-D.DX,0,-D.DZ0);const dm=new THREE.Mesh(dg,mesh.material);dm.name='DoorL_'+o.name;
+    let hinge=out.getObjectByName('DoorL');if(!hinge){hinge=new THREE.Group();hinge.name='DoorL';hinge.position.set(D.DX,0,D.DZ0);out.add(hinge)}hinge.add(dm);mesh.geometry=sub(keep)}}
+  out.add(mesh)}
+ log('door triangles cut: '+cut);
+ if(window.VIEW){window.CAR=out;document.title='VIEW';return}
+ new THREE.GLTFExporter().parse(out,res=>{const u=new Uint8Array(res);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  log('glb '+(u.length/1048576).toFixed(2)+' MB');document.getElementById('out').textContent='B64['+btoa(s)+']B64';document.title='DONE'},{binary:true,maxTextureSize:TEX});
+}catch(e){log('ERROR '+e.message+' '+e.stack);document.title='FAILED'}},undefined,e=>{log('ERROR loading '+SRC+': '+(e&&e.message||e));document.title='FAILED'});
+</script></body></html>

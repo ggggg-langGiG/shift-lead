@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shift Lead: make the worker model</title>
+<!-- Turns the Mixamo FBX files in models\Characters into one small .glb (the worker, its animations, textures cut to
+     1024 px), as base64 in #out. tools\make-worker.bat runs this in Chrome (headless) and writes models\worker.glb.js. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+</head><body><pre id="log"></pre><pre id="out"></pre>
+<script>
+const log=s=>{document.getElementById('log').textContent+=s+'\n'};
+const DIR='../models/Characters/',TEX=1024;
+// which character to dress in the animations: ?m=<file in models\Characters> (make-helper.bat passes Helper Worker.fbx); default Worker.fbx
+const MODEL=new URLSearchParams(location.search).get('m')||'Worker.fbx';
+// the clip names the game looks for (people.js) and the file each comes from
+const CLIPS=[['Idle','Worker Idle.fbx'],['Walk','Worker Walking.fbx'],['Run','Worker Running.fbx'],['Jump','Worker Running Jump.fbx'],
+ ['Smoke','Worker Smoking.fbx'],['Push','Worker Button Pushing.fbx'],['ExitCar','Worker Exiting Car.fbx'],['StairUp','Worker Ascending Stairs.fbx'],
+ ['StairDown','Worker Descending Stairs.fbx']];
+// ?c=Name=file;Name=file replaces the clip list (make-driver.bat: Drive=Driving .fbx)
+{const q=new URLSearchParams(location.search).get('c');if(q){CLIPS.length=0;q.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)CLIPS.push([p.slice(0,i),p.slice(i+1)])})}}
+const L=new THREE.FBXLoader();
+const load=f=>new Promise((ok,no)=>L.load(DIR+encodeURIComponent(f),ok,undefined,e=>no(new Error(f+': '+(e&&e.message||e)))));
+const ready=t=>new Promise(ok=>{const k=()=>{const i=t&&t.image;if(!t||i&&(i.complete===undefined||i.complete&&i.naturalWidth))ok();else setTimeout(k,50)};k()});
+// a smaller copy of a texture, saved as JPEG (no alpha) unless it needs its alpha
+const SH={},MC={}; // one copy of each texture and material, shared by every mesh that uses it
+function shrink(t,alpha){if(!t||!t.image)return null;if(SH[t.uuid])return SH[t.uuid];const i=t.image,s=Math.min(1,TEX/Math.max(i.width,i.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ const n=new THREE.CanvasTexture(c);n.flipY=t.flipY;n.wrapS=t.wrapS;n.wrapT=t.wrapT;n.encoding=t.encoding;n.format=alpha?THREE.RGBAFormat:THREE.RGBFormat;return SH[t.uuid]=n}
+(async()=>{try{
+ const m=await load(MODEL);log('model '+MODEL+' loaded');
+ // the animations were made on Worker.fbx: their tracks name its bones (e.g. mixamorigHips). Another Mixamo character may
+ // use another prefix (mixamorig1Hips ...): map each track to the bone with the same name after the prefix
+ const bones={};m.traverse(o=>{if(o.isBone)bones[o.name.replace(/^mixamorig\d*:?/,'')]=o.name});log(' bones '+Object.keys(bones).length+', e.g. '+Object.values(bones).slice(0,3).join(' '));
+ const retarget=c=>{let miss=0;c.tracks=c.tracks.filter(k=>{const i=k.name.lastIndexOf('.'),b=k.name.slice(0,i).replace(/^mixamorig\d*:?/,''),to=bones[b];if(!to){miss++;return false}k.name=to+k.name.slice(i);return true});return miss};
+ const maps=[];m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(p=>['map','normalMap'].forEach(k=>p[k]&&maps.push(p[k])))});
+ await Promise.all(maps.map(ready));
+ let meshes=0;
+ m.traverse(o=>{if(!o.isMesh)return;meshes++;const one=!Array.isArray(o.material);
+  const nm=[].concat(o.material).map(p=>{if(MC[p.uuid])return MC[p.uuid];const a=!!(p.transparent||p.alphaTest>0);
+   log(' mesh '+o.name+' / '+p.name+' map '+(p.map&&p.map.image?p.map.image.width:'-')+(a?' (alpha)':''));
+   return MC[p.uuid]=new THREE.MeshStandardMaterial({name:p.name,color:p.map?0xffffff:p.color,map:shrink(p.map,a),normalMap:shrink(p.normalMap,false),
+    roughness:.85,metalness:0,skinning:!!o.isSkinnedMesh,transparent:a,alphaTest:a?.5:0,side:p.side})});
+  o.material=one?nm[0]:nm});
+ const clips=[];
+ for(const [n,f] of CLIPS){const g=await load(f),c=g.animations[0];if(!c)throw new Error(f+' has no animation');c.name=n;const miss=retarget(c);if(miss)log('  '+n+': '+miss+' tracks had no bone');clips.push(c);const hp=c.tracks.find(k=>/Hips\.position$/.test(k.name)),v=hp&&hp.values,e=v&&v.length;
+  log(' clip '+n+' '+c.duration.toFixed(2)+'s, '+c.tracks.length+' tracks'+(v?' hips '+[v[0],v[1],v[2]].map(x=>x.toFixed(1))+' -> '+[v[e-3],v[e-2],v[e-1]].map(x=>x.toFixed(1)):''))}
+ new THREE.GLTFExporter().parse(m,res=>{const u=new Uint8Array(res);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  log('glb '+(u.length/1048576).toFixed(1)+' MB, '+meshes+' meshes');document.getElementById('out').textContent='B64['+btoa(s)+']B64';document.title='DONE'},
+  {binary:true,animations:clips,maxTextureSize:TEX,onlyVisible:true});
+}catch(e){log('ERROR '+e.message);document.title='FAILED'}})();
+</script></body></html>

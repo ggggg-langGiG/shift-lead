@@ -1,0 +1,138 @@
+// Shift Lead 7/7: game loop, buttons, layout editor, start/end screens and shop, stream hook, startup
+// ---------- loop ----------
+let last=performance.now();
+// Fade in from black on page load (Justin, Dec 19 2026): #boot covers the page until the car models are in and the
+// frames come smoothly (BOOT_OK frames in a row under BOOT_MS each), so the first-load stutter isn't seen. BOOT_MAX s
+// at most, then it fades anyway.
+const BOOT={n:0,t0:performance.now(),done:false},BOOT_OK=12,BOOT_MS=40,BOOT_MAX=8;
+function bootTick(ms){if(BOOT.done)return;const el=$('boot');if(!el){BOOT.done=true;return}
+ const cars=(CAR.scene||!window.CAR_GLB_B64)&&(CARS.list||!window.CARS_GLB_B64);
+ BOOT.n=cars&&ms<BOOT_MS?BOOT.n+1:0; if(BOOT.n>=BOOT_OK||performance.now()-BOOT.t0>BOOT_MAX*1000){BOOT.done=true;el.classList.add('off');setTimeout(()=>el.remove(),1200)}}
+// FPS counter (Justin, Dec 20 2026: the frames felt choppy; F toggles it). Every half second: average frames a second,
+// and the slowest frame in that time (a stutter shows there even when the average looks fine).
+const FPS={on:false,n:0,t:0,worst:0,el:null};
+addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||PAUSE.on)return;
+ FPS.on=!FPS.on;if(!FPS.el){FPS.el=document.createElement('div');FPS.el.id='fps';document.body.appendChild(FPS.el)}FPS.el.hidden=!FPS.on;FPS.n=FPS.t=FPS.worst=0;FPS.el.textContent='FPS …'});
+function fpsTick(ms){if(!FPS.on)return;FPS.n++;FPS.t+=ms;FPS.worst=Math.max(FPS.worst,ms);
+ if(FPS.t>=500){FPS.el.textContent=`FPS ${Math.round(FPS.n*1000/FPS.t)} · Slowest Frame ${Math.round(FPS.worst)} ms · ${SET.gfx==='high'?'High':SET.gfx==='med'?'Medium':'Low'}`;FPS.n=FPS.t=FPS.worst=0}}
+function loop(now){
+ const ms=now-last,dt=Math.min(.05,ms/1000);last=now;bootTick(ms);fpsTick(ms);
+ if(PAUSE.on){render(0);hud();requestAnimationFrame(loop);return} // pause menu open (pause.js): the shift is frozen, the picture still draws
+ if(INTRO.on)introTick(dt); // the opening scene (intro.js): the car, the lot, the punch clock
+ else if(running&&!editing){sim(dt);if(running)crewTick(dt);mgUpdate(dt);if(!MG.on)movePlayer(dt)}else if(!R)movePlayer(dt); // crewTick: coworker, helper, smoke break (crew.js)
+ render(dt);hud();audioTick();tutTick(dt); // audioTick: fault chimes (audio.js); tutTick: first-shift tutorial (tutorial.js)
+ requestAnimationFrame(loop);
+}
+
+// ---------- drop-down panels (line speed, layout, chat chaos, radio) ----------
+function togglePanels(open){
+ const d=$('drawer');if(open===undefined)open=d.hidden;
+ document.documentElement.style.setProperty('--hb',$('hdr').offsetHeight+'px');
+ d.hidden=!open;$('panelsBtn').setAttribute('aria-expanded',open);$('panelsBtn').firstChild.textContent=open?'Panels ▴ ':'Panels ▾ ';
+ if(open){if(document.pointerLockElement)document.exitPointerLock()} // free the mouse to use the panels
+ else{stage.focus();if(running&&!MG.on)lockMouse()}
+}
+$('panelsBtn').onclick=()=>togglePanels();
+
+// ---------- controls ----------
+$('pep').onclick=()=>{if(!R||R.pep>0||!running)return;R.morale=Math.min(100,R.morale+15);R.pep=30;say('You gave the crew a pep talk. Morale +15.')};
+$('speed').innerHTML=SPEEDS.map((s,i)=>`<button data-s="${i}">${s}×</button>`).join('');
+const markSpeed=()=>[...$('speed').children].forEach((b,i)=>b.className=i===spd?'on':'');
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.s;markSpeed();if(R&&running)say(spd?`Line cranked to ${SPEEDS[spd]}×. More faults, morale drains.`:'Line back to normal speed.')};
+markSpeed();
+$('chaos').innerHTML=CHAOS.map(c=>`<button class="${c.c}" data-k="${c.k}">${c.t}</button>`).join('');
+$('chaos').onclick=e=>{const b=e.target.closest('button');if(b)chaos(b.dataset.k)};
+
+// layout editor
+const ed=$('ed');let drag=null,dragFrom=null;
+// undo: every layout change (drag, preset, turn, pasted code) pushes the layout from before it; Undo / Ctrl+Z pops it
+const undoL=[],snapL=()=>JSON.stringify({p:pos,w:ways,v:visD,d:dirs,n:rackN});
+const markUndo=()=>{$('undoL').disabled=!undoL.length};
+// apply a layout change: fn changes pos / ways / visD; remembered for undo only if it really changed something
+function editL(fn,before=snapL()){fn();if(snapL()===before)return;undoL.push(before);if(undoL.length>40)undoL.shift();markUndo();saveL();rebuild()}
+function undoLayout(){if(drag!==null||!undoL.length)return;setLayout(JSON.parse(undoL.pop()));markUndo();saveL();rebuild()}
+$('undoL').onclick=undoLayout;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!$('drawer').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undoLayout()}});
+const toSvg=e=>{const pt=ed.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(ed.getScreenCTM().inverse())};
+// drag a machine (data-i), or a yellow belt-bend handle (data-w="gap,k": waypoint k of the belt after station gap)
+ed.addEventListener('pointerdown',e=>{const ro=e.target.closest('[data-rot]');if(ro){e.preventDefault();editL(()=>rotateSt(+ro.dataset.rot));return}
+ const w=e.target.closest('[data-w]'),g=e.target.closest('[data-i]');if(!w&&!g)return;
+ drag=w?w.dataset.w.split(',').map(Number):+g.dataset.i;dragFrom=snapL();editing=true;ed.setPointerCapture(e.pointerId);e.preventDefault()});
+ed.addEventListener('pointermove',e=>{if(drag===null)return;const p=toSvg(e),c=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v/10)*10));
+ if(Array.isArray(drag)){const [gi,k]=drag;if(ways[gi]&&ways[gi][k])ways[gi][k]=[c(p.x,20,980),c(p.y,20,600)]}
+ else if(ST[drag].wash){const k=WASH.indexOf(drag),ax=washerAxis(pos);setWasher(pos,[Math.round(p.x/10)*10-ax[0]*WSTEP*k,Math.round(p.y/10)*10-ax[1]*WSTEP*k],ax);dropWays(WASH[0]);dropWays(WASH[WASH.length-1])} // whole washer moves together
+ // a robot slides along its rack conveyor on its own; pulling it toward / away from the racks moves the whole rack
+ // conveyor, so both robots (they share it) move with it, keeping their own directions
+ else if(ST[drag].robot&&rackN){const o=drag?0:ST.length-1,q=[c(p.x,60,940),c(p.y,36,584)],n=rackN,dn=(q[0]-pos[drag][0])*n[0]+(q[1]-pos[drag][1])*n[1];
+  pos[drag]=q;const m=[pos[o][0]+n[0]*dn,pos[o][1]+n[1]*dn];pos[o]=[Math.max(60,Math.min(940,m[0])),Math.max(36,Math.min(584,m[1]))];dropWays(drag);dropWays(o)}
+ else{pos[drag]=[c(p.x,60,940),c(p.y,36,584)];dropWays(drag)} // the belts into and out of a moved machine go back to automatic runs; no other machine turns
+ buildPath();mapSVG(ed,true)});
+const endDrag=()=>{if(drag===null)return;drag=null;editing=false;const from=dragFrom;dragFrom=null;
+ if(snapL()===from){rebuild();return}undoL.push(from);if(undoL.length>40)undoL.shift();markUndo();saveL();rebuild()};
+ed.addEventListener('pointerup',endDrag);ed.addEventListener('pointercancel',endDrag);
+function rebuild(){const keep=R?R.b.map(b=>b.s/Ltot):[];buildWorld();if(R)R.b.forEach((b,i)=>b.s=b.hold?pp[IX.vis]+1:keep[i]*Ltot);placePlayer(P.x,P.z,true)} // a bottle held at the visual window stays at the window
+$('presets').innerHTML=Object.keys(PRESETS).map(k=>`<button data-p="${k}">${k}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;editL(()=>setLayout({p:PRESETS[b.dataset.p],w:waysOf(b.dataset.p),v:visOf(b.dataset.p),d:null,n:null}))};
+// the rotate handle on each machine in the editor: turn that one machine a quarter turn clockwise (on the map). Its
+// belts reroute (the bends on the belts into and out of it go back to automatic runs); nothing else turns. The washer
+// turns as one machine about its middle. A robot turns its own belt (its arm always faces the racks), never pointing
+// its belt into the rack conveyor.
+function rotateSt(i){ensureDirs();const cw=d=>[-d[1]||0,d[0]||0];
+ if(ST[i].wash){const ax=washerAxis(pos),nx=cw(ax),a=pos[WASH[0]],half=WSTEP*(WASH.length-1)/2,cx=a[0]+ax[0]*half,cy=a[1]+ax[1]*half;
+  setWasher(pos,[cx-nx[0]*half,cy-nx[1]*half],nx);dropWays(WASH[0]);dropWays(WASH[WASH.length-1]);return}
+ let d=cw(dirs[i]);
+ if(ST[i].robot&&rackN){const bad=v=>(i===0?1:-1)*(v[0]*rackN[0]+v[1]*rackN[1])>.5;if(bad(d))d=cw(d)}
+ dirs[i]=d;if(i===IX.vis)visD=[...d];dropWays(i)}$('copyL').onclick=async()=>{const code=JSON.stringify(codeL());try{await navigator.clipboard.writeText(code);$('copyL').textContent='Copied'}catch(e){$('pasteL').value=code;$('pasteL').closest('details').open=true;$('copyL').textContent='Copy from the box below'}setTimeout(()=>$('copyL').textContent='Copy layout code',2000)};
+$('applyL').onclick=()=>{try{const r=readL(JSON.parse($('pasteL').value));if(!r)throw 0;editL(()=>setLayout(r));$('applyL').textContent='Applied'}catch(e){$('applyL').textContent='That code did not work'}setTimeout(()=>$('applyL').textContent='Apply layout',2000)};
+
+// screens
+function start(){P.vault=null;P.press=null;P.sj=null;if(P.climb){P.climb=null;P.y=0;placePlayer(P.x,P.z,false)}newShift();running=true;$('ov').hidden=true;togglePanels(false);tutMaybe()} // tutMaybe: a new career's first clock-in starts the tutorial
+function endShift(){
+ running=false;$('card').dataset.v='end';if(MG.on)mgClose();if(document.pointerLockElement)document.exitPointerLock();
+ smokeAbort(); // the bell rang during a smoke break: back inside (crew.js)
+ const made=Math.floor(R.made),ratio=made/R.quota;
+ // under quota at the bell: an automatic write-up (Justin); if that's the 3rd, you're fired after all
+ if(!R.fired&&made<R.quota)writeUp(`Ended the shift under quota (${made} / ${R.quota}).`,true);
+ R.wuNote=null;
+ const wuList=R.wu.length?`<ol class="wul">${R.wu.map(w=>`<li>${w}</li>`).join('')}</ol>`:'';
+ // fired (WU_FIRE write-ups in one shift): no paycheck, same shift again (cash and upgrades kept)
+ if(R.fired){
+  $('card').innerHTML=`<h2>You're fired</h2><div class="grade" style="color:var(--red)">✖</div>
+  <p class="firedLine">“You're fired!”</p>
+  <p>${R.wu.length} write-ups in one shift. Security walks you out at ${clock()}.</p>${wuList}
+  <div class="rep"><span>Good bottles racked</span><b>${made} / ${R.quota}</b><span>Paycheck</span><b>$0</b></div>
+  <p>No paycheck for this one. You keep your cash and upgrades, and you can try shift ${S.shift} again.</p>
+  <button class="go" id="go">Beg for your job back (shift ${S.shift})</button>`;
+  $('go').onclick=clockIn;$('ov').hidden=false;return}
+ let gi=ratio>=1.3?0:ratio>=1.1?1:ratio>=1?2:ratio>=.8?3:4;if(R.def>5&&gi<4)gi++;
+ const g='SABCF'[gi],passed=ratio>=1;
+ const pay=Math.max(0,Math.round((made-R.def*2-R.wrong*2)*(passed?1:.5)))+R.bonus; // good bottles pulled by mistake cost $2 each, like defects
+ S.cash+=pay;if(passed)S.shift++;save();
+ const col=['var(--yel)','var(--grn)','var(--grn)','var(--blu)','var(--red)'][gi];
+ $('card').innerHTML=`<h2>${passed?'Shift complete':'Missed quota'}</h2><div class="grade" style="color:${col}">${g}</div>
+ <div class="rep"><span>Good bottles racked</span><b>${made} / ${R.quota}</b><span>Defects shipped</span><b>${R.def}${R.def>5?' (grade −1)':''}</b><span>Rejected by sensors</span><b>${R.rej}</b><span>Visual window trips</span><b>${R.trips}</b><span>Machine jams (robots, decapper, leak tester, filler)</span><b>${R.mtrips}</b><span>Bottles kicked to the reject lane</span><b>${R.kicked}</b><span>Reject jugs spilled on the floor</span><b>${R.spilled}</b><span>Smoke breaks</span><b>${R.breaks}</b><span>Bad bottles pulled (window)</span><b>${R.pulled}</b><span>Bad bottles missed (window)</span><b>${R.missed}</b><span>Good bottles pulled by mistake</span><b>${R.wrong}${R.wrong?` (−$${R.wrong*2})`:''}</b><span>Machines fixed</span><b>${R.fixed}</b><span>Write-ups</span><b>${R.wu.length} / ${WU_FIRE}</b><span>Rush bonus</span><b>$${R.bonus}</b><span>Paycheck${passed?'':' (half pay)'}</span><b>$${pay}</b></div>
+ ${R.def?`<p class="defBy">Defects shipped, by cause: ${Object.entries(R.defBy).map(([k,n])=>`${n} × ${DEFSHORT[k]||k}`).join(' · ')}</p>`:''}
+ ${wuList}<p>${passed?'Next shift the quota goes up. Spend some cash first.':'Same shift again. Upgrades might help.'}</p>
+ <div class="shop" id="shop"></div><button class="go" id="go">Clock in for shift ${S.shift}</button>`;
+ shop();$('go').onclick=clockIn;$('ov').hidden=false;
+}
+const DEFSHORT={smell:'smelly jug let through at the window',debris:'dirty jug let through at the window','weak wash':'chemical wash tank empty','weak rinse':'chemical rinse tank empty','no ozone':'ozone off'};
+function shop(){
+ // creator mode (tutorial.js): every upgrade is free (cash untouched)
+ // one-level upgrades (bigger hopper, helper) say Bought / Hired instead of a level number
+ $('shop').innerHTML=SHOP.map(u=>{const lv=S.upg[u.k],cost=upgCost(u),max=lv>=u.max,one=u.max===1;return `<button data-k="${u.k}" ${max||(!creator&&S.cash<cost)?'disabled':''}><span>${u.t}${one?'':` (lvl ${lv})`}<small>${u.d}</small></span><b>${max?(one?(u.k==='helper'?'Hired':'Bought'):'Maxed'):creator?'Free':'$'+cost}</b></button>`}).join('');
+ $('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const u=SHOP.find(x=>x.k===b.dataset.k),cost=upgCost(u);if((creator||S.cash>=cost)&&S.upg[u.k]<u.max){if(!creator)S.cash-=cost;S.upg[u.k]++;save();shop()}};
+}
+function intro(){
+ $('card').dataset.v='intro';
+ $('card').innerHTML=`<h1 class="ttl">Shift Lead</h1>
+ <p>Work the returnable bottle line for a 12-hour shift and hit quota. The last 4 hours are overtime: things break more.</p>
+ <p class="tip">Esc anytime for the pause menu: Controls and Settings are in there.</p>
+ <button class="go" id="go">Start Game · Shift ${S.shift}</button>
+ <div class="imenu"><button class="ghost" data-ip="controls">Controls</button><button class="ghost" data-ip="saves">Save / Load Game</button><button class="ghost" data-ip="settings">Settings</button><button class="ghost" data-ip="new">New Game</button></div>`;
+ // clock-in card menu (Justin, Dec 19 2026): the pause menu's pages, opened straight from here (Back returns to this card); no shop here
+ $('card').querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>pausePage(b.dataset.ip));
+ $('go').onclick=clockIn;
+}
+window.shift={chaos,state:()=>({S,R,pos,P})};
+buildWorld();fit();titleStart();intro();$('load').remove();requestAnimationFrame(loop);

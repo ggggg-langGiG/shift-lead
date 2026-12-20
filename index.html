@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Lead</title>
+<meta name="claude:search" content="Shift Lead is a 3D factory game where you walk a returnable-bottle line with WASD as the team lead. Bottles loop from the unload robot through decapper, sniffer, leak tester, visual window, four washer stages, filler and capper back to the racks. Walk up to machines and press E to fix jams, recalibrate sensors, inspect bottles at the visual window, dose the washer's chemical tanks and haul caps. Drag stations to redesign the layout; a chat chaos panel lets stream viewers cause breakdowns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="hdr">
+<div class="top"></div>
+<div class="bar"><div class="wrap">
+<h1>Shift Lead</h1>
+<button id="panelsBtn" aria-expanded="false" aria-controls="drawer">Panels ▾ <small>(P)</small></button>
+<div class="stat"><span>Shift</span><b id="sShift">1</b></div>
+<div class="stat"><span>Clock</span><b id="sClock">6:00 PM</b></div>
+<div class="stat"><span>Bank</span><b id="sCash">$0</b></div>
+<b class="ctag" id="creatorTag" hidden title="Creator mode (Ctrl+Alt+C): no write-ups, no firing, free upgrades, nothing saved">CREATOR MODE</b>
+<div class="snd"><button id="muteBtn" title="Mute music and chimes (M)" aria-label="Mute music and chimes (M)">🔊</button><input type="range" id="vol" min="0" max="100" value="70" aria-label="Music volume" title="Music volume (sound effects volume: Esc → Settings)"></div>
+</div></div>
+</header>
+
+<section class="stage" id="stage" tabindex="0" aria-label="3D factory floor. Click to focus, then use WASD to walk and E to interact.">
+<div class="load" id="load">Loading the factory…</div>
+<div id="boot"><div class="bootIn"><div class="bootT">Loading</div><div class="bootDots"><i></i><i></i><i></i></div></div></div>
+<canvas id="cv"></canvas>
+<div class="hud tl">
+<div class="box m"><span>Quota: good bottles racked <b id="qTxt">0 / 50</b></span><div class="track"><div class="fill" id="qFill"></div></div></div>
+<div class="box m"><span>Write-ups <b id="wTxt">0 / 3</b></span></div>
+<div class="eyeOn" id="eyeOn"></div>
+<div class="box m"><span>Crew morale <b id="mTxt">80%</b></span><div class="track"><div class="fill" id="mFill"></div></div></div>
+<div class="box m"><span>Defects shipped <b id="dTxt">0</b></span></div>
+<div class="rush" id="rush"></div>
+</div>
+<div class="hud tr" id="alerts"></div>
+<div class="hud bl box"><svg id="mini" viewBox="0 0 1000 620" aria-hidden="true"></svg></div>
+<div class="hud box sel" id="sel"></div>
+<div class="hud carry box" id="carry"></div>
+<div class="hud box prompt" id="prompt" style="display:none"></div>
+<div class="hud xh" id="xh"></div>
+<div class="hud hint">Esc · pause menu &amp; controls</div>
+<div class="hud wu" id="wu" aria-live="assertive"></div>
+<div id="rwheel" hidden aria-hidden="true"><div class="rwRing">
+<div class="rwSl" data-i="0"><span>Classic Rock</span></div><div class="rwSl" data-i="1"><span>Deep House</span></div>
+<div class="rwSl" data-i="2"><span>Jazz</span></div><div class="rwSl" data-i="3"><span>Lo-Fi</span></div>
+<div class="rwHub"><i>📻</i><b id="rwNow">Radio</b></div><div id="rwDot"></div></div></div>
+<div id="rtoast" hidden aria-live="polite"></div>
+<div class="fade" id="fade"></div>
+<div class="box mgp" id="mg" hidden aria-live="polite"></div>
+<button class="mgGo" id="mgGo" type="button" hidden>Restart</button>
+<div class="ov" id="ov"><div class="card" id="card"></div></div>
+</section>
+
+<!-- Drop-down panels (Panels button / P key). Hidden by default so the game uses the full window. -->
+<div class="drawer" id="drawer" hidden>
+<div class="wrap ctl">
+<span class="lbl">Line speed</span><div class="seg" id="speed"></div>
+<button id="pep">Pep talk (+15 morale)</button>
+</div>
+<section class="wrap lower">
+<div class="panel">
+<h2>Line layout</h2>
+<p>Drag a machine to move it; click its round ↻ button to turn it a quarter turn. Each machine moves and turns on its own and the belts reroute between them (the washer moves and turns as one machine; the two robots share their rack conveyor). Drag a yellow dot to move a belt bend. Bottle flow order stays like the real line. Undo (or Ctrl+Z) takes back the last change.</p>
+<svg id="ed" viewBox="0 0 1000 620" aria-label="Layout editor"></svg>
+<div class="edrow"><button id="undoL" disabled title="Take back the last layout change (Ctrl+Z)">↶ Undo</button><div class="seg" id="presets"></div><button id="copyL">Copy layout code</button>
+<details><summary>Paste a layout code</summary><textarea id="pasteL" aria-label="Layout code"></textarea><button id="applyL">Apply layout</button></details></div>
+</div>
+<div class="panel">
+<h2>Chat chaos</h2>
+<p>Viewers mess with your shift. Buttons for now; later they hook to Twitch chat votes or channel points.</p>
+<div class="chaos" id="chaos"></div>
+<div class="note">Streamer.bot hook: <code>window.shift.chaos('rush')</code></div>
+</div>
+<div class="panel">
+<h2>Radio</h2>
+<ul class="log" id="log" aria-live="polite"></ul>
+</div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Light bloom (post-processing) for three.js r128, same version. If these fail to load the game still runs, without glow. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<!-- glTF loader, for an optional rigged worker model (models/README.txt). The game runs without it. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<!-- the worker model as text, if you've made it (models/README.txt); missing files are fine -->
+<script src="models/worker.glb.js"></script>
+<script src="models/helper.glb.js"></script>
+<script src="models/driver.glb.js"></script>
+<script src="models/anims.glb.js"></script>
+<!-- the lead's car in the opening scene (tools/make-car.bat makes it from models/Characters/Car.glb); missing is fine -->
+<script src="models/car.glb.js"></script>
+<script src="models/cars.glb.js"></script>
+<!-- Game scripts: plain scripts (not ES modules) so double-clicking index.html still works. Order matters. -->
+<script src="js/config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/machines.js"></script>
+<script src="js/plant.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/game.js"></script>
+<script src="js/people.js"></script>
+<script src="js/player.js"></script>
+<script src="js/render.js"></script>
+<script src="js/minigame.js"></script>
+<script src="js/mg-visual.js"></script>
+<script src="js/mg-slots.js"></script>
+<script src="js/mg-decap.js"></script>
+<script src="js/mg-reject.js"></script>
+<script src="js/mg-robot.js"></script>
+<script src="js/mg-dose.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/radio.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/crew.js"></script>
+<script src="js/pause.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/entrance.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

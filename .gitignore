@@ -1,0 +1,5 @@
+# Kept on the PC only (not needed to play, or private)
+Photos/
+Music/*.mp3
+models/Characters/
+.claude/settings.local.json

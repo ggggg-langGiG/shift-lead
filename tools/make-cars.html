@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shift Lead: make the parked cars</title>
+<!-- Takes the other 9 vehicles out of models\Characters\Car.glb ("Generic passenger car pack" by Comrade1280, CC-BY 4.0:
+     credited in the game's Credits; the SUV is the lead's own car, made by make-car.html) and writes them as one small .glb,
+     base64 in #out. tools\make-cars.bat runs this in Chrome (headless) and writes models\cars.glb.js.
+     Each vehicle is its own group named after it (Compact, Sedan, ...), facing +z (front), wheels on y = 0, centred, in
+     real metres (the game scales them like the lead's car). Textures cut to 512 px. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+</head><body><pre id="log"></pre><pre id="out"></pre>
+<script>
+createImageBitmap=undefined; // (headless Chrome: GLTFLoader's textures only finish this way)
+const log=s=>{document.getElementById('log').textContent+=s+'\n'};
+const SRC='../models/Characters/Car.glb',TEX=512;
+const CARS=['Compact','Coupe','Hatchback','minivan','Offroad','Pickup','Sedan','Sport','Wagon'];
+const SH={};
+function shrink(t){if(!t||!t.image)return null;if(SH[t.uuid])return SH[t.uuid];const i=t.image,s=Math.min(1,TEX/Math.max(i.width,i.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ const n=new THREE.CanvasTexture(c);n.flipY=t.flipY;n.wrapS=t.wrapS;n.wrapT=t.wrapT;n.encoding=t.encoding;return SH[t.uuid]=n}
+const ready=t=>new Promise(ok=>{const k=()=>{const i=t&&t.image;if(!t||i&&(i.complete===undefined||i.complete&&(i.naturalWidth||i.width)))ok();else setTimeout(k,50)};k()});
+new THREE.GLTFLoader().load(SRC,async g=>{try{
+ const all=g.scene;all.updateMatrixWorld(true);const out=new THREE.Group();const MC={};
+ const matOf=p=>{if(MC[p.uuid])return MC[p.uuid];const q=p.clone();['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'].forEach(k=>{if(q[k])q[k]=shrink(q[k])});return MC[p.uuid]=q};
+ const maps=[];all.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(p=>['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k=>p[k]&&maps.push(p[k])))});await Promise.all(maps.map(ready));
+ for(const name of CARS){
+  let body=null;all.traverse(o=>{if(!body&&new RegExp('^'+name+'_body$','i').test(o.name))body=o});
+  if(!body){log('missing '+name);continue}
+  const bb=new THREE.Box3().setFromObject(body).expandByScalar(.15);
+  const meshes=[];all.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p!==body)p=p.parent;
+   const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());if(p===body||(/wheel/i.test(o.name+o.parent.name)&&bb.containsPoint(c)))meshes.push(o)});
+  // turned so it's narrowest across x (its length along z): measured, since the bodies' own axes don't all agree
+  const geos=meshes.map(o=>{const gm=o.geometry.clone();gm.applyMatrix4(o.matrixWorld);return [o,gm]});
+  const pts=[];geos.forEach(([,gm])=>{const p=gm.attributes.position;for(let i=0;i<p.count;i+=5)pts.push([p.getX(i),p.getZ(i)])});
+  let best=0,bw=1e9;for(let a=0;a<Math.PI;a+=Math.PI/720){const c=Math.cos(a),s=Math.sin(a);let lo=1e9,hi=-1e9;for(const [x,z] of pts){const v=x*c+z*s;if(v<lo)lo=v;if(v>hi)hi=v}if(hi-lo<bw){bw=hi-lo;best=a}}
+  const M=new THREE.Matrix4().makeRotationY(best);geos.forEach(([,gm])=>gm.applyMatrix4(M));
+  let b2=new THREE.Box3();geos.forEach(([,gm])=>{gm.computeBoundingBox();b2.union(gm.boundingBox)});
+  if(b2.max.x-b2.min.x>b2.max.z-b2.min.z){const Q=new THREE.Matrix4().makeRotationY(Math.PI/2);b2=new THREE.Box3();geos.forEach(([,gm])=>{gm.applyMatrix4(Q);gm.computeBoundingBox();b2.union(gm.boundingBox)})}
+  const c2=b2.getCenter(new THREE.Vector3());
+  const grp=new THREE.Group();grp.name=name[0].toUpperCase()+name.slice(1);
+  geos.forEach(([o,gm])=>{gm.translate(-c2.x,-b2.min.y,-c2.z);const m=new THREE.Mesh(gm,matOf(o.material));m.name=o.name;grp.add(m)});
+  const s=b2.getSize(new THREE.Vector3());log(grp.name+': '+meshes.length+' meshes, '+s.toArray().map(v=>v.toFixed(2)).join(' x ')+' m');
+  out.add(grp)}
+ if(window.VIEW){window.CARS=out;document.title='VIEW';return}
+ new THREE.GLTFExporter().parse(out,res=>{const u=new Uint8Array(res);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  log('glb '+(u.length/1048576).toFixed(2)+' MB');document.getElementById('out').textContent='B64['+btoa(s)+']B64';document.title='DONE'},{binary:true,maxTextureSize:TEX});
+}catch(e){log('ERROR '+e.message+' '+e.stack);document.title='FAILED'}},undefined,e=>{log('ERROR loading '+SRC+': '+(e&&e.message||e));document.title='FAILED'});
+</script></body></html>

@@ -474,7 +474,7 @@ function mDecap(g,s,i,o){
  K.box(.04,.05,zw+.1,M.steelDk,sx*(DW+.01),1.45,cg.position.z);K.box(.04,.05,zw+.1,M.steelDk,sx*(DW+.01),1.2,cg.position.z); // slot frame
  // scrap-cap bins: three yellow bins in a row along the machine, one under each claw's cap path
  const BW=.38,BD=.55,BH=.9,bx=sx*(DW+.72),yb=mat('#f4c21b',{roughness:.55});o.scrapFill=[];
- const cm=mat('#3d86d8',{roughness:.45}),cmDk=mat('#21507f',{roughness:.7}); // the pulled caps (same as the ones that spill on the floor)
+ const cm=mat('#f4f6f7',{roughness:.45}),cmDk=mat('#a9b0b6',{roughness:.7}); // the pulled caps (same as the ones that spill on the floor)
  // the cap pile in each bin (Justin, Dec 18 2026: was a flat white square): a group whose y is the fill level
  // (render.js), holding a heap of real caps (instanced, mounded in the middle, some flat, some on edge, more of
  // them show as the bin starts to fill) over a dark-blue block that stands in for the caps buried under the heap

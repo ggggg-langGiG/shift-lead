@@ -961,7 +961,7 @@ function jugEdge(m,a,c){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.
 const bMat={e:jugEdge(jug('#86bdf2',.42),.95,[.07,.13,.24]),f:jug('#2a78dc',.8),dirty:mat('#7a5a2a',{roughness:.6}),
  chemW:jug('#3f7fe0',.8,{emissive:'#0d2a5a'}),  // in the chemical wash: blue chemical foam
  chemR:jug('#35c2a8',.8,{emissive:'#0b3a32'}),  // in the chemical rinse: teal
- cap:mat('#f4f6f7',{roughness:.45}),oldCap:mat('#3d86d8',{roughness:.45}),
+ cap:mat('#f4f6f7',{roughness:.45}),oldCap:mat('#f4f6f7',{roughness:.45}),
  bad:jug('#e0553f',.7,{emissive:'#5a0d06'}),fBad:jug('#c23a2a',.85,{emissive:'#4a0904'})}; // a jug that's already a defect (render.js): red, so you can see it
 const pool=[];
 function bottleMesh(i){while(pool.length<=i){const m=new T.Mesh(bGeo,bMat.e);m.castShadow=true;const c=new T.Mesh(capGeo,bMat.cap);c.position.y=.62;m.add(c);m.userData.cap=c;scene.add(m);pool.push(m)}const m=pool[i];if(m.scale.x!==1)m.scale.setScalar(1);m.userData.bb=null;return m} // userData.bb: the line bottle it shows this frame (render.js), for the crosshair grab

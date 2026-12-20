@@ -10,7 +10,7 @@ const S7=1.5,PITCH=.95;
 const PROF=[[0,0],[.15,0],[.155,.02],[.155,.14],[.148,.16],[.155,.18],[.155,.3],[.148,.32],[.155,.34],[.155,.42],[.1,.5],[.045,.54],[.045,.6],[.04,.6]];
 const TOP=.6*S7,NECK=.045*1.05*S7;
 const geo=new T.LatheGeometry(PROF.map(p=>new T.Vector2(p[0]*1.05*S7,p[1]*S7)),40);MG.keep.add(geo);
-const CAPC=['#3d86d8']; // returns' old caps are blue, as on the floor (bMat.oldCap; Justin, Dec 20 2026: no pink / red caps in the close-ups)
+const CAPC=['#f4f6f7']; // returns' caps are white like the new ones (Justin, Dec 20 2026), as on the floor (bMat.oldCap; Justin, Dec 20 2026: no pink / red caps in the close-ups)
 const rr=(a,b)=>a+Math.random()*(b-a);
 const CLAW_UP=1.75,CLAW_DOWN=TOP+.16; // claw heights (bottom of the gripper)
 const left=g=>g.b.filter(x=>x.prob&&!x.done).length;

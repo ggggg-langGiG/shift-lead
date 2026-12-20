@@ -54,7 +54,7 @@ function robotGame(kind){return{
    const cup=new T.Mesh(cupG,cupM);cup.position.set(x,-.13,z);cup.userData.mgn=k;head.add(cup);
    // the bottle hangs by its neck under the cup (a child of the head so it swings away with it)
    const bot=new T.Group();bot.add(new T.Mesh(geo,bm()));
-   if(load||Math.random()<.85){const c=new T.Mesh(capG,mat(load?'#f4f6f7':'#3d86d8',{roughness:.45}));c.position.y=H9+.02;bot.add(c)}
+   if(load||Math.random()<.85){const c=new T.Mesh(capG,mat('#f4f6f7',{roughness:.45}));c.position.y=H9+.02;bot.add(c)}
    bot.position.set(x,-.15-H9,z);head.add(bot);
    if(p==='crooked'){const a=(subtle?rr(.13,.2):rr(.3,.45))*(Math.random()<.5?-1:1);
     // pivot about the neck: tilt, and slip down a little out of the cup

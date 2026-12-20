@@ -723,10 +723,10 @@ function buildWorld(){
   conveyors.push({minx:Math.min(ax,bx)-m,maxx:Math.max(ax,bx)+m,minz:Math.min(az,bz)-m,maxz:Math.max(az,bz)+m})});
  ST.forEach((s,i)=>{const o=makeStation(s,i);world.add(o.g);stObj.push(o);
   const x=o.cx,z=o.cz;colliders.push({minx:x-o.hw,maxx:x+o.hw,minz:z-o.hd,maxz:z+o.hd,st:i});
-  if(o.binAt){const bx=x+o.binAt[0],bz=z+o.binAt[1];colliders.push({minx:bx-.65,maxx:bx+.65,minz:bz-.65,maxz:bz+.65})}});
+  if(o.binAt){const bx=x+o.binAt[0],bz=z+o.binAt[1];colliders.push({minx:bx-.65,maxx:bx+.65,minz:bz-.65,maxz:bz+.65,bin:i})}});
  buildBelts();   // stainless chain conveyors in photo-eye sections (parts.js)
  buildRackLine();
- buildStairs(); // crossover stairs between the capper and the kickout (plant.js), before the hopper picks its spot
+ buildStairs(); // crossover stairs (plant.js): by the reject lane, and a second at the sniffer's U; before the hopper picks its spot
  const c=loopCentre(),cx=wx(c[0]),cz=wz(c[1]);
  // bulk cap hopper and cap pallet (Justin, Dec 2026): on the floor right next to the filler, on its far side (behind it,
  // outside the loop), toward where the filler's outfeed heads on to the capper and the load robot. Hopper close to the filler's outfeed

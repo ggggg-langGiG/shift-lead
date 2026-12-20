@@ -356,7 +356,7 @@ function mapSVG(el,interactive){
   (interactive?ways.map((g,gi)=>(g||[]).map((p,k)=>`<circle data-w="${gi},${k}" cx="${p[0]}" cy="${p[1]}" r="10" fill="#ffc21a" stroke="#0b0d10" stroke-width="3" style="cursor:grab"/>`).join('')).join(''):'')+
   `<g class="props">${props.map(p=>`<rect x="${p.x*20+500-22}" y="${p.z*20+310-22}" width="44" height="44" rx="6" fill="${p.kind==='hopper'?'#8a96a3':'#c9a16a'}" stroke="#0b0d10" stroke-width="3"/>`).join('')}</g>`+
   watchers.map((w,k)=>`<g class="eye" data-e="${k}" pointer-events="none" transform="translate(${w.x*20+500},${w.z*20+310})"><ellipse rx="17" ry="11" fill="#2a2f35" stroke="#fff" stroke-width="3"/><circle r="6" fill="#555"/></g>`).join('')+
-  (stairs?(()=>{const a=stairs.loc(-ST_FOOT),b=stairs.loc(ST_FOOT);return `<line x1="${a[0]*20+500}" y1="${a[1]*20+310}" x2="${b[0]*20+500}" y2="${b[1]*20+310}" stroke="#ffc21a" stroke-width="16" stroke-dasharray="4 4" pointer-events="none"/>`})():'')+
+  stairsAll.map(st=>{const a=st.loc(-ST_FOOT),b=st.loc(ST_FOOT);return `<line x1="${a[0]*20+500}" y1="${a[1]*20+310}" x2="${b[0]*20+500}" y2="${b[1]*20+310}" stroke="#ffc21a" stroke-width="16" stroke-dasharray="4 4" pointer-events="none"/>`}).join('')+
   `<circle class="me" r="14" fill="#fff" stroke="#ff7a1a" stroke-width="6"/>`;
 }
 function drawMaps(){mapSVG($('mini'),false);mapSVG($('ed'),true)}

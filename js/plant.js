@@ -35,7 +35,9 @@ function buildPlant(){
 // writes you up for that). Its whole footprint is a plain solid box for the crew's paths (crew.js walks them over with
 // stairWay / stairStep); the lead walks them like a ramp with normal movement (player.js stairPass / stairWalls / stairH).
 // Local frame: x across the belt (+x = inside the loop), z along it; the deck is ST_TOP over the floor, ST_N risers a side.
-let stairs=null;
+// stairs = the first staircase (the reject lane's); stairsAll = every staircase (Justin, Dec 20 2026: a second one at the
+// sniffer's U, sniffStairSpot below). Everything that knows about stairs (player.js, crew.js, render.js) goes through stairsAll.
+let stairs=null,stairsAll=[];
 // ST_W: how wide the stairs are along the belt (Justin, Dec 18 2026 creator batch: wider, was .8)
 const ST_TOP=2.135,ST_N=7,ST_RUN=.30,ST_HALF=.82,ST_W=1.3,ST_FOOT=ST_HALF+(ST_N-1)*ST_RUN; // ST_FOOT: where the bottom tread ends
 // Where they stand (Justin, Dec 18 2026). History: just past the capper (right next to the filler), then on the reject
@@ -73,8 +75,11 @@ function stairSpot(D){const ri=IX.rej,or=stObj[ri];if(!or)return null;
  // no room for the walking gap on either side (the Real line preset: the lane is 1.4 m from the capper and 2.5 m from the
  // corner): the closest fit to the radio batch spot, between the lane and the corner, as far from the lane as fits
  const lo=lh+D+2,hi=Math.min(dn.eU-D-1,dn.mU-D-2);return lo>hi?null:sr+hi}
-function buildStairs(){stairs=null;
- const ci=IX.cap,oc=stObj[ci];if(!oc||!segs.length)return;
+function buildStairs(){stairs=null;stairsAll=[];
+ const ci=IX.cap,oc=stObj[ci];if(oc&&segs.length)buildRejStairs(ci,oc);
+ const s2=sniffStairSpot();if(s2)stairsAll.push(makeStairs(s2.s,s2.feet))}
+// the first staircase: by the reject lane (stairSpot)
+function buildRejStairs(ci,oc){
  const half=stHalf;
  const D=(ST_W/2+.1)*20;
  // if even that fails, the old rule: ST_AFTER past the capper, sliding on down the belt until clear
@@ -82,10 +87,16 @@ function buildStairs(){stairs=null;
  // clear of every machine on the belt here, and not on a bend
  for(let k=0;k<40;k++){const hit=ST.some((_,j)=>j!==ci&&stObj[j]&&Math.abs(pp[j]-s)<half(stObj[j],beltDir(j))+D+2-1e-6);
   const sg=segs.find(g=>s>=g.s0&&s<=g.s0+g.len);if(!hit&&sg&&!sg.bend&&s-D>=sg.s0-1e-6&&s+D<=sg.s0+sg.len+1e-6)break;s+=4}
- const sg=segs.find(g=>s>=g.s0&&s<=g.s0+g.len)||segs[segs.length-1],p=at(s);
+ stairs=makeStairs(s);stairsAll.push(stairs)}
+// a staircase's frame at belt distance s: centre x,z, n = across the belt (toward the inside of the loop), d = along it
+function stairFrame(s){const sg=segs.find(g=>s>=g.s0&&s<=g.s0+g.len)||segs[segs.length-1],p=at(s);
  const l=Math.hypot(sg.b[0]-sg.a[0],sg.b[1]-sg.a[1])||1,d=[(sg.b[0]-sg.a[0])/l,(sg.b[1]-sg.a[1])/l],n=[-d[1]*inSg,d[0]*inSg]; // along, inside
- const x=wx(p[0]),z=wz(p[1]),g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-n[1],n[0]);world.add(g);const K=kit(g);
- const loc=(lx,lz=0)=>[x+n[0]*lx+d[0]*lz,z+n[1]*lx+d[1]*lz]; // local -> world
+ const x=wx(p[0]),z=wz(p[1]);return {x,z,n,d,loc:(lx,lz=0)=>[x+n[0]*lx+d[0]*lz,z+n[1]*lx+d[1]*lz]}}
+// where you stand at each foot (0 = inside the loop, 1 = outside): straight out from the bottom step, nudged clear if
+// something is in the way (null for a foot with no clear spot at all when strict)
+function stairFeet(loc,strict){return [1,-1].map(s2=>{for(let k=0;k<=12;k++){const out=.6+.1*(k>>1),al=(k&1?-1:1)*.1*(k>>2),f=loc(s2*(ST_FOOT+out),al);if(!hits(f[0],f[1],0))return f}return strict?null:loc(s2*(ST_FOOT+.6))})}
+// build the staircase at belt distance s (model, solid box, feet); returns {x,z,n,d,loc,feet,g,col}
+function makeStairs(s,feet0){const F=stairFrame(s),{x,z,n,d,loc}=F,g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-n[1],n[0]);world.add(g);const K=kit(g);
  const yel=M.yel,tread=mat('#d9a514',{metalness:.35,roughness:.55}),nose=mat('#1a1a1a',{roughness:.8});
  // deck over the belt, kick plates, four legs (outside the belt's footprint)
  K.box(ST_HALF*2,.06,ST_W,tread,0,ST_TOP-.03,0);for(const sz of[-1,1])K.box(ST_HALF*2,.12,.03,yel,0,ST_TOP+.06,sz*(ST_W/2+.015));
@@ -103,16 +114,52 @@ function buildStairs(){stairs=null;
  aoDecal(g,ST_FOOT*2+.3,ST_W+.3,0,0);
  // one solid box over the whole footprint (not walkable, not in the camera's way)
  const cs=[[-ST_FOOT-ST_RUN/2,-ST_W/2-.1],[ST_FOOT+ST_RUN/2,-ST_W/2-.1],[-ST_FOOT-ST_RUN/2,ST_W/2+.1],[ST_FOOT+ST_RUN/2,ST_W/2+.1]].map(([a,b])=>loc(a,b));
- colliders.push({minx:Math.min(...cs.map(c=>c[0])),maxx:Math.max(...cs.map(c=>c[0])),minz:Math.min(...cs.map(c=>c[1])),maxz:Math.max(...cs.map(c=>c[1])),nocam:true,stairs:true});
- // where you stand at each foot (0 = inside the loop, 1 = outside): straight out from the bottom step, nudged clear if
- // something is in the way
- const feet=[1,-1].map(s2=>{for(let k=0;k<=12;k++){const out=.6+.1*(k>>1),al=(k&1?-1:1)*.1*(k>>2),f=loc(s2*(ST_FOOT+out),al);if(!hits(f[0],f[1],0))return f}return loc(s2*(ST_FOOT+.6))});
- stairs={x,z,n,d,loc,feet,g}}
+ const col={minx:Math.min(...cs.map(c=>c[0])),maxx:Math.max(...cs.map(c=>c[0])),minz:Math.min(...cs.map(c=>c[1])),maxz:Math.max(...cs.map(c=>c[1])),nocam:true,stairs:true};
+ colliders.push(col);const feet=feet0||stairFeet(loc);
+ return {x,z,n,d,loc,feet,g,col}}
+// ---------- second crossover stairs, at the sniffer's U (Justin, Dec 20 2026: "a staircase at the U where the sniffer
+// is ... so I can get on that side") ----------
+// The sniffer's own leg of the U is too short (its footprint fills it), so they go over the next straight on either side
+// of it (the U's bottom run toward the decapper, or its top run toward the leak tester), at the spot closest to the
+// sniffer that: is on a straight piece (the deck and treads never over a bend), keeps ST_GAP of clear floor from the
+// sniffer's footprint (and its bin) and ST_GAP_M from every other machine and solid box, keeps ST_SB_BELT clear of any
+// other belt (the bends included), crosses no robot fence, stays ST_GAP from the first staircase, and has clear floor at
+// both feet inside the walls. None fits (other layouts): no second staircase.
+const ST_SB_BELT=.3; // m of clear floor between the stairs' box and any belt they don't cross
+const ST_SB_MAX=6;  // m: the stairs' middle at most this far from the sniffer's (or it isn't "at the sniffer" any more: no second stairs)
+function sniffStairSpot(){const si=IX.sniff,os=stObj[si];if(!os||!segs.length)return null;
+ const sp=pp[si],k0=segs.findIndex(g=>!g.bend&&sp>=g.s0-1e-6&&sp<=g.s0+g.len+1e-6);if(k0<0)return null;
+ const D=(ST_W/2+.1)*20,LE=ST_FOOT+ST_RUN/2,BW=ST_W/2+.1,sx=os.cx,sz=os.cz;
+ // the next straight run (non-bend pieces in a row) past the bends on side dir of the sniffer's own straight
+ const run=dir=>{let k=k0;while(segs[k+dir]&&!segs[k+dir].bend)k+=dir;k+=dir;if(!segs[k]||!segs[k].bend)return null;
+  while(segs[k]&&segs[k].bend)k+=dir;if(!segs[k])return null;const ks=[];while(segs[k]&&!segs[k].bend){ks.push(k);k+=dir}
+  const a=Math.min(...ks),b=Math.max(...ks);return {ks,s0:segs[a].s0,s1:segs[b].s0+segs[b].len}};
+ const box=(loc,m)=>{const cs=[[-LE,-BW],[LE,-BW],[-LE,BW],[LE,BW]].map(([a,c])=>loc(a,c)),X=cs.map(c=>c[0]),Z=cs.map(c=>c[1]);
+  return {minx:Math.min(...X)-m,maxx:Math.max(...X)+m,minz:Math.min(...Z)-m,maxz:Math.max(...Z)+m}};
+ const ov=(a,c)=>a.minx<c.maxx&&a.maxx>c.minx&&a.minz<c.maxz&&a.maxz>c.minz;
+ const sOwn=c=>c.st===si||c.bin===si; // the sniffer and its bin (scene.js buildWorld)
+ const cand=[];
+ for(const dir of[-1,1]){const r=run(dir);if(!r)continue;
+  for(let s=r.s0+D+1;s<=r.s1-D-1;s+=2){const F=stairFrame(s);const dd=Math.hypot(F.x-sx,F.z-sz);if(dd<=ST_SB_MAX)cand.push({s,F,ks:r.ks,dd,dir})}}
+ // closest to the sniffer first; on a near tie the run on the upstream side (toward the decapper: on the Real line the U's
+ // bottom run, whose inside foot is out on the open floor between the decapper and the sniffer)
+ cand.sort((a,b)=>(a.dd+(a.dir>0?.25:0))-(b.dd+(b.dir>0?.25:0)));
+ const pb=HALL.pb,firstB=stairs?box(stairs.loc,ST_GAP/20):null;
+ for(const c of cand){const L=c.F.loc,B0=box(L,0);
+  if(B0.minx<pb.x0||B0.maxx>pb.x1||B0.minz<pb.z0||B0.maxz>pb.z1)continue;
+  if(firstB&&ov(B0,firstB))continue;
+  if(colliders.some(q=>!q.walk&&ov(box(L,sOwn(q)?ST_GAP/20:ST_GAP_M/20),q)))continue;
+  const Bb=box(L,ST_SB_BELT);
+  if(segs.some((g,k)=>!g.inW&&!c.ks.includes(k)&&ov(Bb,{minx:Math.min(wx(g.a[0]),wx(g.b[0]))-.42,maxx:Math.max(wx(g.a[0]),wx(g.b[0]))+.42,minz:Math.min(wz(g.a[1]),wz(g.b[1]))-.42,maxz:Math.max(wz(g.a[1]),wz(g.b[1]))+.42})))continue;
+  if(fenceLog.some(f=>{for(let t=0;t<=20;t++){const x=f.a[0]+(f.b[0]-f.a[0])*t/20,z=f.a[1]+(f.b[1]-f.a[1])*t/20;if(x>Bb.minx&&x<Bb.maxx&&z>Bb.minz&&z<Bb.maxz)return true}return false}))continue;
+  const feet=stairFeet(L,true);if(!feet[0]||!feet[1])continue;
+  return {s:c.s,feet}}
+ return null}
 // the way over the stairs from foot k (0 inside the loop, 1 outside) to the other foot: the start of the stepping zone
 // in front of the bottom step, the end of it past the far bottom step, then the far foot. The two stair points carry a
 // third number (a marker: crew.js never starts a walker part-way over). Heights and legs come from stairStep below.
 // Used by the lead's E climb (player.js) and every walker (crew.js).
-function stairWay(k){const st=stairs,s=k?-1:1,QE=stQE(),L=lx=>{const [x,z]=st.loc(lx);return [x,z,0]},f=st.feet[1-k];
+function stairWay(k,st=stairs){const s=k?-1:1,QE=stQE(),L=lx=>{const [x,z]=st.loc(lx);return [x,z,0]},f=st.feet[1-k];
  return [L(s*QE),L(-s*QE),[f[0],f[1],0]]}
 
 // ---------- stepping over the stairs (Justin, Dec 19 2026: "each foot lands on each step, no popping") ----------
@@ -136,9 +183,10 @@ function stFalls(){if(ST_FALLS)return ST_FALLS;const c=j=>ST_HALF+(ST_N-.5-j)*ST
 const stQE=()=>{const F=stFalls();return (F[0][0]+F[1][0])/2}; // where stepping starts / ends (both feet down)
 const stSm=t=>t*t*(3-2*t);
 // null off the stairs; else {y: feet height, v: top speed (m/s, the step rate), w: blend in/out at the ends, ...}
-function stairStep(x,z,hd){const st=stairs;if(!st||hd===undefined)return null;
- const dx=x-st.x,dz=z-st.z,lx=dx*st.n[0]+dz*st.n[1],lz=dx*st.d[0]+dz*st.d[1],F=stFalls(),QE=stQE();
- if(Math.abs(lz)>ST_W/2||Math.abs(lx)>QE+1e-6)return null;
+function stairStep(x,z,hd){if(!stairsAll.length||hd===undefined)return null;const F=stFalls(),QE=stQE();
+ let st=null,lx=0;for(const s of stairsAll){const dx=x-s.x,dz=z-s.z,a=dx*s.n[0]+dz*s.n[1],c=dx*s.d[0]+dz*s.d[1]; // (whichever staircase they're on)
+  if(Math.abs(c)<=ST_W/2&&Math.abs(a)<=QE+1e-6){st=s;lx=a;break}}
+ if(!st)return null;
  const q=(Math.sin(hd)*st.n[0]+Math.cos(hd)*st.n[1]>0)?-lx:lx;
  return stepAlong(F,q,Math.max(0,Math.min(1,(QE-Math.abs(q))/.3)))}
 // the stepping itself, for any list of footfalls F ([q, height], q falling as you go) at q; w = blend in / out.

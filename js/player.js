@@ -126,20 +126,23 @@ function tryVault(){
 // outside he slides along them (his sideways spot is never pulled toward the middle; the only nudge is a few cm in from
 // the very edge when he steps on beside the end posts). Space jumps as on the floor; in the air above rail height he can
 // leave (or come in) over a side. The stairs' solid box (for the crew's paths) is ignored for the lead.
-// Stairs frame: lx across the belt (along stairs.n), lz along it (stairs.d).
+// Stairs frame: lx across the belt (along st.n), lz along it (st.d). Every staircase (plant.js stairsAll: the reject
+// lane's and the sniffer's) works the same; each helper takes the staircase it's about.
 const ST_BW=ST_W/2+.1,ST_LZ=ST_W/2-.12,ST_LE=ST_FOOT+ST_RUN/2; // box half width, his sideways limit on them, end of the box
-const stFr=(x,z)=>{const st=stairs,dx=x-st.x,dz=z-st.z;return [dx*st.n[0]+dz*st.n[1],dx*st.d[0]+dz*st.d[1]]};
+const stFr=(x,z,st=stairs)=>{const dx=x-st.x,dz=z-st.z;return [dx*st.n[0]+dz*st.n[1],dx*st.d[0]+dz*st.d[1]]};
 // the walking height at lx: a straight line through the middle of every tread (floor at the box's end, deck at the top)
 const stairH=lx=>Math.max(0,Math.min(1,(ST_LE-Math.abs(lx))/(ST_N*ST_RUN)))*ST_TOP;
-function onStairs(x,z){if(!stairs)return false;const [lx,lz]=stFr(x,z);return Math.abs(lx)<ST_LE&&Math.abs(lz)<=ST_LZ+1e-3}
-const stairGround=(x,z)=>onStairs(x,z)?stairH(stFr(x,z)[0]):0;
+const onSt=(x,z,st)=>{const [lx,lz]=stFr(x,z,st);return Math.abs(lx)<ST_LE&&Math.abs(lz)<=ST_LZ+1e-3};
+const stairUnder=(x,z)=>stairsAll.find(st=>onSt(x,z,st))||null; // the staircase (x,z) is on, or null
+function onStairs(x,z){return !!stairUnder(x,z)}
+const stairGround=(x,z)=>{const st=stairUnder(x,z);return st?stairH(stFr(x,z,st)[0]):0};
 function climbStairs(){} // (E / walking in used to start a scripted climb; game.js still names it)
 // a move from (ox,oz) to (x,z) that is onto / along the stairs (from on them, or in through an end): no other collision
-function stairPass(ox,oz,x,z){const [lxo,lzo]=stFr(ox,oz),[lx,lz]=stFr(x,z);
+function stairPass(ox,oz,x,z,st){const [lxo,lzo]=stFr(ox,oz,st),[lx,lz]=stFr(x,z,st);
  return Math.abs(lx)<ST_LE&&Math.abs(lz)<ST_BW&&((Math.abs(lxo)<ST_LE&&Math.abs(lzo)<=ST_LZ+1e-3)||(Math.abs(lxo)>=ST_LE&&Math.abs(lzo)<ST_BW))}
 // the rails: the spot a move from (ox,oz) to (x,z) at height y may end on
-function stairWalls(ox,oz,x,z,y){const st=stairs;if(!st)return [x,z];
- const [lxo,lzo]=stFr(ox,oz),[lx,lz0]=stFr(x,z);let lz=lz0;
+function stairWalls(ox,oz,x,z,y,st){if(!st)return [x,z];
+ const [lxo,lzo]=stFr(ox,oz,st),[lx,lz0]=stFr(x,z,st);let lz=lz0;
  if(Math.abs(lx)>=ST_LE)return [x,z];                                   // off past an end: plain floor
  const sg=(lzo||lz0)<0?-1:1,above=y>=stairH(lx)+.9,out=ST_BW+PR;          // above: in the air over the rails
  if(Math.abs(lxo)<ST_LE&&Math.abs(lzo)<=ST_LZ+1e-3){                      // was on them
@@ -164,7 +167,7 @@ function movePlayer(dt){
   else{const e=Math.sin(Math.min(1,p.t/PRESS_T)*Math.PI*.5);player.updateMatrixWorld(true);handIK(player,1,u.body.localToWorld(new T.Vector3(.12,1.25,.62)),e)}
   if(p.t>=PRESS_T){P.press=null;p.fn()}return}
  // the crossover stairs: their solid box (for the crew's paths) is set aside for the lead; stairPass / stairWalls do the rails
- const sc=stairs?colliders.find(c=>c.stairs):null,ox=P.x,oz=P.z;
+ const scs=colliders.filter(c=>c.stairs),ox=P.x,oz=P.z; // (every staircase's box: plant.js stairsAll)
  const f=[-Math.sin(C.yaw),-Math.cos(C.yaw)],r=[Math.cos(C.yaw),-Math.sin(C.yaw)];
  let mx=0,mz=0;
  if(keys.w||keys.arrowup){mx+=f[0];mz+=f[1]}if(keys.s||keys.arrowdown){mx-=f[0];mz-=f[1]}
@@ -172,12 +175,13 @@ function movePlayer(dt){
  // hold Shift to sprint (not while carrying a box of caps)
  const run=!!keys.shift&&!(R&&R.carry),l=Math.hypot(mx,mz),speed=6.5*(1+.1*S.upg.boots)*(run?1.6:1);
  if(l>0){mx/=l;mz/=l;const nx=P.x+mx*speed*dt,nz=P.z+mz*speed*dt;
-  if(sc&&stairPass(ox,oz,nx,nz)){const p=stairWalls(ox,oz,nx,nz,P.y);P.x=p[0];P.z=p[1]} // on / onto the stairs: only the rails
-  else{if(sc)sc.walk=true;
+  const sp=stairsAll.find(st=>stairPass(ox,oz,nx,nz,st));
+  if(sp){const p=stairWalls(ox,oz,nx,nz,P.y,sp);P.x=p[0];P.z=p[1]} // on / onto a staircase: only its rails
+  else{scs.forEach(c=>c.walk=true);
    const [px,pz]=pushOut(nx,nz,P.y);
    if(!hits(px,pz,P.y)&&Math.hypot(px-P.x,pz-P.z)<speed*dt*1.5+.05){P.x=px;P.z=pz}
    else{if(!hits(nx,P.z,P.y))P.x=nx;if(!hits(P.x,nz,P.y))P.z=nz} // wedged in a notch: the old one-axis-at-a-time step
-   if(sc){sc.walk=false;const p=stairWalls(ox,oz,P.x,P.z,P.y);P.x=p[0];P.z=p[1]}}
+   scs.forEach(c=>c.walk=false);for(const st of stairsAll){const p=stairWalls(ox,oz,P.x,P.z,P.y,st);P.x=p[0];P.z=p[1]}}
   P.walk+=dt*(run?14:10)}
  else P.walk*=.8;
  P.face=C.yaw+Math.PI; // the lead always faces where the camera looks

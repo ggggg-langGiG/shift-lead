@@ -65,11 +65,13 @@ function navPath(ax,az,bx,bz,strict){const N=navGrid(),W=N.W,C=N.cost;
 // fall back to the old path that steps over a belt.
 function crossPath(ax,az,bx,bz){
  const d=navPath(ax,az,bx,bz,true);if(d)return d;
- if(stairs)for(const k of[0,1]){const f=stairs.feet[k],g=stairs.feet[1-k];
+ // every staircase (plant.js stairsAll: the reject lane's and the sniffer's): the shortest walk over any of them
+ let best=null,bl=1e9;
+ for(const st of stairsAll)for(const k of[0,1]){const f=st.feet[k],g=st.feet[1-k];
   const p1=navPath(ax,az,f[0],f[1],true);if(!p1)continue;
   const p2=navPath(g[0],g[1],bx,bz,true);if(!p2)continue;
-  return [...p1,...stairWay(k).slice(0,-1),...p2]}
- return navPath(ax,az,bx,bz)}
+  const p=[...p1,...stairWay(k,st).slice(0,-1),...p2],L=pathLen(p);if(L<bl){bl=L;best=p}break}
+ return best||navPath(ax,az,bx,bz)}
 const pathLen=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return L};
 
 // ---------- walking ----------

@@ -11,7 +11,7 @@
 // middle); pushed to the rim = Shift (sprint). Rest of the screen: drag to look, a short tap = click.
 // Buttons (bottom right): Use (E), Jump (Space), Smoke (B), View (V), HUD (H), Pause (Esc); in a close-up only Leave (Esc);
 // as the Forklift Driver (fkplay.js, FK.on) the joystick drives (W / S throttle, A / D steer) and the buttons are
-// Pick / Drop (E), Forks Up / Forks Down (held arrow keys), Pause. Start card, pause menu, end card, opening scene and
+// Pick / Drop (E), Forks Up / Forks Down (held arrow keys), Honk (fkhorn.js hornOn / hornOff while held), Pause. Start card, pause menu, end card, opening scene and
 // layout editor: no game controls, taps go to the page's own buttons.
 // Pointer Lock doesn't exist on phones: while touch mode is on cv.requestPointerLock is a no-op, so nothing ever
 // "loses the grab" (no pause-menu pop-up).
@@ -81,7 +81,7 @@ body.touchUI .hud.hint{display:none}
 // buttons per mode: [label, key, hold?]  (hold = key down while the finger is on it, up when it lifts)
 const TBTN={
  play:[['HUD','<b>▦</b>HUD','h'],['View','<b>👁</b>View','v'],['Smoke','<b>🚬</b>Smoke','b'],['Use','<b>E</b>Use','e',0,1],['Jump','<b>⤒</b>Jump',' ']], // (the grid fills right to left: Use ends up bottom right, Jump left of it)
- fk:[['Up','<b>▲</b>Forks Up','arrowup',1],['Use','<b>E</b>Pick / Drop','e',0,1],['Down','<b>▼</b>Forks Down','arrowdown',1]]};
+ fk:[['Up','<b>▲</b>Forks Up','arrowup',1],['Use','<b>E</b>Pick / Drop','e',0,1],['Down','<b>▼</b>Forks Down','arrowdown',1],['Honk','<b>📯</b>Honk','horn',1]]}; // (Honk lands on its own row, under Forks Up)
 function tButtons(mode){TCH.btns.innerHTML='';const L=TBTN[mode];if(!L)return;
  for(const [n,html,k,hold,big] of L){const b=document.createElement('button');b.type='button';b.innerHTML=html;b.dataset.k=k;if(hold)b.dataset.hold=1;if(big)b.className='big';b.setAttribute('aria-label',n);TCH.btns.appendChild(b)}}
 function tBtnDown(e){const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();stage.focus();
@@ -89,9 +89,12 @@ function tBtnDown(e){const b=e.target.closest('button');if(!b)return;e.preventDe
  if(b===TCH.leave){tTap('escape');return}
  if(b===TCH.next){tTap('enter');return}
  const k=b.dataset.k;if(!k)return;
+ if(k==='horn'){if(typeof hornOn==='function')hornOn();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}return} // fkhorn.js: press = honk, release = stop
  if(b.dataset.hold){tKey(k,true);b.classList.add('on');b._pid=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch(_){}}
  else{tTap(k);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),120)}}
-function tBtnUp(e){const b=e.target.closest('button');if(!b||!b.dataset.hold)return;tKey(b.dataset.k,false);b.classList.remove('on')}
+function tBtnUp(e){const b=e.target.closest('button');if(!b||!b.dataset.hold)return;
+ if(b.dataset.k==='horn'){if(typeof hornOff==='function')hornOff();b.classList.remove('on');return}
+tKey(b.dataset.k,false);b.classList.remove('on')}
 TCH.el.addEventListener('pointerdown',tBtnDown);
 TCH.el.addEventListener('pointerup',tBtnUp);TCH.el.addEventListener('pointercancel',tBtnUp);
 TCH.el.addEventListener('contextmenu',e=>e.preventDefault());

@@ -227,7 +227,7 @@ function whNextJob(f){
  for(const j of WHJ.jobs){
   if(j.k==='out'&&!WHJ.outBusy&&!(typeof fkLeaveOut==='function'&&fkLeaveOut(f))&&!forks.some(o=>o.wh&&o!==f&&o.toks.includes('out'))){WHJ.outBusy=f; // (not while another still stands at the nose: it would wait on its spot)
   return {k:'out',from:whStop('out')}}
-  if(j.k==='pull'&&whNeedsFifo(j.tk)&&whPullers(f)<(WHJ.t-WHJ.lastOff>WH_IDLE?WHF_N-1:WHF_N-(WHJ.gap<WH_GAP2?2:1))){const k=whOldest();if(k<0)continue;const ln=WHJ.stock[k];if(ln.lock||whTokHeld('L'+k,f))continue;const s=whPickSpot(ln);
+  if(j.k==='pull'&&!(typeof fkLeavePull==='function'&&fkLeavePull(f,j.tk))&&whNeedsFifo(j.tk)&&whPullers(f)<(WHJ.t-WHJ.lastOff>WH_IDLE?WHF_N-1:WHF_N-(WHJ.gap<WH_GAP2?2:1))){const k=whOldest();if(k<0)continue;const ln=WHJ.stock[k];if(ln.lock||whTokHeld('L'+k,f))continue;const s=whPickSpot(ln);
    ln.lock=f;j.tk.res++;return {k:'pull',tk:j.tk,lane:k,from:whStop('front',{k,j:s.j,l:s.l})}}}
  return null}
 // where the rack on f's forks goes: a docked trailer (the one leaving first) or a storage lane; reserves it

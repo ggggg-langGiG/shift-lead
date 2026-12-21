@@ -587,6 +587,7 @@ function drvMake(gl){const sc=gl.scene,c=gl.animations.find(a=>/drive/i.test(a.n
  const wrap=new T.Group();wrap.add(sc);wrap.userData.shared=1;
  const cl=c.clone();cl.tracks=cl.tracks.filter(t=>!/\.scale$/.test(t.name));const hp=B.Hips&&cl.tracks.find(t=>t.name===B.Hips.name+'.position');
  if(hp){const v=hp.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}} // seated in place
+ DRV.clip=c;DRV.hipY=B.Hips?B.Hips.position.y:0; // (the lead's seated copy borrows this clip: leadDrvMake)
  const mx=new T.AnimationMixer(sc);mx.clipAction(cl).play();return {wrap,sc,B,mx,fit:false}}
 // size and seat him on this forklift (the same sizes on both, so worked out once)
 function drvAttach(f,d){f.drv=d;f.g.add(d.wrap);f.boxMan.forEach(o=>o.visible=false);
@@ -601,6 +602,76 @@ function drvAttach(f,d){f.drv=d;f.g.add(d.wrap);f.boxMan.forEach(o=>o.visible=fa
  // the wheel goes between his hands
  d.wrap.updateMatrixWorld(true);if(d.B.LeftHand&&d.B.RightHand){const m=d.B.LeftHand.getWorldPosition(new T.Vector3()).add(d.B.RightHand.getWorldPosition(new T.Vector3())).multiplyScalar(.5);
   f.wheel.position.copy(f.g.worldToLocal(m))}}
+// The player's own character in the seat (Justin, Dec 21 2026: "I need the character to be the same as the operator
+// character ... all the AIs can stay as the other character"): while FK.on, the forklift with ctl 'player' (fkplay.js)
+// gets a seated copy of the lead's model (models/worker.glb.js, the one people.js gives the lead), with his hi-vis vest
+// (people.js glbVest). The lead model has no sitting clip, so the driver's Drive clip is retargeted onto it
+// (leadDrvClip: the driver's bones mixamorig4... onto the worker's own mixamorig12..., matched by name). One copy, parsed the first time it's needed, kept
+// between world rebuilds (userData.shared), sized and seated by drvAttach like the AI drivers. The AI forklifts (and the
+// player's truck once FK mode ends) keep the driver model. No worker file or no driver clip: the AI driver as before.
+// FK_SEAT (null unless the lead sits in a truck) for the first-person camera: {f: the forklift, root, head (bone),
+// eyeLocal (truck-local point between his eyes, from the seated pose), eye(v): that point in the world now (v optional),
+// hideHead(b): true shrinks his head away (so a camera in it sees no inside of the head), false brings it back}.
+const LDRV={d:null,busy:false,fail:false};let FK_SEAT=null;
+function leadDrvMake(){if(LDRV.d||LDRV.busy||LDRV.fail||!DRV.clip||!window.WORKER_GLB_B64||!T.GLTFLoader)return;LDRV.busy=true;
+ new T.GLTFLoader().parse(b64buf(window.WORKER_GLB_B64),'',gl=>{LDRV.busy=false;try{
+  const sc=gl.scene,B={},bones={};
+  sc.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/^mixamorig\d*:?/,'');if(!bones[n])bones[n]=o;
+   if(/^(Hips|Head|HeadTop_End|LeftHand|RightHand)$/.test(n)&&!B[n])B[n]=o});
+  if(!B.Hips||!B.Head){LDRV.fail=true;return}
+  const cl=leadDrvClip(sc,bones,B.Hips.position.y);if(!cl){LDRV.fail=true;return}
+  const wrap=new T.Group();wrap.add(sc);wrap.updateMatrixWorld(true);
+  try{glbVest({userData:{c:player.userData.c}},wrap)}catch(e){console.warn('Shift Lead: no vest on the seated lead',e)}
+  sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.userData.shared=1;[].concat(o.material||[]).forEach(m=>m.userData.shared=1)}});wrap.userData.shared=1;
+  const mx=new T.AnimationMixer(sc);mx.clipAction(cl).play();LDRV.d={wrap,sc,B,mx,fit:false,lead:true}}
+  catch(e){LDRV.fail=true;console.warn('Shift Lead: the lead could not be seated',e)}},e=>{LDRV.busy=false;LDRV.fail=true;console.warn('Shift Lead: models/worker.glb did not load for the forklift seat',e)})}
+// the Drive clip re-made for the lead's skeleton. Copying the driver's bone rotations straight across bent the lead's
+// head down onto his chest: the worker model has extra helper bones in its chain (Neck -> Neck_1 -> Neck_2 -> Head ...,
+// FBX pre-rotations) and different rest poses. So it's baked pose by pose: at each key time the driver's pose is set,
+// each bone's turn away from its own rest pose (relative to the model's root) is worked out, and the lead's matching
+// bone gets the same turn on top of its rest pose; helper bones keep their rest. Hips position: the driver's, scaled.
+function leadDrvClip(sc,bones,hipY){const dd=DRV.sc.find(Boolean);if(!dd||!DRV.clip)return null;
+ const dsc=dd.sc,dB={};dsc.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig\d*:?/,'');if(!dB[n])dB[n]=o}});
+ const rootQ=(o,root)=>{const q=new T.Quaternion();for(let a=o;a&&a!==root;a=a.parent)q.premultiply(a.quaternion);return q};
+ const map=[];for(const n in bones)if(dB[n])map.push(n);
+ // rest poses: both bind poses
+ let sk=null;dsc.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o.skeleton});if(!sk)return null;
+ const t0=dd.mx.time;sk.pose();
+ const dRest={},wRest={},wLoc={};for(const n of map){dRest[n]=rootQ(dB[n],dsc).invert();wRest[n]=rootQ(bones[n],sc)}
+ sc.traverse(o=>{if(o.isBone)wLoc[o.uuid]=o.quaternion.clone()});
+ const qt=DRV.clip.tracks.find(t=>/Hips\.quaternion$/.test(t.name)),times=qt?qt.times:[0];
+ const out={};for(const n of map)out[n]=new Float32Array(times.length*4);
+ const nm={};for(const n of map)nm[bones[n].uuid]=n;
+ const walk=(o,pq,ti,D)=>{let q;const n=nm[o.uuid];
+  if(n){q=D[n].clone().multiply(wRest[n]);const loc=pq.clone().invert().multiply(q);loc.toArray(out[n],ti*4)}
+  else q=pq.clone().multiply(wLoc[o.uuid]||o.quaternion);
+  for(const c of o.children)walk(c,q,ti,D)};
+ for(let i=0;i<times.length;i++){dd.mx.setTime(times[i]);const D={};for(const n of map)D[n]=rootQ(dB[n],dsc).multiply(dRest[n]);
+  const hip=bones.Hips;walk(hip,rootQ(hip.parent,sc),i,D)}
+ dd.mx.setTime(t0);
+ const tr=map.map(n=>new T.QuaternionKeyframeTrack(bones[n].name+'.quaternion',times,out[n]));
+ const hp=DRV.clip.tracks.find(t=>/Hips\.position$/.test(t.name));
+ if(hp){const k=DRV.hipY?hipY/DRV.hipY:1,v=hp.values.slice(),x0=v[0]*k,z0=v[2]*k;for(let j=0;j<v.length;j+=3){v[j]=x0;v[j+1]*=k;v[j+2]=z0} // seated in place
+  tr.push(new T.VectorKeyframeTrack(bones.Hips.name+'.position',hp.times,v))}
+ return new T.AnimationClip('Drive',DRV.clip.duration,tr)}
+// every frame (updateForklifts): the right driver in each seat
+function forkSeat(f,k){const lead=typeof FK!=='undefined'&&FK.on&&f.ctl==='player';if(lead&&!LDRV.d)leadDrvMake();
+ const want=lead&&LDRV.d?LDRV.d:DRV.sc[k];if(!want||f.drv===want)return;
+ if(f.drv&&f.drv.wrap.parent===f.g)f.g.remove(f.drv.wrap);
+ if(want.wrap.parent&&want.wrap.parent!==f.g)want.wrap.parent.remove(want.wrap);
+ drvAttach(f,want);
+ if(want.lead){const d=want,v=new T.Vector3();d.f=f;d.mx.setTime(0);f.g.updateMatrixWorld(true);
+  // sat on the seat, not in it: his lowest point over the cushion (top 1.12) is lifted to 1 cm over it, once (the hips
+  // rule drvAttach uses put his seat 12 cm into the cushion; his head still ends ~.2 m under the guard)
+  if(!d.lifted){d.lifted=true;let lo=1e9;d.sc.traverse(o=>{if(!o.isSkinnedMesh||!/body|pants/i.test(o.name))return;const P=o.geometry.attributes.position;
+    for(let i=0;i<P.count;i+=3){const w=f.g.worldToLocal(o.boneTransform(i,v).applyMatrix4(o.matrixWorld));if(Math.abs(w.x)<.25&&w.z<-.25&&w.z>-.67)lo=Math.min(lo,w.y)}});
+   if(lo<1.13&&lo>.8){d.pos.y+=1.13-lo;drvAttach(f,d);d.mx.setTime(0);f.g.updateMatrixWorld(true)}}
+  // between his eyes in the seated pose: 10 cm over the head joint and 12 cm in front of it (truck-local, fixed;
+  // measured: his eyelashes are 15 cm in front of the head joint, 9 cm over it)
+  const h=f.g.worldToLocal(d.B.Head.getWorldPosition(v));d.eyeLocal=new T.Vector3(h.x,h.y+.1,h.z+.12);
+  FK_SEAT={f,root:d.wrap,head:d.B.Head,eyeLocal:d.eyeLocal,eye:(o)=>f.g.localToWorld((o||new T.Vector3()).copy(d.eyeLocal)),
+   hideHead:b=>{d.B.Head.scale.setScalar(b?1e-3:1)}}}
+ else if(FK_SEAT&&FK_SEAT.f===f){LDRV.d.B.Head.scale.setScalar(1);FK_SEAT=null}}
 // Trucks (Justin, Dec 2026 batch 2; plant.js buildTrucks / updateTrucks): an 18-wheeler is backed up to each open bay
 // door. The unload-side forklift pulls racks of returns out of its trailer one at a time (nearest the door first) and
 // sets each on the rack conveyor's first slot; the load-side forklift takes full racks off the last slot and loads them
@@ -629,7 +700,8 @@ function forkAct(f,act){const rl=rackLine,tk=f.tk;
  if(act==='tput'&&tk.n<TRUCK_N){tk.n++;f.rk.g.visible=false;truckRacks(tk)}
  if(act==='tfree')tk.busy=false}
 function updateForklifts(dt){
- const rl=rackLine;forks.forEach((f,k)=>{if(f.drv)f.drv.mx.update(dt);else if(window.DRIVER_GLB_B64&&!DRV.busy)forkDriver(f,k)});
+ const rl=rackLine;forks.forEach((f,k)=>{forkSeat(f,k);if(f.drv)f.drv.mx.update(dt);else if(window.DRIVER_GLB_B64&&!DRV.busy)forkDriver(f,k)});
+ if(FK_SEAT&&!forks.includes(FK_SEAT.f)){LDRV.d.B.Head.scale.setScalar(1);FK_SEAT=null} // (the world was rebuilt)
  if(forks.R!==R){forks.R=R;forks.forEach(f=>{if(f.wh)return;f.steps=[];f.k=0;f.t=0;f.acted=false;f.rk.g.visible=f.kind==='in';f.x=f.l1[0];f.z=f.l1[1];resetTruck(f.tk)})} // a new shift
  if(typeof whSim==='function')whSim(dt); // the warehouse forklifts and trailers (warehouse.js)
  for(const f of forks){if(f.wh)continue;updateTruck(f.tk,dt);

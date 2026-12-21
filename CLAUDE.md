@@ -574,3 +574,7 @@ These override the E-pickup parts of the forklift notes above:
 - **Forks in the air:** carriage over `FK_HIGH` .5 m while driving caps speed to `FK_CRAWL` .8 m/s with "Lower The Forks Before Driving" (not blocked).
 - `fkHold` fills `RACK_HOLD` every frame: truck body, carried rack, and empty forks only when they'd hit a rack rolling into the outfeed slot.
 - **HUD flow** (fkhelp.js `fkhSay`, fkplay.js `fkForkTip`): Forks To Pocket Height → Forks In · Drive In Slowly → Lift The Rack → Got It · Back Straight Out → Drive In Slowly · Line The Rack Up → Lower The Rack → Set Down · Back Straight Out. Floor box "FORKS IN", sign "FORKS IN · LIFT · BACK OUT".
+
+### Headless test note: the "freeze" (Dec 21 2026)
+- Headless Line Lead runs (render loop off, idle lead) stop making bottles after the first random breakdown (~45–90 s), because in Line Lead only the player fixes trips (the crew's auto-fix is Forklift Driver only, `fkTick`). Not a bug. Throughput tests must fix trips themselves (`autoFix(i)` a few seconds after a trip, plus supply top-ups as in `fkTick`); then a 270 s shift makes ~323–333.
+- A full rack can wait ~35 s on the outfeed slot because each AI forklift reserves its whole route before moving and queues behind earlier legs (FIFO pull legs included). The line keeps producing. To clear the outfeed faster, change `whNextJob`/`whPullers` in warehouse.js (a balance call; ask Justin).

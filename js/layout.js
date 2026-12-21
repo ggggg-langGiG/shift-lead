@@ -268,8 +268,12 @@ function inN(i){const d=beltDir(i);return [-d[1]*inSg,d[0]*inSg]}// ---------- b
 // The hall is BASE, with the wall on the robots' side (the side the rack conveyor faces) pushed out by EXT (Justin:
 // extend the wall where the robots are). Along that wall runs a forklift lane, FLANE wide, behind a safety rail on the
 // "dock line"; forklifts bring racks in and out through bay doors in that wall (scene.js).
+// (Justin, Dec 21 2026, driving the forklift: "it's too close ... extend that walkway where I pick the pallets up by
+// like 2 or 3": the wall went 3 m farther out, EXT 3.5 -> 6.5 m, and the lane with it, FLANE 6 -> 9 m. The dock line,
+// the rack conveyor and the outfeed stay where they were: only the forklift side got the room, to drive in, swing
+// round square to the outfeed and pick the rack up.)
 // key: which side ('x0','x1','y0','y1'); ax: 0 = that wall is at an x, 1 = at a y; sg: -1/+1 = which way is out.
-const BASE={x0:-160,x1:1160,y0:-150,y1:770},EXT=70,FLANE=120; // FLANE: forklift lane width
+const BASE={x0:-160,x1:1160,y0:-150,y1:770},EXT=130,FLANE=180; // FLANE: forklift lane width
 function hallFor(n){const ax=Math.abs(n[0])>=Math.abs(n[1])?0:1,sg=n[ax]<0?-1:1,key=(ax?'y':'x')+(sg<0?'0':'1');
  const bld={...BASE};bld[key]+=sg*EXT;return {bld,ax,sg,key,dock:bld[key]-sg*FLANE}}
 // ---------- rack conveyor (map units) ----------

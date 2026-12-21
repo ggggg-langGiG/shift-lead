@@ -382,6 +382,7 @@ function buildDockWall(){
  const racks=[],boxes=[],pallets=[],rot=(alongX?(sg>0?0:Math.PI):(sg>0?Math.PI/2:-Math.PI/2)),q=new T.Quaternion().setFromAxisAngle(_up,rot),one=V(1,1,1);
  for(let u=lo+2;u<=hi-2;u+=1.6){
   if(doors.some(d=>Math.abs(d.u-u)<(d.open?3.8:3.0))||(pil||[]).some(p=>Math.abs(p-u)<1.1))continue;
+  if(typeof WH!=='undefined'&&WH&&Math.abs(u-WH.side)<4)continue; // keep the forklift drive opening into the warehouse clear (no colliders on these stacks)
   const [x,z]=P(u,wl-sg*1.0);
   if(rand()<.7){const n=rand()<.55?3:2;for(let k=0;k<n;k++)racks.push(new T.Matrix4().compose(V(x,k*(RACK_H+.02),z),q,one))}
   else{pallets.push([x,z]);const lay=2+Math.floor(rand()*2);for(let l=0;l<lay;l++)for(const a of[-.3,.3])for(const b of[-.22,.22]){const [bx,bz]=alongX?[x+a,z+b]:[x+b,z+a];boxes.push(V(bx,.14+.24+l*.48,bz))}}}

@@ -74,7 +74,7 @@ const upgCost=u=>(u.c||120)*(S.upg[u.k]+1);
 const CHAOS=[
  {k:'break',t:'Break a machine',c:'bad'},{k:'rush',t:'Rush order',c:'bad'},
  {k:'batch',t:'Nasty return batch',c:'bad'},
- {k:'inspect',t:'Surprise inspection',c:'bad'},{k:'pizza',t:'Free pizza',c:'good'}
+ {k:'inspect',t:'Surprise inspection',c:'bad'},{k:'pizza',t:'Free pizza',c:'good'},{k:'motor',t:'Fry a conveyor motor',c:'bad'}
 ];
 const SPEEDS=[1,1.3,1.6];
 const SAVE='shiftlead.v2',LSAVE='shiftlead.layout';

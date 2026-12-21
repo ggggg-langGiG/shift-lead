@@ -41,6 +41,8 @@ const fkAng=a=>((a%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;
 const fkObb=(x,z,hd,s,inf=0)=>{const u=[Math.sin(hd),Math.cos(hd)],m=(s.z0+s.z1)/2;return {t:'b',c:[x+u[0]*m,z+u[1]*m],u,hl:(s.z1-s.z0)/2+inf,hw:s.hw+inf}};
 const fkAabb=(x0,x1,z0,z1)=>({t:'b',c:[(x0+x1)/2,(z0+z1)/2],u:[1,0],hl:Math.abs(x1-x0)/2,hw:Math.abs(z1-z0)/2});
 const fkAD=(a0,a1,d0,d1)=>{const p=WH.P(a0,d0),q=WH.P(a1,d1);return fkAabb(Math.min(p[0],q[0]),Math.max(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[1],q[1]))};
+// a dead end's long axis (the way in and out; a zone box's u can run either way)
+const fkZAx=s=>s.hl>=s.hw?s.u:[-s.u[1],s.u[0]];
 const fkIn=(s,p)=>{const dx=p[0]-s.c[0],dz=p[1]-s.c[1];return Math.abs(dx*s.u[0]+dz*s.u[1])<=s.hl+1e-6&&Math.abs(-dx*s.u[1]+dz*s.u[0])<=s.hw+1e-6};
 function fkPts(s,st=.3){const n=[-s.u[1],s.u[0]],o=[],nl=Math.max(1,Math.ceil(2*s.hl/st)),nw=Math.max(1,Math.ceil(2*s.hw/st));
  const at=(a,b)=>[s.c[0]+s.u[0]*a+n[0]*b,s.c[1]+s.u[1]*a+n[1]*b];
@@ -65,7 +67,10 @@ function fkStatic(){if(FK.obsKey===colliders&&FK.obs)return FK.obs;FK.obsKey=col
   solid.push(fkAD(a-h-.08,a-h+.08,ln.d0,ln.d1));if(k===ln.n-1)solid.push(fkAD(a+h-.08,a+h+.08,ln.d0,ln.d1)); // lane boundaries (the uprights)
   zones.push({s:fkAD(a-h+.09,a+h-.09,ln.d0,ln.d1),tok:'L'+k})}
  zones.push({s:op,tok:'out'});
- return FK.obs={area,solid,zones,outHd:hd}}
+ // the outfeed approach (FK.obs.oz): the factory lane, the drive opening, the nose and the warehouse floor just inside the
+ // opening (short of the side road). While the player holds it (fkOwnsOZ) no AI forklift drives into it (fkGate).
+ const oz=[area[1],area[2],sw,fkAD(-1,1.2,WH_DRIVE.d0+.06,WH_DRIVE.d1-.06)];
+ return FK.obs={area,solid,zones,outHd:hd,oz}}
 // trailers at their doors: drivable inside (and the door threshold) only while docked; the racks on board are solid
 function fkDyn(){const area=[],solid=[],zones=[],dw=typeof WH_DOOR_W==='number'?WH_DOOR_W:4.6;
  for(const tk of WHJ.trs){if(tk.ph!=='docked')continue;const u=[tk.o[0],tk.o[1]],m=[tk.base[0]+u[0]*TL/2,tk.base[1]+u[1]*TL/2];
@@ -82,20 +87,82 @@ function fkFree(f,x,z,hd){const S=fkStatic(),D=fkDyn(),sh=fkShapes(f,x,z,hd),are
  for(const o of D.solid)if(whHit(sh[0],o)||(f.load&&whHit(sh[1],o))){FK.why='trailer rack';return false} // (empty forks slide under racks)
  // (a rack raised over a lone floor rack can go on top of it: its bottom, about the carriage + .06, over the floor rack's top)
  for(const r of D.racks){if(whHit(sh[0],r)||(f.load&&(r.top||f.cy<RACK_H-.1)&&whHit(sh[1],r))){FK.why='rack';return false}} // (empty forks slide under racks)
- for(const o of forks){if(o===f||o.x==null)continue;const b=whPose(o.x,o.z,o.hd);for(const s of sh)if(whHit(s,b)){FK.why='forklift';return false}}
+ for(const o of forks){if(o===f||o.x==null)continue;const b=whPose(o.x,o.z,o.hd);for(const s of sh)if(whHit(s,b)){FK.why='forklift';FK.whyF=o;return false}}
  FK.why=null;return true}
 // the dead ends the player's truck is in (so AI forklifts keep out of them)
 function fkToks(f){const S=fkStatic(),D=fkDyn(),sh=fkShapes(f,f.x,f.z,f.hd),t=[];
  for(const zn of S.zones.concat(D.zones))if(sh.some(s=>whHit(s,zn.s)))t.push(zn.tok);return t}
 // for warehouse.js: would an AI forklift moving to this pose touch the player's truck? (already touching: let it move apart)
+// (each refusal is stamped on the AI truck, o.fkW0 / o.fkW1: fkUnjam backs it off after FK_JAM s)
 function fkBlocks(o,x,z,hd){const f=FK.f;if(!FK.on||!f||o===f)return false;const b=whPose(x,z,hd);b.hl+=.15;b.hw+=.15;
  const mine=fkShapes(f,f.x,f.z,f.hd);if(!mine.some(s=>whHit(s,b)))return false;
- return !mine.some(s=>whHit(s,whPose(o.x,o.z,o.hd)))}
-// for warehouse.js whGate: may an AI step with these footprints start? (not into the player's truck, with .3 m to spare)
-function fkGate(shapes){const f=FK.f;if(!FK.on||!f)return true;const mine=fkShapes(f,f.x,f.z,f.hd).map(s=>Object.assign({},s,{hl:s.hl+.3,hw:s.hw+.3}));
- return !shapes.some(s=>mine.some(m=>whHit(s,m)))}
-// for warehouse.js whNextJob: the outfeed is the player's job unless a full rack has waited there FK_HELP s
-function fkLeaveOut(f){if(!FK.on||f.ctl!=='ai'||!rackLine)return false;return !(rackHere(rackLine.L[5])&&WHJ.lastOffSeen!=null&&WHJ.t-WHJ.lastOffSeen>FK_HELP)}
+ const r=!mine.some(s=>whHit(s,whPose(o.x,o.z,o.hd)));if(r)fkWaitMark(o,1);return r}
+// (phys: the player's truck itself is in the way, not just the outfeed approach being the player's: o.fkWP)
+function fkWaitMark(o,phys){const t=WHJ.t;if(o.fkW1==null||t-o.fkW1>.3){o.fkW0=t;o.fkWP=0}o.fkW1=t;if(phys)o.fkWP=1}
+// is a shape in the outfeed approach (fkStatic().oz)?
+const fkInOZ=s=>fkStatic().oz.some(z=>whHit(s,z));
+// does the player hold the outfeed approach? Their truck is in it, or it's empty, its job is the outfeed and it's within
+// FK_OZNEAR m of the drive opening and has driven in the last FK_OZIDLE s (parked and idle, the AI still helps after
+// FK_HELP) (Justin, Dec 21 2026: boxed in at the outfeed by AI forklifts, one in front, one behind)
+const FK_OZNEAR=22,FK_OZIDLE=8,FK_JAM=2,FK_NOOUT=10; // (an AI truck that backed off takes no outfeed job for FK_NOOUT s)
+function fkOwnsOZ(){const f=FK.f;if(!FK.on||!f||f.x==null)return false;if(fkShapes(f,f.x,f.z,f.hd).some(fkInOZ))return true;
+ if(f.load||!FK.hint||!FK.hint.st||FK.hint.st.kind!=='out'||FK.mvT==null||WHJ.t-FK.mvT>FK_OZIDLE)return false;
+ const o=WH.P(0,(WH_DRIVE.d0+WH_DRIVE.d1)/2);return Math.hypot(f.x-o[0],f.z-o[1])<FK_OZNEAR}
+// for warehouse.js whGate: may an AI step with these footprints start? Not into the player's truck (with .3 m to
+// spare), and not into the outfeed approach while the player holds it (unless that AI is in there already: it's on its
+// way out). o: the AI forklift (if warehouse.js passes it; else the one whGate is checking now, FK.gf)
+function fkGate(shapes,o){const f=FK.f;if(!FK.on||!f)return true;o=o||FK.gf;const mine=fkShapes(f,f.x,f.z,f.hd).map(s=>Object.assign({},s,{hl:s.hl+.3,hw:s.hw+.3}));
+ const ok=!shapes.some(s=>mine.some(m=>whHit(s,m)));if(!ok){if(o)fkWaitMark(o,1);return false}
+ if(o&&o!==f&&fkOwnsOZ()&&shapes.some(fkInOZ)&&!fkInOZ(whPose(o.x,o.z,o.hd))){fkWaitMark(o,0);return false}
+ return true}
+{const g0=whGate;whGate=function(f){FK.gf=f;try{return g0.apply(this,arguments)}finally{FK.gf=null}}}
+// for warehouse.js whNextJob: the outfeed is the player's job: an AI forklift takes it only if a full rack has waited
+// there FK_HELP s and the player isn't on the way to it (fkOwnsOZ)
+function fkLeaveOut(f){if(!FK.on||f.ctl!=='ai'||!rackLine)return false;if(fkOwnsOZ()||f.fkNo>WHJ.t)return true;return !(rackHere(rackLine.L[5])&&WHJ.lastOffSeen!=null&&WHJ.t-WHJ.lastOffSeen>FK_HELP)}
+// ---------- no stand-offs with the AI (Justin, Dec 21 2026: "now I'm stuck ... a forklift driver right behind me and in front of me") ----------
+// An AI forklift that has waited on the player's truck FK_JAM s (fkBlocks / fkGate refused it), or that has stopped the
+// player's truck FK_JAM s (the player trying to drive into it), backs off toward a parking bay (fkBackOff): standing at
+// a stop, it drops an empty job (whCancel; loaded: whYield) and plans a parking bay; part way along a leg it drives back
+// the way it came to that leg's first point (the stop's entry), drops an empty job / a lane it was taking a rack to and
+// the dead end it was heading into, and plans from there. Only if the way back is clear of the player's truck and of
+// every other forklift (where it stands and the road it holds); otherwise it keeps waiting (the HUD tells the player to
+// back up: fkhelp.js).
+function fkBackOff(o){if(!o||o.ctl!=='ai'||!o.wh)return false;
+ if(!o.steps.length||o.k>=o.steps.length){if(o.stop&&o.stop.kind==='park')return false;if(o.plan&&o.plan.T&&o.plan.T.kind==='park')return false;
+  if(!o.load){whCancel(o);const i=whFreePark(o,null);if(i<0)return false;o.park=i;o.plan={T:whStop('park',{i})}}else whYield(o);
+  o.fkW0=o.fkW1=null;o.fkNo=WHJ.t+FK_NOOUT;whLog('fkYield',{f:o.id});FK.backs=(FK.backs||0)+1;return !!o.plan}
+ const S=o.stop,pts=[];for(let i=0;i<o.k;i++){const s=o.steps[i];if(s.go)pts.push({p:s.go,rev:!!s.rev})}
+ const cur=o.steps[o.k],back=[];let at=[o.x,o.z],rv=cur&&cur.go?!!cur.rev:pts.length?pts[pts.length-1].rev:false;
+ for(let i=pts.length-1;i>=0;i--){const q=pts[i].p;if(Math.hypot(q[0]-at[0],q[1]-at[1])>.01){back.push({go:q,rev:!rv});at=q}rv=pts[i].rev}
+ // and on back into the stop the leg started from (off the road: a forklift standing on a road node would hold up the
+ // others' reserved roads), if no other forklift is in it now
+ if(!S||!S.p)return false;const stok=whTok(S);
+ // coming out of a dead end (the outfeed nose, a lane, a trailer): it doesn't go back in; the player is told to back up
+ // and let it out (fkhelp.js)
+ if(S.kind!=='park'&&S.kind!=='bk')return false;
+ if(!back.length&&Math.hypot(S.p[0]-at[0],S.p[1]-at[1])<.01){                     // hasn't left the stop yet: call the leg off
+  if(!o.load)whCancel(o);if(o.dest){const tk=whTok(o.dest);if(tk!==stok)o.toks=o.toks.filter(t=>t!==tk)}
+  Object.assign(o,{steps:[],k:0,t:0,gk:-1,turning:false,plan:null,srcTok:null,dest:S,want:null,tokW:0,fkW0:null,fkW1:null,fkNo:WHJ.t+FK_NOOUT,
+   hold:[{s:whPose(o.x,o.z,o.hd),k:-1,q:o.hold[0]?o.hold[0].q:o.seq}]});
+  whLog('fkStay',{f:o.id});FK.backs=(FK.backs||0)+1;return true}
+ if(whTokHeld(stok,o))return false;
+ if(Math.hypot(S.p[0]-at[0],S.p[1]-at[1])>.01)back.push({go:S.p,rev:!rv});const dest=S;
+ const f=FK.f,mine=f?fkShapes(f,f.x,f.z,f.hd).map(s=>Object.assign({},s,{hl:s.hl+.3,hw:s.hw+.3})):[],hold=[{s:whPose(o.x,o.z,o.hd),k:-1,q:o.seq}];
+ let p=[o.x,o.z],hd=o.hd;back.forEach((st,i)=>{st.hd2=whHd([st.go[0]-p[0],st.go[1]-p[1]])+(st.rev?Math.PI:0);
+  if(Math.abs(fkAng(st.hd2-hd))>.03)hold.push({s:whCirc(p),k:i,q:o.seq});hold.push({s:whSweep(p,st.go,st.rev),k:i,q:o.seq});p=st.go;hd=st.hd2});
+ const others=forks.filter(x=>x.wh&&x!==o&&x!==f);
+ for(const h of hold.slice(1)){if(mine.some(m=>whHit(h.s,m)))return false;
+  for(const x of others){if(whHit(h.s,whPose(x.x,x.z,x.hd)))return false;
+   for(const g of x.hold)if((g.q<o.seq||g.k<=x.k)&&whHit(h.s,g.s))return false}}   // (what an earlier leg holds, and where a later one is driving now: later ones wait on o's new road at their next step, whGate)
+ if(!o.load)whCancel(o);else if(o.job&&o.job.lane!=null&&WHJ.stock[o.job.lane]&&WHJ.stock[o.job.lane].lock===o&&o.job.k!=='pull'){WHJ.stock[o.job.lane].lock=null;o.job.lane=null}
+ if(o.dest){const tk=whTok(o.dest);if(tk!==stok)o.toks=o.toks.filter(t=>t!==tk)}if(!o.toks.includes(stok))o.toks.push(stok);
+ Object.assign(o,{steps:back,k:0,t:0,gk:-1,turning:false,plan:null,srcTok:null,dest,want:null,tokW:0,hold,fkW0:null,fkW1:null,fkNo:WHJ.t+FK_NOOUT});
+ whLog('fkBack',{f:o.id,n:back.length});FK.backs=(FK.backs||0)+1;return true}
+// every .25 s: who has been stuck on whom too long?
+function fkUnjam(f,dt){FK.ujT=(FK.ujT||0)-dt;if(FK.ujT>0)return;FK.ujT=.25;const t=WHJ.t;
+ for(const o of forks){if(!o.wh||o===f||o.ctl!=='ai')continue;
+  const waited=o.fkW1!=null&&t-o.fkW1<.4&&t-o.fkW0>FK_JAM,stops=FK.blkF===o&&FK.blkT>FK_JAM;
+  if((waited||stops)&&fkBackOff(o)&&stops)FK.blkT=0}}
 // for warehouse.js whNextJob: FIFO pulls are the player's work first (Dec 21 2026): while the player's truck is free (no
 // rack, no job, no E move) an AI forklift starts a pull only for a trailer that would otherwise leave short (under
 // FK_PULLHELP s to its deadline)
@@ -104,7 +171,7 @@ function fkLeavePull(f,tk){const p=FK.f;if(!FK.on||!p||f===p||f.ctl!=='ai')retur
  if(p.load||p.job||FK.act)return false;return !(tk&&tk.due!=null&&tk.due-WHJ.t<FK_PULLHELP)}
 // ---------- start / stop ----------
 // main.js start(): the role for this shift
-function fkBegin(){fkEnd();FK.on=role==='fork';document.body.classList.toggle('fork',FK.on);FK.moved=0;FK.msg='';FK.sug=null;
+function fkBegin(){fkEnd();FK.on=role==='fork';document.body.classList.toggle('fork',FK.on);FK.moved=0;FK.msg='';FK.sug=null;FK.mvT=null;FK.blkT=0;FK.blkF=null;FK.backs=0;
  if(FK.on){if(!FK.el){FK.el=document.createElement('div');FK.el.id='fkHud';FK.el.className='hud';$('stage').appendChild(FK.el)}FK.el.innerHTML=''}}
 // clocking in again / leaving the role: the truck goes back to the AI
 function fkEnd(){const f=FK.f;if(f&&forks.includes(f)){f.ctl='ai';f.load=null;f.job=null;f.rk.g.visible=false;f.park=-1;const q=typeof whFreePark==='function'?whFreePark(f):f.id;if(q>=0)whPark(f,q)}
@@ -115,8 +182,9 @@ function fkEnsure(){if(!WH||!WHJ.L||WHJ.R!==R)return null;const f0=FK.f;
  const f=forks.find(o=>o.wh&&o.id===0)||forks.find(o=>o.wh);if(!f)return null;
  if(f.ctl==='ai')whCancel(f);if(f.load&&f.job&&f.job.k==='pull'&&WHJ.stock[f.job.lane])WHJ.stock[f.job.lane].lock=null;f.load=null;f.rk.g.visible=false; // (a new shift: empty forks)
  Object.assign(f,{ctl:'player',steps:[],k:0,plan:null,hold:[],toks:[],park:-1,want:null,job:null,seq:-1e6});
- // start on the road in front of its parking bay, facing the storage lanes
- const st=whStop('park',{i:Math.max(0,f.id)}),p=WH.P(...st.e);f.x=p[0];f.z=p[1];f.hd=WH.yaw(WH.ed);f.cy=WHF_CAR0;whPlace(f);
+ // start in its parking bay, facing out to the road (off the road: the AI forklifts drive along it)
+ const st=whStop('park',{i:Math.max(0,f.id)}),p=WH.P(...st.e);f.x=st.p[0];f.z=st.p[1];f.hd=whHd([p[0]-st.p[0],p[1]-st.p[1]]);f.cy=WHF_CAR0;whPlace(f);
+ if(!fkFree(f,f.x,f.z,f.hd)){f.x=p[0];f.z=p[1];f.hd=WH.yaw(WH.ed);whPlace(f)}                                 // (no room there: the road)
  FK.f=f;FK.R=R;FK.v=0;FK.act=null;C.yaw=0;C.pitch=.12;FK.camK=0;return f}
 // ---------- input (capture phase: player.js / crew.js never see the driving keys) ----------
 const FK_KEYS=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','pageup','pagedown',' ','e','b','v','shift','enter'];
@@ -141,29 +209,62 @@ function fkCands(f){const o=[],lockOK=ln=>!ln.lock||ln.lock===f;
   for(const tk of WHJ.trs)if(tk.ph==='docked')o.push({st:fkSpot(whStop('tr',{tk,i:Math.max(0,TRUCK_N-1-tk.n)})),why:whTrOpen(tk)?null:tk.closing?'That Trailer Is Leaving':'That Trailer Is Spoken For'});
   WHJ.stock.forEach((ln,k)=>{const s=whPutSpot(ln);if(s)o.push({st:fkSpot(whStop('back',{k,j:s.j,l:s.l})),why:lockOK(ln)?null:'Another Forklift Is Working That Lane'})})}
  return o}
+// the Stop Here box (Justin, Dec 21 2026: "it's gotta give me some helpers as far as picking pallets up"): with the truck's
+// middle anywhere in the box in front of a spot (b m back to f m past the stop, w m either side) and its heading within
+// a rad, E works too: the slide goes in through a point on the spot's own line (fkE, a.via). The outfeed's box is the
+// biggest (the turn into the nose is tight: stopped crooked in the lane, even still facing along it, is fine).
+const FK_BOX={out:{b:3.4,f:.6,w:1.4,a:1.75},def:{b:2.6,f:.4,w:.75,a:.95}};
+const fkBoxOf=st=>FK_BOX[st.kind]||FK_BOX.def;
+function fkBoxAt(st,x,z){const u=[Math.sin(st.hd),Math.cos(st.hd)],dx=x-st.p[0],dz=z-st.p[1];return [dx*u[0]+dz*u[1],dx*u[1]-dz*u[0]]} // [along (+ = past the stop), across]
+function fkBoxed(st,f){const B=fkBoxOf(st),q=fkBoxAt(st,f.x,f.z);return q[0]>=-B.b&&q[0]<=B.f&&Math.abs(q[1])<=B.w&&Math.abs(fkAng(st.hd-f.hd))<=B.a}
+// in E's reach: forks within FK_TOL / FK_ANG of the spot, or the truck in its Stop Here box
+const fkReach=(st,f,d,a)=>d<FK_TOL&&a<FK_ANG||fkBoxed(st,f);
 // the spot the forks are lined up with (or null)
 // (a spot that can be used now wins over a closer one that can't: with the wide reach the next lane's spot is often in it)
 function fkAt(f){const u=[Math.sin(f.hd),Math.cos(f.hd)],fp=[f.x+u[0]*1.8,f.z+u[1]*1.8];let b=null,bs=1e9;
  for(const c of fkCands(f)){const d=Math.hypot(c.st.rp[0]-fp[0],c.st.rp[1]-fp[1]),a=Math.abs(fkAng(c.st.hd-f.hd));
-  if(a<FK_ANG&&d<FK_TOL){const sc=d+a+(c.why?10:0);if(sc<bs){bs=sc;b=c}}}return b}
+  if(fkReach(c.st,f,d,a)){const sc=d+a+(c.why?10:0);if(sc<bs){bs=sc;b=c}}}return b}
 // the slide E makes: from where the truck is onto the spot, forks to height y1. Going up (a top rack, or stacking onto a
 // floor rack) the forks rise first with the truck standing (at FK_ALUP m/s), then it slides in; otherwise the forks reach
 // their height in the first 60% of the slide. a.T = its length (s), a.ku = the part of it that's the lift first.
 // Every step of it (and the end pose) must pass fkFree, with the carriage where it will be then (fkAlignBlocked)
 const FK_ALUP=3;
-function fkAlignSet(a){const up=a.y1-a.c0>.15,tl=up?(a.y1-a.c0)/FK_ALUP:0;a.T=FK_ALIGN+tl;a.ku=tl/a.T;return a}
-function fkAlignPose(a,k){const ku=a.ku||0,ks=ku?Math.max(0,(k-ku)/(1-ku)):k,sm=ks*ks*(3-2*ks),kc=Math.min(1,ku?k/ku:k/.6),sc=kc*kc*(3-2*kc);
- return [a.x0+(a.st.p[0]-a.x0)*sm,a.z0+(a.st.p[1]-a.z0)*sm,a.h0+fkAng(a.st.hd-a.h0)*sm,a.c0+(a.y1-a.c0)*sc]}
-function fkAlignBlocked(f,a){const n=Math.max(8+(a.ku?8:0),Math.ceil(Math.hypot(a.st.p[0]-a.x0,a.st.p[1]-a.z0)/.12),Math.ceil(Math.abs(fkAng(a.st.hd-a.h0))/.05)),cy=f.cy;let why=null;
+// a.via (from the Stop Here box): first slide and turn square onto a point on the spot's line, then straight in; a.f1 =
+// the part of the slide that's the first leg
+function fkAlignSet(a){const up=a.y1-a.c0>.15,tl=up?(a.y1-a.c0)/FK_ALUP:0,dh=Math.abs(fkAng(a.st.hd-a.h0));let sl=FK_ALIGN;
+ if(a.via){const L1=Math.hypot(a.via[0]-a.x0,a.via[1]-a.z0)+dh*1.2,L2=Math.hypot(a.st.p[0]-a.via[0],a.st.p[1]-a.via[1]);a.f1=L1/(L1+L2||1);sl+=.3*(L1+L2)}
+ a.T=sl+tl;a.ku=tl/a.T;return a}
+function fkAlignPose(a,k){const ku=a.ku||0,ks=ku?Math.max(0,(k-ku)/(1-ku)):k,kc=Math.min(1,ku?k/ku:k/.6),sc=kc*kc*(3-2*kc),S=t=>t*t*(3-2*t);
+ if(a.via){if(ks<a.f1){const m=S(ks/a.f1);return [a.x0+(a.via[0]-a.x0)*m,a.z0+(a.via[1]-a.z0)*m,a.h0+fkAng(a.st.hd-a.h0)*m,a.c0+(a.y1-a.c0)*sc]}
+  const m=S((ks-a.f1)/(1-a.f1));return [a.via[0]+(a.st.p[0]-a.via[0])*m,a.via[1]+(a.st.p[1]-a.via[1])*m,a.st.hd,a.c0+(a.y1-a.c0)*sc]}
+ const sm=S(ks);return [a.x0+(a.st.p[0]-a.x0)*sm,a.z0+(a.st.p[1]-a.z0)*sm,a.h0+fkAng(a.st.hd-a.h0)*sm,a.c0+(a.y1-a.c0)*sc]}
+function fkAlignBlocked(f,a){const L=a.via?Math.hypot(a.via[0]-a.x0,a.via[1]-a.z0)+Math.hypot(a.st.p[0]-a.via[0],a.st.p[1]-a.via[1]):Math.hypot(a.st.p[0]-a.x0,a.st.p[1]-a.z0);
+ const n=Math.max(8+(a.ku?8:0),Math.ceil(L/.1),Math.ceil(Math.abs(fkAng(a.st.hd-a.h0))/.04)),cy=f.cy;let why=null;
  for(let i=1;i<=n&&!why;i++){const q=fkAlignPose(a,i/n);f.cy=q[3];if(!fkFree(f,q[0],q[1],q[2]))why=FK.why||'?'}
  f.cy=cy;return why}
+// "wire guidance" (Dec 21 2026: Justin could barely get in; a lane is only ~.2 m wider than a rack each side): driving
+// (either way) nearly straight along the line into the stop the HUD is sending him to, or along the middle of the lane /
+// trailer / outfeed nose the truck is in, the truck eases onto that line and square to it (FK_RAIL /s), if that's clear
+const FK_RAIL=3,FK_RLAT=.6,FK_RANG=.3,FK_RZONE=.8; // (inside a lane / trailer / the nose: up to .8 m off its middle / .8 rad off square)
+function fkRail(f,dt){const lines=[],st=FK.hint&&FK.hint.st,K=FK.keys;if(K.a||K.d||K.arrowleft||K.arrowright)return; // (steering: the driver has it)
+ if(st&&st.e){const A=WH.P(...st.e),LA=Math.hypot(st.p[0]-A[0],st.p[1]-A[1]),q=fkBoxAt(st,f.x,f.z);if(q[0]>-LA-1.5&&q[0]<fkBoxOf(st).f+1)lines.push({c:st.p,u:[Math.sin(st.hd),Math.cos(st.hd)],m:FK_RLAT,a:FK_RANG})}
+ if(f.toks&&f.toks.length){const zs=fkStatic().zones.concat(fkDyn().zones);for(const z of zs)if(f.toks.includes(z.tok)&&fkIn(z.s,[f.x,f.z]))lines.push({c:z.s.c,u:fkZAx(z.s),m:FK_RZONE,a:FK_RZONE})}
+ for(const L of lines){const dx=f.x-L.c[0],dz=f.z-L.c[1],lat=dx*L.u[1]-dz*L.u[0];if(Math.abs(lat)>L.m)continue;
+  const lh=Math.atan2(L.u[0],L.u[1]),d0=fkAng(lh-f.hd),dh=Math.abs(d0)<Math.PI/2?d0:fkAng(lh+Math.PI-f.hd);if(Math.abs(dh)>L.a)continue;
+  if(Math.abs(lat)<.005&&Math.abs(dh)<.002)return;const k=Math.min(1,FK_RAIL*dt),nl=-lat*k,x=f.x+L.u[1]*nl,z=f.z-L.u[0]*nl,h=f.hd+dh*k;
+  if(fkFree(f,x,z,h)){f.x=x;f.z=z;f.hd=h}return}}
 function fkSay(t){FK.msg=t;FK.msgT=3;if(FK.f)fkHud(FK.f)}
 function fkE(){const f=FK.f;if(!f||FK.act)return;if(Math.abs(FK.v)>FK_ESTOP){fkSay('Stop The Truck First');return}
  const c=fkAt(f);if(!c){fkSay(f.load?'Line The Rack Up With A Trailer Spot Or The Back Of A Lane':'Line The Forks Up With A Rack');return}
  if(c.why){fkSay(c.why);return}
  const st=c.st,y=st.y,pick=!f.load;
- const a=fkAlignSet({t:0,x0:f.x,z0:f.z,h0:f.hd,c0:f.cy,st,pick,done:false,y1:pick?y-.06:y+.06,y2:pick?y+.06:y-.11});
- const bl=fkAlignBlocked(f,a);FK.alignWhy=bl;if(bl){fkSay('Something\'s In The Way: Back Up And Try Again');return}
+ const base={t:0,x0:f.x,z0:f.z,h0:f.hd,c0:f.cy,st,pick,done:false,y1:pick?y-.06:y+.06,y2:pick?y+.06:y-.11};
+ let a=fkAlignSet(Object.assign({},base)),bl=fkAlignBlocked(f,a);
+ // straight on blocked (or from the box, well off the line): in through a point on the spot's line, the nearest that's clear
+ if(bl){const q=fkBoxAt(st,f.x,f.z),B=fkBoxOf(st),u=[Math.sin(st.hd),Math.cos(st.hd)],s0=Math.min(-.05,q[0]);
+  for(const sv of[s0,s0-.5,s0+.5,s0-1,s0+1,-1.5,-2.2,-B.b]){if(sv>-.05||sv<-B.b-.2)continue;const v=fkAlignSet(Object.assign({},base,{via:[st.p[0]+u[0]*sv,st.p[1]+u[1]*sv]}));
+   const vb=fkAlignBlocked(f,v);if(!vb){a=v;bl=null;break}}}
+ FK.alignWhy=bl;if(bl){fkSay('Something\'s In The Way: Back Up And Try Again');return}
  FK.v=0;FK.act=a}
 function fkDo(f,a){const st=a.st;
  if(a.pick){if(st.kind==='out'){if(!rackHere(rackLine.L[5]))return false;f.job={k:'out'};WHJ.outBusy=f}
@@ -178,9 +279,14 @@ function fkDo(f,a){const st=a.st;
 // (mirrors warehouse.js's job list, whNextJob / whDest, without claiming anything)
 function fkPlan(f){const open=WHJ.trs.filter(whTrOpen).sort((p,q)=>p.due-q.due);
  if(f.load){
-  if(open.length){const tk=open[0];return {t:`Load The Rack On The Trailer At Dock ${tk.dock+1}`,st:fkSpot(whStop('tr',{tk,i:Math.max(0,TRUCK_N-1-tk.n)}))}}
+  // a trailer no AI forklift is in (or on its way into) first; one that is: put the rack away instead rather than wait on
+  // the road, unless the truck is nearly there already (it keeps that trailer and waits)
+  const h=FK.hint&&FK.hint.st,near=h&&h.kind==='tr'&&open.includes(h.tk)&&Math.hypot(WH.P(...h.e)[0]-f.x,WH.P(...h.e)[1]-f.z)<12;
+  const inLane=h&&h.kind==='back'&&(f.toks||[]).includes('L'+h.k)&&WHJ.stock[h.k]&&!WHJ.stock[h.k].lock;  // (already in the lane it was sent to: keep it)
+  const tk0=near?h.tk:inLane?null:open.find(k=>!whTokHeld('tr'+k.dock,f));
+  if(tk0||!inLane&&open.length&&!WHJ.stock.some(ln=>!ln.lock&&whPutSpot(ln))){const tk=tk0||open[0];return {t:`Load The Rack On The Trailer At Dock ${tk.dock+1}`,st:fkSpot(whStop('tr',{tk,i:Math.max(0,TRUCK_N-1-tk.n)}))}}
   const ok=k=>k!=null&&WHJ.stock[k]&&!WHJ.stock[k].lock&&whPutSpot(WHJ.stock[k]);
-  if(!ok(FK.sug)){const k=whPutLane();FK.sug=k<0?null:k}
+  if(inLane)FK.sug=h.k;if(!ok(FK.sug)){const k=whPutLane();FK.sug=k<0?null:k}
   if(FK.sug==null)return {t:'The Warehouse Is Full: Wait For A Trailer',st:null};
   const s=whPutSpot(WHJ.stock[FK.sug]);return {t:`Put It Away In Lane ${FK.sug+1} (From The Back Aisle)`,st:fkSpot(whStop('back',{k:FK.sug,j:s.j,l:s.l}))}}
  const rl=rackLine,there=rackHere(rl.L[5]),coming=rackHere(rl.L[4]);
@@ -208,7 +314,7 @@ function fkMarker(){if(FK.mk)return FK.mk;const g=new T.Group(),m=new T.MeshBasi
 // else the plan's spot. g = {st, d (m from the forks' middle to the rack spot), a (rad off square), use (a spot E can
 // work), s: 'ok' lined up | 'ang' close enough but crooked | 'far'}
 function fkGuide(f){const u=[Math.sin(f.hd),Math.cos(f.hd)],fx=f.x+u[0]*1.8,fz=f.z+u[1]*1.8,hid=FK.hint&&FK.hint.st&&FK.hint.st.id;let b=null,bs=1e9;
- const at=(st,use)=>{const d=Math.hypot(st.rp[0]-fx,st.rp[1]-fz),a=Math.abs(fkAng(st.hd-f.hd));return {st,d,a,use,s:!use?'far':d<FK_TOL&&a<FK_ANG?'ok':d<FK_TOL?'ang':'far'}};
+ const at=(st,use)=>{const d=Math.hypot(st.rp[0]-fx,st.rp[1]-fz),a=Math.abs(fkAng(st.hd-f.hd));return {st,d,a,use,s:!use?'far':fkReach(st,f,d,a)?'ok':d<FK_TOL?'ang':'far'}};
  for(const c of fkCands(f)){if(c.why)continue;const g=at(c.st,true);if(g.d>FK_NEAR)continue;const sc=g.d+g.a+(c.st.id===hid?-.5:0);if(sc<bs){bs=sc;b=g}}
  if(!b&&FK.hint&&FK.hint.st)b=at(FK.hint.st,fkCands(f).some(c=>!c.why&&c.st.id===hid));
  return b}
@@ -233,10 +339,13 @@ function fkTick(dt){const f=fkEnsure();if(!f)return;
    // the full move, else just straight on, else just the turn (so it slides off whatever it touched)
    const tries=[[ax-u2[0]*FK_PIV,az-u2[1]*FK_PIV,h2],[f.x+u[0]*FK.v*dt,f.z+u[1]*FK.v*dt,f.hd],[f.x+u[0]*FK_PIV-u2[0]*FK_PIV,f.z+u[1]*FK_PIV-u2[1]*FK_PIV,h2]];
    if(!dh)tries.length=2;if(Math.abs(FK.v)<1e-3)tries.splice(1,1);let moved=-1;for(let i=0;i<tries.length;i++){const [x,z,h]=tries[i];if(fkFree(f,x,z,h)){f.x=x;f.z=z;f.hd=h;moved=i;break}}
-   if(moved<0||(dh&&moved===tries.length-1&&tries.length>1))FK.v=0}
+   if(moved<0||(dh&&moved===tries.length-1&&tries.length>1))FK.v=0
+   if(moved<0&&thr){FK.hitT=(FK.hitT||0)+dt;FK.hitDir=thr}else if(thr)FK.hitT=0;   // (driving into something: fkhelp.js says back off a bit)
+   if(moved<0&&FK.why==='forklift'&&FK.whyF&&(thr||st)){if(FK.blkF!==FK.whyF){FK.blkF=FK.whyF;FK.blkT=0}FK.blkT+=dt}else if(thr||st)FK.blkT=0}
+  if(Math.abs(FK.v)>.05)fkRail(f,dt);
   const lift=((K.arrowup||K.pageup)?1:0)-((K.arrowdown||K.pagedown)?1:0);
   if(lift)f.cy=Math.max(WHF_CAR0,Math.min(FK_CMAX,f.cy+lift*FK_LIFT*dt))}
- whPlace(f);f.toks=fkToks(f);
+ whPlace(f);f.toks=fkToks(f);if(Math.abs(FK.v)>.2||FK.act)FK.mvT=WHJ.t;fkUnjam(f,dt);
  P.x=f.x;P.z=f.z;P.y=0;P.vy=0; // the minimap dot and the warehouse's map / shadow camera follow the truck
  // (the look eases back to straight ahead in fkcam.js)
  FK.msgT-=dt;FK.hT-=dt;if(FK.hT<=0){FK.hT=.25;FK.hint=fkPlan(f);fkHud(f)}
@@ -247,7 +356,8 @@ function fkTick(dt){const f=fkEnsure();if(!f)return;
   const top=Math.hypot(s.p[0]-f.x,s.p[1]-f.z)<FK_NEAR+2;if(top!==mk.top){mk.top=top;mk.ml.depthTest=!top;mk.ml.needsUpdate=true}}}
 function fkHud(f){if(!FK.el)return;const h=FK.hint||{},s=h.st,dist=s?Math.hypot(s.p[0]-f.x,s.p[1]-f.z):0,at=FK.act?null:fkAt(f),g=FK.act?null:FK.guide;
  const w=typeof whHud==='function'?whHud():[];
- FK.el.innerHTML=`<div class="fkJob">${h.t||''}${s&&dist>2?` <small>${Math.round(dist)} M</small>`:''}</div>`+
+ FK.el.innerHTML=`<div class="fkJob">${h.t||''}${s&&dist>2?` <small>${Math.round(dist)} M</small>`:''}</div>`+(typeof fkhDir==='function'?fkhDir(f):'')+ // (the turn-by-turn line: fkhelp.js)
+
   (FK.msgT>0&&FK.msg?`<div class="fkMsg">${FK.msg}</div>`:at&&!at.why?`<div class="fkMsg ok">${Math.abs(FK.v)>FK_ESTOP?'Lined Up · Stop The Truck':'Lined Up · Press E'} <small>(${f.load?'Set The Rack Down':'Pick Up The Rack'})</small></div>`:
    at&&at.why?`<div class="fkMsg">${at.why}</div>`:g&&g.use&&g.d<FK_NEAR?`<div class="fkMsg">${g.s==='ang'?'Straighten Up':'Get Closer'}</div>`:'')+
   `<div class="fkStat">Racks You Moved: ${FK.moved} · Forks ${f.cy.toFixed(1)} M · ${Math.abs(FK.v*3.6).toFixed(0)} Km/H</div>`+w.join('')}

@@ -446,11 +446,13 @@ function buildHall(rp){
   // concrete wall panels: a seam every 6 m (not across a window or door)
   for(let u=w.a+3;u<w.b-1;u+=6)if(holes.every(o=>Math.abs(o.u-u)>o.w/2+.1)){const [x,z]=at(u,w.c+w.inn*.31);bx(w.ax?.07:.02,HH,w.ax?.02:.07,seamM,x,HH/2,z)}
   // walkway stripe 3 m in from the wall (on the robots' side the rail marks the edge instead)
-  if(!robot){const [sx,sz]=at((w.a+w.b)/2,w.c+w.inn*3);flat(w.ax?w.b-w.a-6:.25,w.ax?.25:w.b-w.a-6,stripeM,sx,.015,sz)}
+  // (Dec 21 2026: on the two side walls it stops at the forklift lane's rail, so it never runs across the lane)
+  const wu0=w.ax!==alongX&&sg<0?Math.max(w.a+3,dk+.6):w.a+3,wu1=w.ax!==alongX&&sg>0?Math.min(w.b-3,dk-.6):w.b-3;
+  if(!robot){const [sx,sz]=at((wu0+wu1)/2,w.c+w.inn*3);flat(w.ax?wu1-wu0:.25,w.ax?.25:wu1-wu0,stripeM,sx,.015,sz)}
   // walkway (Justin, Dec 19 2026): a 1.7 m pedestrian lane on the hall side of that stripe, all the way along, painted
   // like a crosswalk: white bars across it, a second yellow edge line on the inside. The three lanes meet at the corners.
-  if(!robot){const L=w.b-w.a-6,[ex,ez]=at((w.a+w.b)/2,w.c+w.inn*4.85);flat(w.ax?L:.25,w.ax?.25:L,stripeM,ex,.015,ez);
-   for(let u=w.a+3.3;u<=w.b-3.3;u+=1.1){const [bx2,bz2]=at(u,w.c+w.inn*3.925);flat(w.ax?.55:1.45,w.ax?1.45:.55,walkM,bx2,.016,bz2)}}
+  if(!robot){const L=wu1-wu0,[ex,ez]=at((wu0+wu1)/2,w.c+w.inn*4.85);flat(w.ax?L:.25,w.ax?.25:L,stripeM,ex,.015,ez);
+   for(let u=wu0+.3;u<=wu1-.3;u+=1.1){const [bx2,bz2]=at(u,w.c+w.inn*3.925);flat(w.ax?.55:1.45,w.ax?1.45:.55,walkM,bx2,.016,bz2)}}
   // raised catwalk (Justin, Dec 19 2026), scenery only: a 1.1 m steel grating walk at CW_Y on brackets along every wall
   // but the dock wall, with toe boards and a yellow handrail on the open side. The z-running walls' runs stop short of
   // the x-running ones so the decks butt up at the corners instead of overlapping (no z-fighting). A caged ladder down
@@ -936,6 +938,13 @@ const spotsOf=passes=>{const m=new T.Matrix4(),out=[];for(const [a,b,back] of pa
   m.makeTranslation((col-1.5)*HOLE,HOLE_Y0+row*HOLE,back?.27:FRONT_Z);out.push(m.clone())}return out};
 const rackSlots=spotsOf(PASSES),rackSlotsR=spotsOf(UPASSES).reverse();
 const rackPocketG=new T.BoxGeometry(.36,.08,RACK_D+.01),rackPocketM=mat('#060708');
+// RACK_MOTORS (rebuilt by buildRackLine): every gear motor on the rack conveyor, {id ('in0','in1','s0'..'s4','out0',
+// 'out1','turn1','turn2'), side ('in'|'straight'|'out'|'turn'), x, z, y (world, the motor's gearbox), yaw, g (its
+// gearMotor group), mount (the group with its plate), seg {id, u0, u1 (the stretch of conveyor it drives, map units
+// along it like rack.s / rp.uSl), slots ['U0','U1',...]}}. RACK_STOP: seg ids whose motor is down (mg-motor.js): a
+// rack inside that stretch doesn't roll (the ones behind queue as usual).
+let RACK_MOTORS=[];const RACK_STOP=new Set();
+const rackStopped=s=>RACK_STOP.size>0&&RACK_MOTORS.some(m=>RACK_STOP.has(m.id)&&s>=m.seg.u0-1e-6&&s<=m.seg.u1+1e-6);
 let rackLine=null; // {rp, rot, list: racks, U: 6 slots, L: 6 slots, R: the shift these racks belong to}
 // the returns left in a rack on the line, hole by hole: a hole with 2 bottles shows front + back; with 1 the bottle is in
 // front (the back one slid forward after the front one was pulled, animated over SLIDE seconds: r.slide)
@@ -1017,7 +1026,7 @@ function updateRacks(dt){
  if(rl.R!==R)resetRacks();                                        // a new shift: fresh racks
  // roll: each rack speeds up gently, runs at RACK_V and slows down to stop exactly on its slot (no snapping)
  for(const r of rl.list){const d=r.tgt-r.s,ad=Math.abs(d);r.v=r.v||0;
-  {const vm=Math.min(RACK_V,Math.sqrt(2*RACK_A*ad));r.v=Math.min(vm,r.v+RACK_A*dt);const st=r.v*dt;
+  if(ad>0&&rackStopped(r.s))r.v=0;else{const vm=Math.min(RACK_V,Math.sqrt(2*RACK_A*ad));r.v=Math.min(vm,r.v+RACK_A*dt);const st=r.v*dt;
    if(ad<=Math.max(st,1e-3)){r.s=r.tgt;r.v=0}else r.s+=Math.sign(d)*st}
   if(r.leave&&(Math.abs(r.s-r.leave.s0)>=r.leave.need||r.s===r.tgt)){r.leave.sl.out=null;r.leave=null}
   if(r.slide){r.slide.t+=dt;if(r.slide.t>=SLIDE)r.slide=null}
@@ -1042,13 +1051,35 @@ function buildRackLine(){
  const P=u=>{const p=rackAt(rp,u);return [wx(p[0]),wz(p[1])]},dirAt=u=>u<=T1?rp.n.map(v=>-v):u<=T2?rp.d:rp.n,K=kit(world);
  const roller=(x,z,dir)=>{q.setFromEuler(new T.Euler(Math.PI/2,Math.atan2(-dir[1],dir[0]),0,'YXZ'));rl.push(m4.compose(new T.Vector3(x,RACK_TOP-.05,z),q,one).clone())};
  for(let u=2;u<=rp.end-2;u+=3.4){if(Math.abs(u-T1)<H||Math.abs(u-T2)<H)continue;const [x,z]=P(u);roller(x,z,dirAt(u))}
- // straight sections (about one slot long each): side rails, legs, a gear motor on the outside
+ // straight sections (about one slot long each): side rails, legs; gear motors on the outside
+ // (Justin, Dec 21 2026: "all these motors ... they're not actually touching ... on the straightaway there's probably
+ // 15 of them, we only need like maybe 5, and on the sides there's 3, let's do just 2, take away the one that's closest
+ // to where the forklifts pick the racks up"). Each motor now drives a run of sections (its seg): 5 spread along the
+ // straight past the robots, 2 on each leg (none on the leg section at the forklift end: the drop on the infeed leg,
+ // the pick-up on the outfeed leg), and each sits on a roller's shaft: a steel mounting plate bolted to the side rail,
+ // the gearbox flat against it, the roller's drive shaft through the rail into it (no air gap).
  const outSide=u=>u<=T1?rp.d.map(v=>-v):u<=T2?rp.n:rp.d; // which side the motors hang on
- for(const [u0,u1] of[[0,T1-H],[T1+H,T2-H],[T2+H,rp.end]]){const n=Math.max(1,Math.round((u1-u0)/RACK_P));
-  for(let k=0;k<n;k++){const a=u0+(u1-u0)*k/n,b=u0+(u1-u0)*(k+1)/n,[ax,az]=P(a+.4),[bx,bz]=P(b-.4),len=Math.hypot(bx-ax,bz-az),ang=Math.atan2(-(bz-az),bx-ax),d=dirAt((a+b)/2),o=outSide((a+b)/2);
+ const sl=(u0,u1,last)=>[...rp.uSl.map((u,k)=>['U'+k,u]),...rp.lSl.map((u,k)=>['L'+k,u])].filter(([,u])=>u>=u0&&(last?u<=u1+1e-6:u<u1)).map(q=>q[0]);
+ const motor=(u,o,side,id,u0,u1,last)=>{const um=2+3.4*Math.round((u-2)/3.4),[x,z]=P(um),g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(o[0],o[1]);world.add(g);const F=kit(g),y=RACK_TOP-.05;
+  F.box(.34,.27,.035,M.dark,0,y-.02,.995);                                                        // mounting plate on the rail's outer face
+  for(const bx of[-.135,.135])for(const by of[-.1,.07])F.box(.035,.035,.02,M.steel,bx,y+by,1.02); // its bolts
+  F.cyl(.028,.15,M.steel,0,y,.92).rotation.x=Math.PI/2;                                           // the roller's drive shaft, through the rail
+  const mg=gearMotor(g,0,y,1.1,0);
+  RACK_MOTORS.push({id,side,x:x+o[0]*1.1,z:z+o[1]*1.1,y,yaw:g.rotation.y,g:mg,mount:g,seg:{id,u0,u1,slots:sl(u0,u1,last)}})};
+ RACK_MOTORS=[];
+ for(const [u0,u1,side,m0] of[[0,T1-H,'in',2],[T1+H,T2-H,'straight',5],[T2+H,rp.end,'out',2]]){const n=Math.max(1,Math.round((u1-u0)/RACK_P)),ab=k=>[u0+(u1-u0)*k/n,u0+(u1-u0)*(k+1)/n];
+  for(let k=0;k<n;k++){const [a,b]=ab(k),[ax,az]=P(a+.4),[bx,bz]=P(b-.4),len=Math.hypot(bx-ax,bz-az),ang=Math.atan2(-(bz-az),bx-ax),d=dirAt((a+b)/2);
    for(const sd of[-1,1]){const r=K.box(len,.16,.07,M.galv,(ax+bx)/2,RACK_TOP-.12,(az+bz)/2);r.rotation.y=ang;r.translateZ(sd*W/2)}
-   for(const t of[.1,.9])for(const sd of[-1,1]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t;K.box(.06,RACK_TOP-.2,.06,M.galv,x-d[1]*sd*.9,(RACK_TOP-.2)/2,z+d[0]*sd*.9)}
-   const [mx,mz]=P((a+b)/2);gearMotor(world,mx+o[0]*1.12,RACK_TOP-.16,mz+o[1]*1.12,Math.atan2(o[0],o[1]))}}
+   for(const t of[.1,.9])for(const sd of[-1,1]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t;K.box(.06,RACK_TOP-.2,.06,M.galv,x-d[1]*sd*.9,(RACK_TOP-.2)/2,z+d[0]*sd*.9)}}
+  // motors: the straight is split into m equal runs, a motor in the middle of each; a leg's sections into m runs counted
+  // from the turn, so the forklift-end section is in the last run, each run's motor on its section nearest the turn
+  const m=Math.min(m0,n),r=side==='in'?k=>n-1-k:k=>k;
+  for(let i=0;i<m;i++){const g0=Math.floor(i*n/m),g1=Math.floor((i+1)*n/m)-1,ks=[r(g0),r(g1)],lo=Math.min(...ks),hi=Math.max(...ks);
+   if(side==='straight'){ // evenly spread: the middle of each m-th of the straight, on a roller, clear of a section joint
+    const L=(u1-u0)/m,sn=u=>2+3.4*Math.round((u-2)/3.4);let um=sn(u0+(i+.5)*L);const jt=Math.round((um-u0)/((u1-u0)/n))*((u1-u0)/n)+u0;
+    if(Math.abs(um-jt)<4)um+=um>=jt?3.4:-3.4;motor(um,outSide(um),side,'s'+i,u0+i*L,u0+(i+1)*L,i===m-1);continue}
+   const k=r(g0),[a,b]=ab(k),U0=ab(lo)[0],U1=ab(hi)[1];
+   motor((a+b)/2,outSide((a+b)/2),side,side+i,side==='in'&&lo===0?0:U0,U1,side==='out'&&hi===n-1)}}
  // the two 90 degree transfer tables
  for(const [cu,inD,outD] of[[T1,rp.n.map(v=>-v),rp.d],[T2,rp.d,rp.n]]){const [cx,cz]=P(cu);
   for(let k=-H+2.5;k<=H-2.5;k+=3.4)roller(cx+inD[0]*k/20,cz+inD[1]*k/20,inD);
@@ -1056,7 +1087,12 @@ function buildRackLine(){
   K.box(W+.1,.1,W+.1,M.galv,cx,RACK_TOP-.17,cz);for(const sx of[-1,1])for(const sz of[-1,1])K.box(.07,RACK_TOP-.22,.07,M.galv,cx+sx*.9,(RACK_TOP-.22)/2,cz+sz*.9);
   // closed sides: the far side of the incoming leg and the back of the outgoing one; yellow bumpers on them
   for(const v of[inD,outD.map(x=>-x)]){const b=K.box(W,.2,.08,M.yel,cx+v[0]*(W/2+.04),RACK_TOP+.02,cz+v[1]*(W/2+.04));b.rotation.y=Math.atan2(v[0],v[1])}
-  gearMotor(world,cx+inD[0]*(W/2+.35)-outD[0]*.6,RACK_TOP-.1,cz+inD[1]*(W/2+.35)-outD[1]*.6,Math.atan2(inD[0],inD[1]),1.3)}
+  // the table's bigger motor on its closed side: bolted to a mounting block across the frame's edge and the bumper
+  {const g=new T.Group(),ry=Math.atan2(inD[0],inD[1]),lx=[Math.cos(ry),-Math.sin(ry)],xs=-.6*(outD[0]*lx[0]+outD[1]*lx[1]),y=RACK_TOP-.1;
+   g.position.set(cx,0,cz);g.rotation.y=ry;world.add(g);const F=kit(g);
+   F.box(.42,.36,.1,M.dark,xs,y-.02,1.045);for(const bx of[-.17,.17])for(const by of[-.14,.1])F.box(.04,.04,.02,M.steel,xs+bx,y+by,1.1);
+   const mg=gearMotor(g,xs,y,1.095+.117,0,1.3),id=cu===T1?'turn1':'turn2';
+   RACK_MOTORS.push({id,side:"turn",x:cx+inD[0]*1.212+lx[0]*xs,z:cz+inD[1]*1.212+lx[1]*xs,y,yaw:ry,g:mg,mount:g,seg:{id,u0:cu-H,u1:cu+H,slots:sl(cu-H,cu+H)}})}}
  {const o=new T.InstancedMesh(new T.CylinderGeometry(.045,.045,W-.14,10),M.alu,rl.length);rl.forEach((x,k)=>o.setMatrixAt(k,x));o.receiveShadow=true;world.add(o)}
  // pusher frame beside the unload rack: posts, a beam, a pneumatic cylinder and a pusher plate behind the rack
  {const g=new T.Group(),[x,z]=P(rp.uSl[5]);g.position.set(x,0,z);g.rotation.y=rot;world.add(g);const F=kit(g);

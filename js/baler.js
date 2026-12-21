@@ -1,32 +1,73 @@
 // ---------- the baler (Justin, Dec 20 2026: from his plant photo; shapes and colours only) ----------
-// A teal-green vertical baler on the factory floor ("the operation side", Justin), next to the blue reject bucket: the lead
-// carries the reject jugs from the bucket to it (E at the bucket, game.js interact -> balerBucketE) and crushes them in the
-// baler mini-game (E at the baler -> mg-baler.js). Steel box with heavy frame edges, an upper gate with rib bars, the open
-// chamber (empty: the film plastic was only his photo), a chamber door with horizontal ribs, the ram housing on top with two
-// pipes up, a small grey control box, a yellow caution sign; beside it a stack of blue plastic pallets, a small grey wire
-// tote and a post sign "Reject Jugs Only". Built into `world` by buildPlant (plant.js, after the reject bucket, the stairs,
-// the hopper and the dock-wall stacks), so it's rebuilt and disposed with the layout.
-// Where (balerSpot): searched every build, so it works on any layout. The whole corner (BAL_U, local metres: x across its
-// front, z out of its front) plus a clear standing area in front of the baler (BAL_F) must keep clear of every collider
-// (.9 m, except things wholly behind its back line), every belt (1.3 m), every machine's footprint (1.5 m), the stairs
-// and their feet, and 5 m off the walls (wall racks and the painted walkway). Closest to the reject bucket wins; backed onto
-// something solid counts BAL_BACK (5 m) closer, and a robot's fenced cell only needs .6 m. None within 16 m: anywhere in the hall; none at all: smaller margins; still none: the
-// hall's middle (BAL.how 'forced', and a console warning). BAL.how says which.
+// A teal-green vertical baler on the factory floor ("the operation side", Justin): the lead carries the reject jugs from
+// the blue reject bucket to it (E at the bucket, game.js interact -> balerBucketE) and crushes them in the baler mini-game
+// (E at the baler -> mg-baler.js). Steel box with heavy frame edges, an upper gate with rib bars, the open chamber, a
+// chamber door with horizontal ribs, the ram housing on top with two pipes up, a small grey control box, a yellow caution
+// sign. Just the baler (Justin, Dec 21 2026: the blue pallet stack, the wire tote and the "Reject Jugs Only" sign are gone).
+// Built into `world` by buildPlant (plant.js, after the reject bucket, the stairs, the hopper and the dock-wall stacks;
+// the wall rack stacks come after it and keep clear of it), so it's rebuilt and disposed with the layout.
+// Where (Justin, Dec 21 2026: "too close to the kick out lane ... put it on the outside, next to where the warehouse door
+// is ... where you walk through ... right there to the left"): balerDoorSpot puts it on the factory floor beside the
+// warehouse's walk-through doorway (WH_WALK), on the doorway's LEFT as you face it from the factory, its back against the
+// shared wall, facing into the hall; the nearest clear spot along the wall wins (1.5 m clear of the door each side, the
+// door's keep-clear patch, the drive opening and the forklift lane (outside HALL.pb), machines, belts, stairs, colliders;
+// inside the 3 m rack band, off the painted walkway). Left side blocked: the right side. Neither, or no warehouse: the
+// old search (balerSpot below). BAL.how says which.
+// balerSpot: the whole baler (BAL_U, local metres: x across its front, z out of its front) plus a clear standing area in
+// front of it (BAL_F) must keep clear of every collider (.9 m, except things wholly behind its back line), every belt
+// (1.3 m), every machine's footprint (1.5 m), the stairs and their feet, and 5 m off the walls. Closest to the reject
+// bucket wins; backed onto something solid counts BAL_BACK (5 m) closer, and a robot's fenced cell only needs .6 m. None
+// within 16 m: anywhere in the hall; none at all: smaller margins; still none: the hall's middle ('forced', console warning).
 const BAL={w:1.8,dp:1.1,h:3.3,x:0,z:0,yaw:0,how:'',root:null}; // baler middle (world x,z), turn, body width / depth / height
 const BAL_BACK=5; // backed right up against something counts this much closer (tucked out of the walking area beats standing in the open)
-const BAL_U={x0:-2.25,x1:2.95,z0:-.7,z1:.7},BAL_B={x0:-1.05,x1:1.05,z0:-.6,z1:.65},BAL_F={x0:-1.2,x1:1.2,z0:.7,z1:2.5};
+const BAL_U={x0:-1.2,x1:1.15,z0:-.62,z1:.75},BAL_B={x0:-1.05,x1:1.05,z0:-.6,z1:.65},BAL_F={x0:-1.2,x1:1.2,z0:.7,z1:2.5};
 // local (lx,lz) -> world [x,z] for a spot s {x,z,yaw}; and back
 const balW=(s,lx,lz)=>{const c=Math.cos(s.yaw),n=Math.sin(s.yaw);return[s.x+lx*c+lz*n,s.z-lx*n+lz*c]};
 const balL=(s,x,z)=>{const dx=x-s.x,dz=z-s.z,c=Math.cos(s.yaw),n=Math.sin(s.yaw);return[dx*c-dz*n,dx*n+dz*c]};
 const balBox=(s,r)=>{const a=balW(s,r.x0,r.z0),b=balW(s,r.x1,r.z1);return{minx:Math.min(a[0],b[0]),maxx:Math.max(a[0],b[0]),minz:Math.min(a[1],b[1]),maxz:Math.max(a[1],b[1])}};
 const balGap=(a,b)=>Math.hypot(Math.max(0,b.minx-a.maxx,a.minx-b.maxx),Math.max(0,b.minz-a.maxz,a.minz-b.maxz));
 const balHit=(a,b)=>a.minx<b.maxx&&a.maxx>b.minx&&a.minz<b.maxz&&a.maxz>b.minz;
+// the stairs and the floor at their feet (2.5 m out each end, .8 m either side), as boxes
+function balStairZones(sol){
+ return(typeof stairsAll!=='undefined'?stairsAll:[]).map(s=>{const c=sol.find(q=>s.x>q.minx&&s.x<q.maxx&&s.z>q.minz&&s.z<q.maxz)||{minx:s.x-3,maxx:s.x+3,minz:s.z-1,maxz:s.z+1};
+  const ex=Math.abs(s.n[0])>.5?2.5:.8,ez=Math.abs(s.n[0])>.5?.8:2.5;return{minx:c.minx-ex,maxx:c.maxx+ex,minz:c.minz-ez,maxz:c.maxz+ez}})}
+const BAL_DOOR_CLR=1.5,BAL_RACK_BAND=3; // clear of the doorway each side; stay inside the wall-rack band (the painted walkway starts past it)
+// beside the warehouse walk-through doorway, its back to the shared wall (warehouse coords: a < 0 is the factory side)
+function balerDoorSpot(){
+ if(typeof WH==='undefined'||!WH||!WH.P||!WH.ad||typeof WH_WALK==='undefined')return null;
+ const H=HALL,ea=WH.ea,ed=WH.ed,WT=.3; // shared wall half thickness (scene.js piece: .6 thick)
+ const yaw=Math.atan2(-ea[0],-ea[1]); // the baler's front (local +z) looks into the factory (-ea)
+ const lft=[ea[1],-ea[0]],sgL=lft[0]*ed[0]+lft[1]*ed[1]>0?1:-1; // left of someone facing the doorway from the factory, in +d or -d
+ // the floor the corner may use: inside HALL.pb (never in the forklift lane), but right up to the shared wall's face
+ const pb=Object.assign({},H.pb),dk=pb.x1!==undefined?(Math.abs(ea[0])>.5?(ea[0]>0?'x1':'x0'):(ea[1]>0?'z1':'z0')):null;
+ if(dk)pb[dk]=dk[0]==='x'?(dk[1]==='1'?H.x1-WT:H.x0+WT):(dk[1]==='1'?H.z1-WT:H.z0+WT);
+ const sol=colliders.filter(c=>!c.baler&&!c.yb),stz=balStairZones(sol);
+ const stb=stObj.map((o,i)=>({minx:o.cx-o.hw,maxx:o.cx+o.hw,minz:o.cz-o.hd,maxz:o.cz+o.hd,rb:ST[i].robot||/unload|load/.test(ST[i].k)}));
+ const adBox=b=>{const p=[WH.ad(b.minx,b.minz),WH.ad(b.maxx,b.maxz)];return{a0:Math.min(p[0][0],p[1][0]),a1:Math.max(p[0][0],p[1][0]),d0:Math.min(p[0][1],p[1][1]),d1:Math.max(p[0][1],p[1][1])}};
+ const dw=WH_WALK.d,dhw=WH_WALK.w/2,DR=typeof WH_DRIVE!=='undefined'?WH_DRIVE:null;
+ const ok=s=>{const U=balBox(s,BAL_U),F=balBox(s,BAL_F),u=adBox(U),fc=balW(s,0,1.4);
+  if(U.minx<pb.x0||U.maxx>pb.x1||U.minz<pb.z0||U.maxz>pb.z1)return false;
+  if(fc[0]<H.pb.x0||fc[0]>H.pb.x1||fc[1]<H.pb.z0||fc[1]>H.pb.z1)return false;
+  if(u.a1>-WT+.02||u.a0<-WT-BAL_RACK_BAND)return false;                        // factory side, inside the rack band
+  if(u.d1>dw-dhw-BAL_DOOR_CLR&&u.d0<dw+dhw+BAL_DOOR_CLR)return false;          // the doorway and 1.5 m either side
+  if(DR&&u.d1>DR.d0-BAL_DOOR_CLR&&u.d0<DR.d1+BAL_DOOR_CLR)return false;        // the forklifts' drive opening
+  for(const b of stb)if(balGap(U,b)<(b.rb?.6:1.5)||balHit(F,b))return false;
+  for(const b of conveyors)if(balGap(U,b)<1.3||balHit(F,b))return false;
+  for(const b of stz)if(balHit(U,b)||balHit(F,b))return false;
+  for(const b of sol){if(balHit(F,b)||balHit(U,b))return false;if(balGap(U,b)>=.9)continue;
+   const p=balL(s,b.minx,b.minz),q=balL(s,b.maxx,b.maxz);if(Math.max(p[1],q[1])<=BAL_U.z0+.01)continue;return false}
+  return true};
+ const a0=-(WT+.02-BAL_U.z0); // the baler's middle with its back right against the wall
+ for(const [side,how] of[[sgL,'by the warehouse walk-through door (left)'],[-sgL,'by the warehouse walk-through door (right)']]){
+  const off0=dhw+BAL_DOOR_CLR+Math.min(-BAL_U.x0,BAL_U.x1); // (start as close as it could be; ok() checks the real clearance)
+  for(let off=off0;off<=off0+12;off+=.1)for(let da=0;da<=1.2;da+=.1){
+   const [x,z]=WH.P(a0-da,dw+side*off),s={x,z,yaw};if(ok(s)){s.how=how;return s}}}
+ return null}
 function balerSpot(){
+ {const s=balerDoorSpot();if(s)return s}
  const H=HALL,ref=rbinAt?[rbinAt.x,rbinAt.z]:[(H.pb.x0+H.pb.x1)/2,(H.pb.z0+H.pb.z1)/2];
  const sol=colliders.filter(c=>!c.baler&&!c.yb),stb=stObj.map((o,i)=>({minx:o.cx-o.hw,maxx:o.cx+o.hw,minz:o.cz-o.hd,maxz:o.cz+o.hd,rb:ST[i].robot||/unload|load/.test(ST[i].k)}));
- // the stairs and the floor at their feet (2.5 m out each end, .8 m either side)
- const stz=(typeof stairsAll!=='undefined'?stairsAll:[]).map(s=>{const c=sol.find(q=>s.x>q.minx&&s.x<q.maxx&&s.z>q.minz&&s.z<q.maxz)||{minx:s.x-3,maxx:s.x+3,minz:s.z-1,maxz:s.z+1};
-  const ex=Math.abs(s.n[0])>.5?2.5:.8,ez=Math.abs(s.n[0])>.5?.8:2.5;return{minx:c.minx-ex,maxx:c.maxx+ex,minz:c.minz-ez,maxz:c.maxz+ez}});
+ const stz=balStairZones(sol);
  const W=5,lim={x0:H.x0+W,x1:H.x1-W,z0:H.z0+W,z1:H.z1-W};
  let SOL=sol,STB=stb,CV=conveyors;
  const test=(s,k,bt)=>{ // k: margin set, bt: how close behind counts as backed up against it; returns null (no) or the score
@@ -76,7 +117,6 @@ function buildBaler(){
  const tealDk=new T.MeshStandardMaterial({color:'#2c6763',map:tealTex,roughness:.7,metalness:.3});
  const inner=mat('#0e1514',{roughness:.9,metalness:.1});
  const pipeM=mat('#e8eaec',{roughness:.4,metalness:.3});
- const palM=mat('#1d4fc4',{roughness:.55,metalness:.05});
  const sign=(w,h,draw)=>new T.MeshStandardMaterial({map:canvasTex(w,h,draw),roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const plane=(m,w,h,x,y,z,p)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);p.add(o);return o};
 
@@ -122,34 +162,6 @@ function buildBaler(){
 
  solid(BAL_B.x0,BAL_B.x1,BAL_B.z0,BAL_B.z1);
 
- // ---- stack of blue plastic pallets on its left ----
- {const g=sub(-1.7,.07),pk=kit(g);aoDecal(g,1.0,1.2,0,0,.4);
-  for(let i=0;i<7;i++){const p=new T.Group();p.position.y=i*.152+.002;p.rotation.y=(rnd()-.5)*.06;p.position.x=(rnd()-.5)*.03;g.add(p);
-   pk.box(1.0,.04,1.2,palM,0,.125,0,p);
-   for(const s of[-1,0,1])pk.box(.12,.11,1.2,palM,s*.42,.06,0,p)}
-  solid(-2.2,-1.2,-.58,.67)}
-
- // ---- small grey wire tote, empty, on its right ----
- {const g=sub(2.41,-.16),tk=kit(g),tw=.75,tdd=.62,th=.85;aoDecal(g,tw,tdd,0,0,.4);
-  const wireT=canvasTex(128,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=7;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*16,0);c.lineTo(i*16,h);c.stroke();c.beginPath();c.moveTo(0,i*16);c.lineTo(w,i*16);c.stroke()}});
-  wireT.wrapS=wireT.wrapT=T.RepeatWrapping;wireT.repeat.set(2,2);
-  const wire=new T.MeshStandardMaterial({color:'#8d959c',map:wireT,alphaMap:wireT,alphaTest:.5,metalness:.6,roughness:.45,side:T.DoubleSide});
-  const box=new T.Mesh(new T.BoxGeometry(tw,th,tdd),[wire,wire,mat('#000',{visible:false}),wire,wire,wire]);box.position.y=th/2+.1;g.add(box);
-  for(const x of[-1,1])for(const z of[-1,1]){tk.box(.05,th+.12,.05,M.galv,x*(tw/2+.03),(th+.12)/2,z*(tdd/2+.03))}
-  tk.box(tw+.12,.04,tdd+.12,M.galv,0,th+.11,0);
-  solid(2.0,2.82,-.5,.18);solid(1.9,2.92,-.68,-.5)}
-
- // ---- post sign behind the tote: "Reject Jugs Only" (generic), green on white ----
- {const g=sub(2.41,-.58),sk=kit(g);
-  const m=sign(512,320,(c,w,h)=>{c.fillStyle='#f3f4ef';c.fillRect(0,0,w,h);c.strokeStyle='#1f5a3a';c.lineWidth=10;c.strokeRect(8,8,w-16,h-16);
-   c.fillStyle='#1f5a3a';c.font='bold 64px Georgia';c.textAlign='left';c.fillText('Reject Jugs',30,92);c.fillText('Only',30,160);
-   c.font='bold 32px Georgia';['• Empty Jugs Only','• No Caps','• No Trash'].forEach((t,i)=>c.fillText(t,40,212+i*36));
-   // three chasing arrows round a circle (a generic recycle mark)
-   c.lineWidth=12;for(let i=0;i<3;i++){const a0=i*2.094+.3,a1=a0+1.5;c.beginPath();c.arc(410,170,62,a0,a1);c.stroke();
-    const ax=410+62*Math.cos(a1),ay=170+62*Math.sin(a1),tx=-Math.sin(a1),ty=Math.cos(a1);c.beginPath();c.moveTo(ax+tx*20,ay+ty*20);c.lineTo(ax-14*Math.cos(a1)-tx*4,ay-14*Math.sin(a1)-ty*4);c.lineTo(ax+14*Math.cos(a1)-tx*4,ay+14*Math.sin(a1)-ty*4);c.closePath();c.fill()}});
-  for(const x of[-.45,.45])sk.box(.05,2.62,.05,M.galv,x,1.3,-.04);         // two posts behind the board
-  const bd=new T.Mesh(new T.BoxGeometry(1.24,.84,.02),M.dark);bd.position.set(0,2.12,0);g.add(bd);
-  const o=new T.Mesh(new T.PlaneGeometry(1.2,.8),m);o.position.set(0,2.12,.012);g.add(o)}
  BAL.root=root}
 
 // ---------- reject jugs: bucket -> the lead's arms -> the baler (Justin, Dec 20 2026) ----------
@@ -167,20 +179,21 @@ function balerNear(){
 function balerPrompt(){
  if(R.carry==='jugs')return `<kbd>E</kbd>Bale The ${R.jugs} Reject Jug${R.jugs===1?'':'s'}`;
  if(R.carry)return 'Baler: Hands Full';
- return 'Baler: Bring Reject Jugs From The Bucket'}
+ return 'Baler: Grab The Jugs From The Blue Reject Bucket First (E)'}
 function balerE(){
  if(R.carry==='jugs'){pressThen(()=>{if(running&&!MG.on&&R.carry==='jugs')balerOpen()});return}
- say(R.carry?'Your hands are full.':'Bring reject jugs from the bucket first.')}
+ say(R.carry?'Your hands are full.':'Grab the jugs from the blue reject bucket by the kick out lane first, then bring them here and press E.')}
 function balerBucketPrompt(){const pc=`${binPct('rbin')}%${R.rbin>RBIN?': OVERFLOWING':''}`;
- if(R.carry==='jugs')return `<kbd>E</kbd>Pick up ${R.rbin} more reject jug${R.rbin===1?'':'s'} (${pc})`;
+ if(R.carry==='jugs')return `<kbd>E</kbd>Pick Up ${R.rbin} More Reject Jug${R.rbin===1?'':'s'} For The Baler (${pc})`;
  if(R.carry)return `Reject bucket (${pc}): hands full`;
- return `<kbd>E</kbd>Pick up the ${R.rbin} reject jug${R.rbin===1?'':'s'} (${pc})`}
+ return `<kbd>E</kbd>Pick Up The Reject Jugs For The Baler (${R.rbin} jug${R.rbin===1?'':'s'}, ${pc})`}
 function balerBucketE(){
  if(R.carry&&R.carry!=='jugs'){say('Your hands are full.');return}
  const n=R.rbin,ov=n>RBIN,more=R.carry==='jugs';R.rbin=0;R.carry='jugs';R.jugs=(R.jugs||0)+n;
  if(!more&&rbinAt&&typeof boxTake==='function'){ // he bends and lifts the armful out of the bucket (player.js boxTake, from a box at the tote's top)
   const b=new T.Mesh(new T.BoxGeometry(.6,.5,.4));b.position.set(rbinAt.x,.95,rbinAt.z);b.rotation.y=player.rotation.y;b.updateMatrixWorld(true);boxTake(b);b.geometry.dispose()}
- say(ov?`Picked up all ${n} jugs from the overflowing reject bucket. Take them to the baler.`:more?`Picked up ${n} more reject jugs (${R.jugs} in your arms).`:`Picked up ${n} reject jug${n===1?'':'s'}. Take them to the baler.`)}
+ const to=/warehouse/.test(BAL.how)?'the baler by the warehouse walk-through door':'the baler';
+ say(ov?`Picked up all ${n} jugs from the overflowing reject bucket. Take them to ${to}.`:more?`Picked up ${n} more reject jugs (${R.jugs} in your arms).`:`Picked up ${n} reject jug${n===1?'':'s'}. Take them to ${to}.`)}
 // every frame (render.js): the armful rides where the cap box would be (same hands, carryPose), the box itself hidden
 function balerCarry(m){const u=m&&m.userData;if(!u||!u.held)return;
  let g=u.jugs;

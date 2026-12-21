@@ -28,9 +28,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .box{background:#0d0f11d9;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
 /* HUD size is locked to the screen (Dec 20 2026, Justin: "lock to a certain size dependent on the monitor"): it is drawn for a
    1920x880 game view and scaled as one picture by --hs (scene.js fit(): the smaller of view width/1920 and height/880), so it
-   covers the same share of the screen on every monitor. Everything is in em off that one font size. */
-.tl{top:10px;right:10px;width:21.05em;display:grid;gap:.35em;font-size:calc(28.5px*var(--hs,1))} /* halfway between 20px / 420px and the doubled 40px / 840px, then 5% smaller (Justin, Dec 20 2026): 28.5px / 600px at full size; on the right */
-.tl .box{padding:.49em .67em;border-radius:.39em}.tl .track{height:.88em;border-radius:.42em}
+   covers the same share of the screen on every monitor. Everything is in em off that one font size. Dec 21 2026 (Justin: "look how big
+   the task stuff is on the left and right"): 18px base (was 28.5), 23em wide (~22% of the width, was 31%), compact rows; 11px floor
+   for phones; each side stops 190px above the bottom (minimap / joystick / touch buttons), extra rows drop off whole. */
+.tl{top:10px;right:10px;width:23em;display:flex;flex-flow:column wrap;align-content:flex-start;gap:.22em;line-height:1.2;font-size:max(11px,calc(18px*var(--hs,1)));max-height:calc(100% - 190px);overflow:hidden} /* on the right */
+.tl .box{padding:.3em .55em;border-radius:.35em;border-width:max(1px,.1em)}.tl .track{height:.55em;border-radius:.3em;margin-top:.2em}.tl .rush,.tl .eyeOn{padding:.3em .55em;border-radius:.35em;border-width:max(1px,.1em)}
 .m span{display:flex;justify-content:space-between;color:var(--dim);font-weight:600}
 .m b{color:var(--ink)}
 .track{height:12px;background:#000;border-radius:6px;overflow:hidden;margin-top:2px}
@@ -45,8 +47,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .wu p.wuline{font-size:22px;font-style:italic;color:#ffd7cf;margin-bottom:6px}
 .card .firedLine{font-family:Bungee,sans-serif;font-size:34px;color:var(--red);margin:6px 0 10px;text-align:center}
 .card .defBy{font-size:14px;opacity:.85;margin:-4px 0 10px}
-.tr{top:10px;left:10px;width:21.05em;display:grid;gap:.35em;font-size:calc(28.5px*var(--hs,1))} /* same size as the other side, scales with the window the same way (Justin Dec 20 2026); on the left */
-.tr .al{padding:.49em .67em;border-radius:.35em;border-inline-start-width:max(4px,.25em)}
+.tr{top:10px;left:10px;width:23em;display:flex;flex-flow:column wrap;align-content:flex-start;gap:.22em;line-height:1.2;font-size:max(11px,calc(18px*var(--hs,1)));max-height:calc(100% - 190px);overflow:hidden} /* same size as the other side; on the left */
+.tl>*,.tr>*,#fkHud>*{width:100%;box-sizing:border-box;flex-shrink:0} /* rows that don't fit wrap into a hidden 2nd column: whole rows drop off, never half a row */
+.tr .al,#fkHud .al{padding:.28em .55em;border-radius:.35em;border-inline-start-width:max(3px,.25em)}
 .al{padding:6px 10px;border-radius:8px;background:#0d0f11d9;border-inline-start:5px solid var(--red);font-weight:600}
 /* in a mini-game close-up both HUD sides lose their dark backdrop so they don't hide the bottles (Justin, Dec 20 2026);
    the text stays, with a shadow so it still reads; alerts keep their coloured stripe */
@@ -268,10 +271,11 @@ body.nohud .stage .hud.tl,body.nohud .stage .hud.tr{display:none!important}
 .role .ghost.on{opacity:1;border-color:var(--yel);box-shadow:0 0 0 2px var(--yel) inset;color:var(--yel);background:#ffd21f1a}
 body.title .card[data-v=intro] .role .ghost{font-size:clamp(17px,2.4vh,24px);padding:clamp(8px,1.4vh,14px)}
 body.fork .hud.tl,body.fork .hud.tr,body.fork #prompt,body.fork #sel,body.fork #carry,body.fork #xh,body.fork .tut{display:none!important}
-#fkHud{position:absolute;top:10px;left:10px;width:24em;font-size:calc(22px*var(--hs,1));display:flex;flex-direction:column;gap:.3em;pointer-events:none}
-#fkHud .fkJob{background:#000b;border-left:.25em solid var(--yel);padding:.35em .6em;font-weight:700;font-size:1.15em}
+/* same scale and look as the status side (.tr) */
+#fkHud{position:absolute;top:10px;left:10px;width:23em;font-size:max(11px,calc(18px*var(--hs,1)));line-height:1.2;display:flex;flex-flow:column wrap;align-content:flex-start;gap:.22em;pointer-events:none;max-height:calc(100% - 190px);overflow:hidden}
+#fkHud .fkJob{background:#0d0f11d9;border-inline-start:.25em solid var(--yel);border-radius:.35em;padding:.3em .55em;font-weight:700;font-size:1.1em}
 #fkHud .fkJob small{color:var(--yel);font-weight:400}
-#fkHud .fkMsg{background:#000a;padding:.25em .6em;color:#ffd9a0}
+#fkHud .fkMsg{background:#0d0f11d9;border-radius:.35em;padding:.28em .55em;color:#ffd9a0;font-weight:600}
 #fkHud .fkMsg.ok{color:var(--grn)}
-#fkHud .fkStat{background:#0009;padding:.25em .6em;font-size:.85em;color:var(--dim)}
+#fkHud .fkStat{background:#0d0f11c0;border-radius:.35em;padding:.22em .55em;font-size:max(11px,.85em);color:var(--dim)}
 body:not(.fork) #fkHud,body.nohud #fkHud .al{display:none}

@@ -20,9 +20,11 @@
 // walk-through doorway for the lead (inside the factory's walkable area). Past the factory's own wall (the warehouse is
 // deeper than the factory), the warehouse has its own wall on that side (whbuild.js).
 const WH_W=48,WH_D=54,WH_H=11;                 // size along the factory wall (a), depth (d), wall height
-const WH_LANE_D=2.9;                           // drive lane centre line (the factory forklifts drive at d 2.9 too)
-const WH_DRIVE={d0:.4,d1:5.4,h:4.8};           // drive opening in the shared wall (d range, height)
-const WH_WALK={d:10,w:1.8,h:3.0};              // walk-through doorway in the shared wall (centre d, clear width, height)
+const WH_LANE_D=2.9;                           // drive lane centre line in the warehouse (the AI forklifts' drive line is warehouse.js WH_DRIVE_D)
+// (Dec 21 2026: the factory's forklift lane is 9 m wide now, layout.js FLANE, so the opening runs d .4 .. 8.4, was 5.4,
+// and the walk-through doorway moved with the dock line, d 13, was 10: still 4 m inside the lead's floor)
+const WH_DRIVE={d0:.4,d1:8.4,h:4.8};           // drive opening in the shared wall (d range, height)
+const WH_WALK={d:13,w:1.8,h:3.0};              // walk-through doorway in the shared wall (centre d, clear width, height)
 const WH_DOCKS=[10,19,28,37],WH_DOOR_W=4.6;    // near dock door centres (a) in the warehouse's d = 0 wall
 const WH_DOCKS_FAR=[10,19,28,37];              // far dock door centres (a) in the d = WH_D wall (mirror of the near ones)
 // (Justin, Dec 20 2026, forklift driver role: "it's got to be wider in the rows": lanes 2.6 m apart, was 2.0;

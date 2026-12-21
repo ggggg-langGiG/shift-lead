@@ -98,13 +98,13 @@ function buildWarehouse(){if(!WH)return;
  for(let k=0;k<=ln.n;k++){const a=lo+k*ln.pitch;yl.push(rect(a-.05,a+.05,ln.d0,ln.d1,.015))}         // lane boundary lines
  for(const d of[ln.d0,ln.d1])yl.push(rect(lo-.05,hi+.05,d-.08,d+.08,.017));                       // the storage block's front / back edge (aisle edges)
  // the drive lane along the dock wall: a darker strip with a dashed yellow centre line, like the factory's lane
- whQuads([rect(3.6,WH_W-.3,.3,WH_DRIVE.d1+.2,.012)],Mt.lane);
+ whQuads([rect(3.6,WH_W-.3,.3,5.6,.012)],Mt.lane); // (5.6: clear of the staging boxes; the drive opening is wider since Dec 21 2026)
  for(let a=4.4;a<WH_W-1.5;a+=3)yl.push(rect(a,a+1.4,DL-.09,DL+.09,.024));
  // outbound staging boxes: a white outline in front of each dock door, near and far (racks wait here for a trailer)
  for(const [a,d0,d1] of[...WH_DOCKS.map(a=>[a,6.2,11.4]),...WH_DOCKS_FAR.map(a=>[a,WH_D-11.4,WH_D-6.2])]){const a0=a-2.2,a1=a+2.2;
   wl.push(rect(a0,a1,d0-.05,d0+.05,.019),rect(a0,a1,d1-.05,d1+.05,.019),rect(a0-.05,a0+.05,d0+.05,d1-.05,.018),rect(a1-.05,a1+.05,d0+.05,d1-.05,.018))}
  // pedestrian walkway from the walk-through doorway, along the shared wall to the back aisle: yellow edges, white bars
- W_.ped={a0:.3,a1:2.4,d0:6.5,d1:WH_D-1.5};
+ W_.ped={a0:.3,a1:2.4,d0:WH_WALK.d-3.5,d1:WH_D-1.5}; // (starts 3.5 m before the doorway, past the drive opening's hatched patch)
  {const pw=W_.ped;for(const a of[pw.a0+.25,pw.a1-.1])yl.push(rect(a-.06,a+.06,pw.d0,pw.d1,.015));
   for(let d=pw.d0+.4;d<pw.d1-.2;d+=1.1)wl.push(rect(pw.a0+.5,pw.a1-.3,d,d+.5,.016))}
  whQuads(yl,Mt.yel);whQuads(wl,Mt.wht);

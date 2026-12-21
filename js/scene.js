@@ -1000,7 +1000,24 @@ function robotPass(load,u){const r=robotRack(load);if(!r)return;
 // (or while it waits up at A for the next rack, render.js robotCycle step 1: clear of the rack's face)
 function armClear(load){const o=stObj.find(s=>s.arm&&s.arm.userData.load===load),c=o&&o.arm.userData.cy;return !c||c.k>=ARM_AWAY||(c.k<=1&&c.t===0)}
 const slotU=(q,k)=>q==='U'?rackLine.rp.uSl[k]:rackLine.rp.lSl[k];
-const slotFree=sl=>!sl.r&&!sl.out;                              // nothing assigned to it and nothing still leaving it
+// Nothing runs into anything (Justin, Dec 21 2026, forklift role: "I pick the rack up ... the rack behind it just moves
+// right into it ... every object needs to be stationary by itself"). RACK_HOLD: boxes something else occupies over the
+// rack conveyor, set each frame by the player's forklift (fkplay.js: its truck and the rack on its forks),
+// {x, z, hw, hd (half width / half depth, m), yaw (three.js rotation.y; hd runs along it), id}. Fill it in place
+// (RACK_HOLD.length=0, push): nothing else clears it. A loaded warehouse forklift's whole footprint (rack on its forks
+// included) counts too. A slot counts as taken while any of those boxes overlaps a rack standing on it, and a rolling
+// rack stops short of one (rackBlocked). Only footprints are tested: an empty truck's forks in a rack's pockets don't block.
+const RACK_HOLD=[];
+const rackBox=(s,m=0)=>{const p=rackAt(rackLine.rp,s),r=rackLine.rot;return {t:'b',c:[wx(p[0]),wz(p[1])],u:[Math.sin(r),Math.cos(r)],hl:RACK_D/2+m,hw:RACK_W/2+m}};
+function rackBlockers(){const o=[];
+ for(const h of RACK_HOLD)if(h)o.push({t:'b',c:[h.x,h.z],u:[Math.sin(h.yaw||0),Math.cos(h.yaw||0)],hl:h.hd,hw:h.hw,id:h.id});
+ // (whPose's nose stops at WHF_F; the rack on the forks reaches 1.8 + RACK_D/2 ahead of the truck's middle)
+ if(typeof whPose==='function')for(const f of forks)if(f.wh&&f.load&&f.x!=null){const b=whPose(f.x,f.z,f.hd),e=Math.max(0,1.8+RACK_D/2-WHF_F)/2;
+  b.c=[b.c[0]+b.u[0]*e,b.c[1]+b.u[1]*e];b.hl+=e;b.id='fork'+f.id;o.push(b)}
+ return o}
+const rackHitAny=(b,bl)=>bl.some(o=>whHit(b,o));
+const slotHeld=sl=>{if(!sl||sl.q==null||!rackLine)return false;const bl=rackBlockers();return bl.length>0&&rackHitAny(rackBox(slotU(sl.q,sl.k),.05),bl)};
+const slotFree=sl=>!sl.r&&!sl.out&&!slotHeld(sl);               // nothing assigned to it, nothing still leaving it, nothing standing over it
 const rackHere=sl=>sl.r&&sl.r.s===sl.r.tgt?sl.r:null;            // the rack sitting on a slot (arrived)
 function newRack(q,k,nRet,nFull){const m=rackModel();m.g.rotation.y=rackLine.rot;world.add(m.g);
  const r={g:m.g,ret:m.ret,full:m.full,nRet,nFull,q,k,s:slotU(q,k),tgt:slotU(q,k),leave:null};rackLine[q][k].r=r;rackLine.list.push(r);placeRack(r);return r}
@@ -1016,7 +1033,7 @@ function placeRack(r){const p=rackAt(rackLine.rp,r.s);r.g.position.set(wx(p[0]),
   for(let k=fs.k0;k<fs.k0+fs.n;k++){_rm.copy(rackSlots[k]);_rm.elements[14]=z;r.full.setMatrixAt(k,_rm);r.full.userData.caps.setMatrixAt(k,_rm)}
   r.full.instanceMatrix.needsUpdate=true;r.full.userData.caps.instanceMatrix.needsUpdate=true;if(fs.t>=SLIDE)r.fslide=null}}
 function resetRacks(){const rl=rackLine;rl.list.forEach(r=>world.remove(r.g));rl.list=[];
- rl.U=[...Array(6)].map(()=>({r:null,out:null}));rl.L=[...Array(6)].map(()=>({r:null,out:null}));
+ rl.U=[...Array(6)].map((_,k)=>({r:null,out:null,q:'U',k}));rl.L=[...Array(6)].map((_,k)=>({r:null,out:null,q:'L',k}));
  for(let k=0;k<6;k++)newRack('U',k,RACK_N,0);newRack('L',2,0,0);rl.R=R;
  stObj.forEach(o=>{if(o.arm){const u=o.arm.userData;u.cy=null;u.n=u.lo=u.hi=0}}); // robot arms start over too
  if(R)R.pickWait=0}
@@ -1025,9 +1042,14 @@ function updateRacks(dt){
  const rl=rackLine;if(!rl)return;
  if(rl.R!==R)resetRacks();                                        // a new shift: fresh racks
  // roll: each rack speeds up gently, runs at RACK_V and slows down to stop exactly on its slot (no snapping)
+ const bl=rackBlockers();
  for(const r of rl.list){const d=r.tgt-r.s,ad=Math.abs(d);r.v=r.v||0;
   if(ad>0&&rackStopped(r.s))r.v=0;else{const vm=Math.min(RACK_V,Math.sqrt(2*RACK_A*ad));r.v=Math.min(vm,r.v+RACK_A*dt);const st=r.v*dt;
-   if(ad<=Math.max(st,1e-3)){r.s=r.tgt;r.v=0}else r.s+=Math.sign(d)*st}
+   const ns=ad<=Math.max(st,1e-3)?r.tgt:r.s+Math.sign(d)*st;
+   // never into a truck or the rack on its forks (nor into another rack on the line): stop short and wait; a rack
+   // already touching one (just set down) may still roll away from it
+   if(ad>0&&(bl.length&&rackHitAny(rackBox(ns,.05),bl)&&!rackHitAny(rackBox(r.s,.05),bl)||rl.list.some(q=>q!==r&&whHit(rackBox(ns),rackBox(q.s))&&!whHit(rackBox(r.s),rackBox(q.s)))))r.v=0;
+   else{r.s=ns;if(ns===r.tgt)r.v=0}}
   if(r.leave&&(Math.abs(r.s-r.leave.s0)>=r.leave.need||r.s===r.tgt)){r.leave.sl.out=null;r.leave=null}
   if(r.slide){r.slide.t+=dt;if(r.slide.t>=SLIDE)r.slide=null}
   if(r.fslide)r.fslide.t+=dt}

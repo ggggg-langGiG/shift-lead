@@ -2,13 +2,13 @@
 // Mouse wheel lifts the forks (Justin, Dec 21 2026: "the lift ... I'd rather it be the scroll wheel"). While FK.on a
 // capture-phase wheel listener on window takes every wheel event before player.js's camera zoom (or anything else) sees
 // it: wheel up = forks up, down = down, FKW_NOTCH m per notch (a 100 px notch; trackpads add up their small deltas, any
-// deltaMode). It only moves a target height (FKW.tgt, clamped to WHF_CAR0..FK_CMAX, fkplay.js's limits); fkTick is
+// deltaMode). It only moves a target height (FKW.tgt, clamped to FK_CMIN..FK_CMAX, fkplay.js's limits); fkTick is
 // wrapped so after fkplay.js's own frame the carriage eases toward it (FKW_EASE), never faster than FK_LIFT, like ↑ / ↓.
 // ↑ / ↓ / Page Up / Down still work (fkplay.js); while they're held, or an E pick-up / set-down runs (FK.act), or the
 // truck changes, the target just follows the carriage. Outside forklift mode nothing here touches the wheel.
 const FKW_NOTCH=.06,FKW_PX=100,FKW_EASE=9;   // m per notch, px per notch, 1/s
 const FKW={tgt:null,f:null};
-const fkwClamp=y=>Math.max(WHF_CAR0,Math.min(FK_CMAX,y));
+const fkwClamp=y=>Math.max(typeof FK_CMIN==='number'?FK_CMIN:WHF_CAR0,Math.min(FK_CMAX,y));
 addEventListener('wheel',e=>{if(!FK.on)return;
  const live=fkLive();
  // paused / a close-up / the editor: let menus scroll, but the wheel still never zooms the forklift's camera
@@ -24,6 +24,8 @@ addEventListener('wheel',e=>{if(!FK.on)return;
  if(FKW.f!==f||FKW.tgt==null||FK.act||K.arrowup||K.arrowdown||K.pageup||K.pagedown){FKW.f=f;FKW.tgt=f.cy;return r}
  FKW.tgt=fkwClamp(FKW.tgt);const d=FKW.tgt-f.cy;
  if(Math.abs(d)<1e-4)f.cy=FKW.tgt;
- else{const s=Math.max(-FK_LIFT*dt,Math.min(FK_LIFT*dt,d*Math.min(1,FKW_EASE*dt)));f.cy=fkwClamp(f.cy+s)}
+ else{const s=Math.max(-FK_LIFT*dt,Math.min(FK_LIFT*dt,d*Math.min(1,FKW_EASE*dt)));
+  // (through fkplay.js's fkLiftTo: it picks a rack up / sets it down on the way and stops at whatever the forks would hit)
+  if(typeof fkLiftTo==='function'){fkLiftTo(f,fkwClamp(f.cy+s));if(FK.forkWhy)FKW.tgt=f.cy}else f.cy=fkwClamp(f.cy+s)}
  if(f.car)f.car.position.y=f.cy; // (fkplay.js already placed the truck this frame)
  return r}}

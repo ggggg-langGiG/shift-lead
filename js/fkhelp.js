@@ -6,11 +6,13 @@
 //    approach point, on the stop's own line) -> the stop. Once the truck is on the final line / in the box: just the stop.
 //  - FLOOR ARROWS: painted yellow chevrons every FKH_GAP m along the route from just ahead of the truck to the approach
 //    point (one InstancedMesh, depth-tested like paint).
-//  - STOP HERE BOX: painted outline of fkplay.js's Stop Here box (FK_BOX, grown by the truck's footprint: get the whole
-//    truck in it) with "STOP HERE" on the floor; yellow, green once E works from where the truck is.
-//  - OUTFEED SIGN: a hanging sign over the outfeed approach, "OUTFEED · FULL RACKS / STOP IN THE BOX · PRESS E".
+//  - FORKS IN BOX: painted outline of where the truck stands with its forks all the way in (FK_INF back to 1.2 m short,
+//    FK_FUNLAT either side: the funnel's reach) with "FORKS IN" on the floor; green while the forks are in a rack / the
+//    rack is over its spot (fkplay.js fkForkTip).
+//  - OUTFEED SIGN: a hanging sign over the outfeed approach, "OUTFEED · FULL RACKS / FORKS IN · LIFT · BACK OUT".
 //  - HUD line (fkhDir, from fkplay.js fkHud): what to do now: Turn Left / Right (In N M / Now), Straight Ahead, Back Up,
-//    Drive In Slowly · Stop In The Box, Stop · Press E, or a forklift in the way (fkplay.js fkUnjam backs it off).
+//    Forks To Pocket Height, Forks In · Drive In Slowly, Lift The Rack, Back Straight Out, Lower The Rack, or a forklift in
+//    the way (fkplay.js fkUnjam backs it off). FKH.up: the carriage height it's asking for (tests drive by it).
 // FKH.look (the point 2.5 m ahead on the route) and FKH.rev (it's behind: back up) are what the arrows say (tests drive by them).
 const FKH={pts:null,key:'',rT:0,cmd:'',icon:'',look:null,rev:false,g:null,fin:false};
 const FKH_RT=.5,FKH_GAP=1.6,FKH_MAX=40,FKH_LOOK=2.5,FKH_UP=6;
@@ -65,8 +67,11 @@ function fkhSay(f,st){const pts=FKH.pts;FKH.rev=false;FKH.look=null;
  if(FK.act){FKH.cmd='';return}
  // a forklift in the way (fkplay.js: FK.blkF stopped us; or an AI is waiting on us)
  const waiting=forks.find(o=>o.wh&&o!==f&&o.ctl==='ai'&&o.fkW1!=null&&o.fkWP&&WHJ.t-o.fkW1<1.5&&o.fkW1-o.fkW0>.8&&Math.hypot(o.x-f.x,o.z-f.z)<9);
- if(FK.blkT>.8&&FK.blkF){FKH.icon='⛔';FKH.cmd='Forklift In The Way: It Will Back Off · Or Back Up';return}
- if(waiting){const u=[Math.sin(f.hd),Math.cos(f.hd)],ahead=(waiting.x-f.x)*u[0]+(waiting.z-f.z)*u[1]>0;FKH.icon=ahead?'⬇':'⬆';FKH.cmd=ahead?'Back Up: Let The Other Forklift By':'Pull Ahead: Let The Other Forklift By';FKH.rev=ahead;FKH.look=ahead?[f.x-u[0]*FKH_LOOK,f.z-u[1]*FKH_LOOK]:[f.x+u[0]*FKH_LOOK,f.z+u[1]*FKH_LOOK];return}
+ if(FK.blkT>.8&&FK.blkF){const u=[Math.sin(f.hd),Math.cos(f.hd)],b=FK.hitDir>0?-1:1;FKH.icon='⛔';FKH.cmd=`Forklift In The Way: It Will Back Off · Or ${b<0?'Back Up':'Pull Ahead'}`;FKH.rev=b<0;FKH.look=[f.x+u[0]*b*FKH_LOOK,f.z+u[1]*b*FKH_LOOK];return}
+ if(waiting){const u=[Math.sin(f.hd),Math.cos(f.hd)],can=b=>fkFree(f,f.x+u[0]*b*.4,f.z+u[1]*b*.4,f.hd);let ahead=(waiting.x-f.x)*u[0]+(waiting.z-f.z)*u[1]>0;if(!can(ahead?-1:1)&&can(ahead?1:-1))ahead=!ahead;FKH.icon=ahead?'⬇':'⬆';FKH.cmd=ahead?'Back Up: Let The Other Forklift By':'Pull Ahead: Let The Other Forklift By';FKH.rev=ahead;FKH.look=ahead?[f.x-u[0]*FKH_LOOK,f.z-u[1]*FKH_LOOK]:[f.x+u[0]*FKH_LOOK,f.z+u[1]*FKH_LOOK];return}
+ // the forks are in a rack / carrying one over its spot / just picked one up: what the forks need (fkplay.js fkForkTip)
+ const tip=fkForkTip(f);if(tip){FKH.icon=tip.icon;FKH.cmd=tip.cmd;FKH.up=tip.up!=null?tip.up:null;FKH.un=null;
+  const u=[Math.sin(f.hd),Math.cos(f.hd)];if(/Back/.test(tip.cmd)&&!/Lift|Lower/.test(tip.cmd)){FKH.rev=true;FKH.look=[f.x-u[0]*FKH_LOOK,f.z-u[1]*FKH_LOOK]}else if(/Drive/.test(tip.cmd))FKH.look=[f.x+u[0]*FKH_LOOK,f.z+u[1]*FKH_LOOK];return}
  if(FKH.un){const d=Math.hypot(f.x-FKH.un.x,f.z-FKH.un.z);if(d<1.1&&FKH.un.t>0){const u=[Math.sin(f.hd),Math.cos(f.hd)],b=FKH.un.dir;
   FKH.rev=b<0;FKH.look=[f.x+u[0]*b*FKH_LOOK,f.z+u[1]*b*FKH_LOOK];FKH.icon=b<0?'⬇':'⬆';FKH.cmd=b<0?'Stuck: Back Up A Bit, Then Straighten Up':'Stuck: Pull Ahead A Bit, Then Straighten Up';return}FKH.un=null}
  if(!st||!pts){FKH.cmd='';return}
@@ -77,15 +82,25 @@ function fkhSay(f,st){const pts=FKH.pts;FKH.rev=false;FKH.look=null;
  FKH.wait=false;
  const c=[f.x,f.z],on=fkhOn(pts,c),lk=fkhAlong(pts,on.s+FKH_LOOK);FKH.look=lk.p;
  const at=fkAt(f),hd=[Math.sin(f.hd),Math.cos(f.hd)],to=[lk.p[0]-c[0],lk.p[1]-c[1]],ang=Math.atan2(hd[0]*to[1]-hd[1]*to[0],hd[0]*to[0]+hd[1]*to[1]); // + = to the right
- if(at&&!at.why&&at.st.id===st.id){FKH.icon='■';FKH.cmd=Math.abs(FK.v)>FK_ESTOP?'Stop The Truck · Then Press E':'Stop Here · Press E';return}
- if(FKH.fin){const d=Math.hypot(st.p[0]-c[0],st.p[1]-c[1]);FKH.icon='▲';
-  // in the box with nothing to pick yet (waiting at the outfeed): stop there; past it: back up into it
-  if(fkBoxed(st,f)){FKH.icon='■';FKH.cmd=st.kind==='out'?'Stop Here · Wait For The Full Rack':'Stop Here';return}
-  const q=fkBoxAt(st,f.x,f.z);if(q[0]>fkBoxOf(st).f){const u=[Math.sin(st.hd),Math.cos(st.hd)];FKH.rev=true;FKH.look=[st.p[0]-u[0],st.p[1]-u[1]];FKH.icon='⬇';FKH.cmd='Too Far: Back Up Into The Box';return}
+ if(FKH.fin){const q=fkStopQ(st,f),u=[Math.sin(st.hd),Math.cos(st.hd)],off=f.load?FK.rkOff||0:0,back=()=>{FKH.rev=true;FKH.look=[st.p[0]-u[0]*2.5,st.p[1]-u[1]*2.5];FKH.icon='⬇'};FKH.icon='▲';
+  // the forks in / the rack over its spot: fkForkTip had it. Past it, or off the line by more than the funnel takes: back up
+  if(q[0]+off>.15&&f.load||q[0]>FK_INF){back();FKH.cmd='Too Far: Back Up A Little';return}
+  // the outfeed with no rack on it yet: wait short of it, forks at pocket height
+  if(!f.load&&st.kind==='out'&&!rackHere(rackLine.L[5])&&q[0]>-2.4){const y=st.y;FKH.up=y-.06;
+   if(q[0]>-1.4){back();FKH.cmd='Back Up A Little · Wait For The Full Rack';return}
+   FKH.icon='■';FKH.cmd='Stop Here · Wait For The Full Rack'+(f.cy<y-FK_PKLO||f.cy>y+FK_PKHI?` <small>Forks To ${(y-.06).toFixed(2)} M</small>`:'');FKH.look=null;return}
+  if(Math.abs(q[1])>FK_FUNLAT||Math.abs(q[2])>FK_FUNANG){if(q[0]>-2.6){back();FKH.cmd=f.load?"Back Up · Line Up Straight With The Spot":"Back Up · Line Up Straight With The Rack";return}
+   FKH.cmd=Math.abs(q[1])>FK_FUNLAT&&Math.abs(q[2])<.5?(q[1]>0?'Line Up: Move Left A Little':'Line Up: Move Right A Little'):ang<0?'Turn Left Into The Spot':'Turn Right Into The Spot';return}
+  const d=Math.max(0,(f.load?-.15-off:FK_INB)-q[0]);
+  if(!f.load){const y=st.y;
+   if((f.cy<y-FK_PKLO||f.cy>y+FK_PKHI)&&q[0]>-FKH_UP){FKH.icon=f.cy<y-.06?'⇧':'⇩';FKH.up=y-.06;FKH.cmd=`Forks To Pocket Height <small>Mouse Wheel ${f.cy<y-.06?'Up':'Down'} · To ${(y-.06).toFixed(2)} M</small>`;return}
+   FKH.cmd=`Forks In · Drive In Slowly${d>1?` <small>${d.toFixed(0)} M</small>`:''}`;return}
   // a rack going on top of another one: the forks must be up before the rack on them gets there
-  if(f.load&&st.y>.3&&f.cy<st.y+.02&&d<FKH_UP){FKH.icon='⇧';FKH.cmd=`Raise The Forks <small>Mouse Wheel Up · To ${(st.y+.06).toFixed(1)} M</small>`;FKH.up=st.y+.06;return}
-  if(Math.abs(fkAng(st.hd-f.hd))>fkBoxOf(st).a){FKH.cmd=ang<0?'Turn Left Into The Spot':'Turn Right Into The Spot';return}
-  FKH.cmd=`Drive In Slowly · Stop In The Box${d>1.5?` <small>${d.toFixed(0)} M</small>`:''}`;return}
+  if(st.y>.3&&f.cy<st.y+.02&&q[0]>-FKH_UP){FKH.icon='⇧';FKH.cmd=`Raise The Forks <small>Mouse Wheel Up · To ${(st.y+.06).toFixed(1)} M</small>`;FKH.up=st.y+.06;return}
+  FKH.cmd=`Drive In Slowly · Line The Rack Up${d>1?` <small>${d.toFixed(0)} M</small>`:''}`;return}
+ // forks still up (after a top rack): down to travel height before driving on (Justin: "don't be driving with your forks
+ // in the air"; fkplay.js caps the speed meanwhile)
+ if(f.cy>FK_HIGH){FKH.icon='⇩';FKH.up=f.load?WHF_CAR:WHF_CAR0;FKH.cmd='Lower The Forks Before Driving <small>Mouse Wheel Down</small>';FKH.look=null;return}
  // in a dead end (a lane, a trailer, the outfeed nose) and not going on in: straight out first, along its middle, out of
  // its open end (the outfeed: toward its entry; a trailer: toward the dock door; a lane: behind the truck, the way it came in)
  if(f.toks&&f.toks.length){const zs=fkStatic().zones.concat(fkDyn().zones),sh=fkShapes(f,f.x,f.z,f.hd),lat=q=>{const v=fkZAx(q.s);return Math.abs((c[0]-q.s.c[0])*v[1]-(c[1]-q.s.c[1])*v[0])},oe=WH.P(...whStop('out').e),z=zs.filter(q=>f.toks.includes(q.tok)&&sh.some(x=>whHit(x,q.s))&&(q.tok[0]==='L'?fkIn(q.s,c):q.tok!=='out'||fkIn(q.s,c)||Math.hypot(c[0]-oe[0],c[1]-oe[1])>1.2&&Math.abs(Math.sin(f.hd-Math.atan2(fkZAx(q.s)[0],fkZAx(q.s)[1])))<.3)).sort((p,q)=>lat(p)-lat(q))[0];  // (the one it's in most: nearest its middle line)
@@ -118,10 +133,10 @@ function fkhMake(){if(FKH.g)return FKH.g;const g=new T.Group();g.name='fkHelp';
  const cg=new T.ShapeGeometry(sh);cg.rotateX(Math.PI/2);const arr=new T.InstancedMesh(cg,paint,FKH_MAX);arr.count=0;arr.frustumCulled=false;g.add(arr);
  // the box: 4 bars (scaled to the box each time) + the words
  const bm=paint.clone();bm.opacity=.85;const box=new T.Group(),bars=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.BoxGeometry(1,.012,1),bm);box.add(m);return m});
- const wt=fkhTex([['STOP HERE',150]],512,192,null,'#ffffff'),wm=new T.MeshBasicMaterial({map:wt,color:'#ffd21f',transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const wt=fkhTex([['FORKS IN',150]],512,192,null,'#ffffff'),wm=new T.MeshBasicMaterial({map:wt,color:'#ffd21f',transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const wg=new T.PlaneGeometry(1.9,.71);wg.rotateX(-Math.PI/2);wg.rotateY(Math.PI);const words=new T.Mesh(wg,wm);box.add(words);g.add(box);
  // the hanging outfeed sign (two chains to 1.6 m above it)
- const sg=new T.Group(),st=fkhTex([['OUTFEED · FULL RACKS',92],['STOP IN THE BOX · PRESS E',70]],1024,320,'#14324f','#ffffff');
+ const sg=new T.Group(),st=fkhTex([['OUTFEED · FULL RACKS',92],['FORKS IN · LIFT · BACK OUT',70]],1024,320,'#14324f','#ffffff');
  const face=new T.Mesh(new T.PlaneGeometry(1.9,.6),new T.MeshBasicMaterial({map:st,toneMapped:false}));face.position.z=-.026;face.rotation.y=Math.PI;sg.add(face);
  const backM=new T.MeshLambertMaterial({color:'#2a2f36'}),bk=new T.Mesh(new T.BoxGeometry(1.96,.66,.05),backM);sg.add(bk);
  for(const x of[-.8,.8]){const ch=new T.Mesh(new T.CylinderGeometry(.012,.012,1.6,5),backM);ch.position.set(x,1.1,0);sg.add(ch)}
@@ -136,12 +151,12 @@ function fkhDraw(f,st){const H=fkhMake(),pts=FKH.pts,show=!!(FK.on&&st&&pts&&!IN
    H.e.set(0,Math.atan2(a.u[0],a.u[1]),0);H.q.setFromEuler(H.e);H.v.set(a.p[0],.03,a.p[1]);H.m4.compose(H.v,H.q,H.one);H.arr.setMatrixAt(n++,H.m4)}}
  H.arr.count=n;H.arr.instanceMatrix.needsUpdate=true;
  // the Stop Here box (the truck's whole footprint, its middle anywhere in FK_BOX)
- const B=fkBoxOf(st),a0=-B.b+FK_BODY.z0,a1=B.f+FK_BODY.z1,hw=B.w+FK_BODY.hw,L=a1-a0,mid=(a0+a1)/2,t=.09;
+ const B={b:1.2,f:FK_INF,w:FK_FUNLAT},a0=-B.b+FK_BODY.z0,a1=B.f+FK_BODY.z1,hw=B.w+FK_BODY.hw,L=a1-a0,mid=(a0+a1)/2,t=.09;
  H.box.position.set(st.p[0],.032,st.p[1]);H.box.rotation.y=st.hd;
  const [b0,b1,b2,b3]=H.bars;b0.scale.set(2*hw+t,1,t);b0.position.set(0,0,a0);b1.scale.set(2*hw+t,1,t);b1.position.set(0,0,a1);
  b2.scale.set(t,1,L);b2.position.set(-hw,0,mid);b3.scale.set(t,1,L);b3.position.set(hw,0,mid);
  H.words.position.set(0,.002,Math.min(a1-1.2,-B.b+FK_BODY.z1+.3));H.words.visible=!FK.act;
- const ok=!!(FK.guide&&FK.guide.s==='ok'&&FK.guide.st.id===st.id)||!!FK.act;if(ok!==H.on){H.on=ok;H.bm.color.copy(ok?FKH_GRN:FKH_YEL);H.words.material.color.copy(ok?FKH_GRN:FKH_YEL)}
+ const ok=!!fkForkTip(f)||!!FK.act;if(ok!==H.on){H.on=ok;H.bm.color.copy(ok?FKH_GRN:FKH_YEL);H.words.material.color.copy(ok?FKH_GRN:FKH_YEL)}
  // the outfeed sign: over the stretch in, facing the driver coming in
  const os=fkSpot(whStop('out')),A=WH.P(...os.e);H.sign.visible=true;
  H.sign.position.set((os.p[0]+A[0])/2,4.05,(os.p[1]+A[1])/2);H.sign.rotation.y=os.hd+Math.PI}
@@ -153,5 +168,5 @@ function fkhDraw(f,st){const H=fkhMake(),pts=FKH.pts,show=!!(FK.on&&st&&pts&&!IN
  FKH.rT-=dt;if(st&&(FKH.rT<=0||id!==FKH.key)){FKH.rT=FKH_RT;FKH.key=id;FKH.pts=fkhRoute(f,st);FKH.st=st}
  if(!st){FKH.pts=null;FKH.key=''}
  if(FKH.pts)FKH.pts[0]=[f.x,f.z];
- if(FK.hitT>.7&&!FKH.un&&FK.why!=='forklift'){FKH.un={x:f.x,z:f.z,dir:-(FK.hitDir||1),t:4};FK.hitT=0}if(FKH.un)FKH.un.t-=dt;
+ if(FK.hitT>.7&&!FKH.un&&FK.why!=='forklift'&&!FKH.fin&&!fkInPocket(f)){FKH.un={x:f.x,z:f.z,dir:-(FK.hitDir||1),t:4};FK.hitT=0}if(FKH.un)FKH.un.t-=dt;
  FKH.up=null;fkhSay(f,st);fkhDraw(f,st);return r}}

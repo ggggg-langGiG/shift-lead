@@ -68,6 +68,7 @@ const WH_STOCK0=[Math.round(WH_CAP*.19),Math.round(WH_CAP*.38)]; // racks in sto
 const WH_AGE0=[2400,300];            // their ages at clock-in (oldest, newest; seconds before the shift)
 const WH_TR_N=8; // racks an outbound trailer takes (Justin, Dec 20 2026: fewer, so they leave full; was the returns trailers' 23)
 const WH_TR_FIRST=[15,30],WH_TR_GAP=[95,140],WH_TR_DWELL=[130,160],WH_TR_MAX=3; // trailers: first arrival, gap, time at the dock, max docked
+const WH_OUT_EARLY=24;               // the outfeed job is offered once the load robot's rack is this many bottles from full
 const WH_IDLE=15;                    // no rack off the line for this long = the line is stopped: pull FIFO
 const WH_GAP0=30,WH_GAP2=26;      // first guess of the seconds between racks off the line (then measured); under GAP2 two forklifts stay on the outfeed
 const WH_ARRIVE=8,WH_LEAVE=7,WH_CLOSE=12;  // trailer backing in / pulling out (s); no new run into it this long before it's due
@@ -216,18 +217,35 @@ function whJobsTick(){const rl=rackLine,J=[];if(!rl)return;
  // racks coming off the line: when a full one first sits on the outfeed, for the line-stopped clock and the gap estimate
  const r=rackHere(rl.L[5]);if(r&&r!==WHJ.offR){WHJ.offR=r;if(WHJ.lastOffSeen!=null)WHJ.gap=WHJ.gap*.7+.3*Math.min(120,WHJ.t-WHJ.lastOffSeen);WHJ.lastOffSeen=WHJ.t}
  if(r||rl.L[5].r||rackHere(rl.L[4]))WHJ.lastOff=WHJ.t;                                         // a rack is coming / waiting
- if(!WHJ.outBusy&&(rl.L[5].r||rackHere(rl.L[4])))J.push({k:'out'});
+ // (Clear Outfeed Faster, Justin Dec 22 2026: the job goes out early, while the load robot's rack is nearly full or a
+ // full one is rolling down, so a forklift is already waiting at the outfeed's entry when the rack gets there: whLeg's
+ // waitOut step)
+ const l2=rackHere(rl.L[2]);if(l2&&(l2!==WHJ.l2r||l2.nFull!==WHJ.l2n)){WHJ.l2r=l2;WHJ.l2n=l2.nFull;if(l2.nFull>0)WHJ.l2t=WHJ.t} // last time the load robot put bottles in a rack (whSpare)
+ const soon=!!l2&&l2.nFull>=RACK_N-WH_OUT_EARLY||!!rl.L[3].r&&rl.L[3].r.nFull>=RACK_N||!!rl.L[4].r;
+ if(!WHJ.outBusy&&(rl.L[5].r||rackHere(rl.L[4])||soon))J.push({k:'out'});
  whDocked().filter(whNeedsFifo).sort((p,q)=>p.res-q.res||p.due-q.due).forEach(tk=>J.push({k:'pull',tk}));
  WHJ.jobs=J}
 // forklifts other than f busy with a FIFO pull (one is always kept free for the outfeed: with far-dock runs a pull
 // takes ~30 s, so the first rack after a stop would wait that long; two while the racks come fast)
 const whPullers=f=>forks.filter(o=>o.wh&&o!==f&&o.job&&o.job.k==='pull').length;
+// (Clear Outfeed Faster, Justin Dec 22 2026) while the line is sending racks, a pull starts only if two other AI
+// forklifts stay free (no job, nothing on its forks; three while racks come faster than every WH_GAP2 s): one for the
+// rack on its way now and one already waiting in a bay for the next, while the first is still out at a trailer. A
+// forklift loaded and waiting its turn at a trailer isn't free (the old puller count missed those).
+function whSpare(f){if(WHJ.t-WHJ.lastOff>WH_IDLE&&WHJ.t-(WHJ.l2t||0)>WH_IDLE)return true; // (the line counts as stopped only when the load robot isn't filling a rack either)
+ if(typeof fkLeaveOut==='function'&&fkLeaveOut(f))return true;   // (Forklift Driver: the outfeed is the player's, no need to keep AI free for it)
+ return forks.filter(o=>o.wh&&o!==f&&o.ctl==='ai'&&!o.job&&!o.load).length>=(WHJ.gap<WH_GAP2?3:2)}
+// (Clear Outfeed Faster) the outfeed job goes to the free AI forklift with the shortest road to it, not whichever
+// plans first (one that has just set a rack down at a far trailer would take twice as long)
+const whRoadLen=(e0,e1)=>{const r=whRoute(e0[0],e0[1],e1[0],e1[1]);if(!r)return 1e9;let L=0;for(let i=1;i<r.length;i++)L+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return L};
+function whOutNearest(f){if(f.ctl!=='ai'||!f.stop)return true;const e=whStop('out').e,me=whRoadLen(f.stop.e,e);
+ return !forks.some(o=>o.wh&&o!==f&&o.ctl==='ai'&&!o.job&&!o.load&&!o.plan&&o.stop&&o.k>=o.steps.length&&!(typeof fkLeaveOut==='function'&&fkLeaveOut(o))&&whRoadLen(o.stop.e,e)<me-3)}
 // claim a job for forklift f (it's empty and free); returns the job or null
 function whNextJob(f){
  for(const j of WHJ.jobs){
-  if(j.k==='out'&&!WHJ.outBusy&&!(typeof fkLeaveOut==='function'&&fkLeaveOut(f))&&!forks.some(o=>o.wh&&o!==f&&o.toks.includes('out'))){WHJ.outBusy=f; // (not while another still stands at the nose: it would wait on its spot)
+  if(j.k==='out'&&!WHJ.outBusy&&!(typeof fkLeaveOut==='function'&&fkLeaveOut(f))&&!forks.some(o=>o.wh&&o!==f&&o.toks.includes('out'))&&whOutNearest(f)){WHJ.outBusy=f; // (not while another still stands at the nose: it would wait on its spot)
   return {k:'out',from:whStop('out')}}
-  if(j.k==='pull'&&!(typeof fkLeavePull==='function'&&fkLeavePull(f,j.tk))&&whNeedsFifo(j.tk)&&whPullers(f)<(WHJ.t-WHJ.lastOff>WH_IDLE?WHF_N-1:WHF_N-(WHJ.gap<WH_GAP2?2:1))){const k=whOldest();if(k<0)continue;const ln=WHJ.stock[k];if(ln.lock||whTokHeld('L'+k,f))continue;const s=whPickSpot(ln);
+  if(j.k==='pull'&&!(typeof fkLeavePull==='function'&&fkLeavePull(f,j.tk))&&whNeedsFifo(j.tk)&&whPullers(f)<(WHJ.t-WHJ.lastOff>WH_IDLE?WHF_N-1:WHF_N-(WHJ.gap<WH_GAP2?2:1))&&whSpare(f)){const k=whOldest();if(k<0)continue;const ln=WHJ.stock[k];if(ln.lock||whTokHeld('L'+k,f))continue;const s=whPickSpot(ln);
    ln.lock=f;j.tk.res++;return {k:'pull',tk:j.tk,lane:k,from:whStop('front',{k,j:s.j,l:s.l})}}}
  return null}
 // where the rack on f's forks goes: a docked trailer (the one leaving first) or a storage lane; reserves it
@@ -277,6 +295,7 @@ function whLeg(f,T,acts){const S=f.stop,se=WH.P(...S.e),te=WH.P(...T.e),route=wh
  for(let i=1;i<route.length;i++){const q=WH.P(...route[i]),L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(L/WHF_CHUNK)),p0=p;
   for(let c=1;c<=n;c++)go([p0[0]+(q[0]-p0[0])*c/n,p0[1]+(q[1]-p0[1])*c/n])}
  const y=T.y==null?WHF_CAR0:T.y-.06+(f.load?.12:-.04);steps.push({lift:y});   // forks at the right height before going in
+ if(T.kind==='out'&&!f.load)steps.push({waitOut:1});                          // wait at the outfeed's entry until the rack is on the last slot
  go(T.p);const last=steps.length-1;
  shapes.push({s:whPose(T.p[0],T.p[1],whHd([T.p[0]-te[0],T.p[1]-te[1]])),k:last}); // standing at the stop (checked with the last drive in)
  for(const a of acts)steps.push(a);
@@ -291,6 +310,12 @@ function whTry(f,T,acts){const tok=whTok(T);if(whTokHeld(tok,f)){f.blockT++;f.bl
  const cur={s:f.hold[0]?f.hold[0].s:whPose(f.x,f.z,f.hd),k:-1,q:f.hold[0]?f.hold[0].q:f.seq};
  f.seq=++WHJ.seq;f.steps=lg.steps;f.k=0;f.t=0;f.gk=-1;f.hold=[cur,...lg.shapes.map(h=>Object.assign(h,{q:f.seq}))];f.dest=T;
  f.srcTok=f.stop?whTok(f.stop):null;if(!f.toks.includes(tok))f.toks.push(tok);
+ // (Clear Outfeed Faster) an empty forklift setting off for the outfeed (or one backing out of it with the rack, so
+ // the road to the outfeed clears sooner) goes ahead of every AI leg that hasn't moved yet (still at its stop, first step not started): those get a later turn (seq), so they wait on this leg instead of
+ // it waiting on their whole reserved route. Where they stand still counts (their stop pose keeps its old turn), and
+ // one standing on this leg's way isn't moved back, so the order stays strict and nobody waits on someone waiting for them.
+ if(T.kind==='out'&&!f.load||f.stop&&f.stop.kind==='out'&&f.load)for(const o of forks)if(o!==f&&o.wh&&o.ctl==='ai'&&o.steps.length&&o.k===0&&o.gk!==0&&o.hold[0]&&o.hold[0].k===-1&&!lg.shapes.some(h=>whHit(h.s,o.hold[0].s))&&!forks.some(p=>p!==o&&p!==f&&p.wh&&p.hold.some(h=>h.k>=0&&whHit(h.s,o.hold[0].s)))){ // (and no other forklift's road crosses where o stands: moving o back then could make a 3-way wait)
+  o.seq=++WHJ.seq;for(const h of o.hold)if(h.k>=0)h.q=o.seq}
  whLog('leg',{f:f.id,from:f.stop&&f.stop.id,to:T.id,load:!!f.load});return true}
 // may f drive step k now? Not while any of that step's footprint overlaps what a forklift that set off EARLIER still
 // holds (its road ahead, or where it stands). Earlier legs go first, so nobody ever waits on someone waiting for them.
@@ -351,7 +376,8 @@ function whFork(f,dt){
  const s=f.steps[f.k];
  // free footprint pieces already passed
  if(f.hold.length>1){const cur=f.turning?whCirc([f.x,f.z]):whPose(f.x,f.z,f.hd);f.hold=f.hold.filter(h=>h.k>=f.k||whHit(h.s,cur))}
- if(s.lift!==undefined){const d=s.lift-f.cy,st=WHF_LIFT*dt;if(Math.abs(d)<=st){f.cy=s.lift;f.k++}else f.cy+=Math.sign(d)*st}
+ if(s.waitOut){if(rackHere(rackLine.L[5]))f.k++;else f.wait+=dt}
+ else if(s.lift!==undefined){const d=s.lift-f.cy,st=WHF_LIFT*dt;if(Math.abs(d)<=st){f.cy=s.lift;f.k++}else f.cy+=Math.sign(d)*st}
  else if(s.act){if(s.act==='pick'){if(whPick(f,f.dest)){f.job.got=1;f.k++}}else{whDrop(f,f.dest);f.k++}}
  else{const dx=s.go[0]-f.x,dz=s.go[1]-f.z,d=Math.hypot(dx,dz);
   if(d<.01){f.x=s.go[0];f.z=s.go[1];f.k++;f.turning=false}
@@ -380,7 +406,7 @@ function whSim(dt){if(!WH||!WHJ.L)return;
  for(const f of forks)if(f.wh){if(f.ctl==='ai')whFork(f,dt);whPlace(f)}
  whDraw()}
 // a new shift: fresh stock, no trailers, forklifts parked, counters zeroed
-function whReset(){WHJ.R=R;Object.assign(WHJ,{seq:0,t:0,jobs:[],outBusy:null,lastOff:0,lastOffSeen:null,offR:null,gap:WH_GAP0,shipped:0,stored:0,pulled:0,short:0,live:0,full:false,log:[]});
+function whReset(){WHJ.R=R;Object.assign(WHJ,{seq:0,t:0,l2t:0,l2r:null,l2n:0,jobs:[],outBusy:null,lastOff:0,lastOffSeen:null,offR:null,gap:WH_GAP0,shipped:0,stored:0,pulled:0,short:0,live:0,full:false,log:[]});
  WHJ.nextT=whRand(WH_TR_FIRST);whLastPull=null;
  WHJ.trs.forEach(tk=>{Object.assign(tk,{ph:'off',t:0,n:0,res:0,closing:false,off:TDIST});tk.g.visible=false;truckRacks(tk)});
  whStockReset();

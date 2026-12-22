@@ -1,0 +1,1610 @@
+[
+ {
+  "name": "WallPanel_260x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   2.6,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (2 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_1100x140",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   11.0,
+   1.4,
+   0.6
+  ],
+  "triangles": 30,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (5 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_1100x400_from900",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   11.0,
+   4.0,
+   0.6
+  ],
+  "triangles": 74,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (5 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_200x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   2.0,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (5 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_640x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   6.4,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (2 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_160x1033_from267",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   1.6,
+   10.33,
+   0.6
+  ],
+  "triangles": 74,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_440x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   4.4,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (2 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_600x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   6.0,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (7 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_360x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   3.6,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (3 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_300x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   3.0,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_460x820_from480",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   4.6,
+   8.2,
+   0.6
+  ],
+  "triangles": 74,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (5 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_540x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   5.4,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (4 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_430x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   4.3,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_310x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   3.1,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_580x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   5.8,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_160x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   1.6,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_230x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   2.3,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_460x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   4.6,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_200x988_from312",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   2.0,
+   9.88,
+   0.6
+  ],
+  "triangles": 74,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (2 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_120x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   1.2,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_270x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   2.7,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_550x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   5.5,
+   13.0,
+   0.6
+  ],
+  "triangles": 60,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_800x820_from480",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   8.0,
+   8.2,
+   0.6
+  ],
+  "triangles": 74,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "WallPanel_10x1300",
+  "glb": "walls.glb",
+  "what": "Concrete wall panel, .6 m thick (name = width x height in cm, _from = its bottom above the floor)",
+  "gameSource": "scene.js buildHall (piece)",
+  "origin": "floor level, middle of the panel, wall centre line; +z faces into the hall",
+  "size": [
+   0.1,
+   13.0,
+   0.6
+  ],
+  "triangles": 20,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Butt panels edge to edge along local x; bevelled edges make the joint line."
+ },
+ {
+  "name": "FoundationWall",
+  "glb": "structure.glb",
+  "what": "Foundation wall from the floor down to the yard, 5.55 m",
+  "gameSource": "scene.js buildHall",
+  "origin": "floor level, middle, wall centre line",
+  "size": [
+   5.55,
+   1.25,
+   0.6
+  ],
+  "triangles": 30,
+  "materials": [
+   "FoundationConcrete"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (44 placed)",
+  "notes": "Repeat every 5.55 m; scale x a few percent to fit."
+ },
+ {
+  "name": "FloorSlab",
+  "glb": "structure.glb",
+  "what": "Polished concrete floor slab with sawn joints",
+  "gameSource": "scene.js buildHall",
+  "origin": "floor surface, slab centre",
+  "size": [
+   6.6,
+   0.012,
+   6.562
+  ],
+  "triangles": 10,
+  "materials": [
+   "ConcreteFloor"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (80 placed)",
+  "notes": "Grid of 10 x 8 fills the hall. Floor paint is in the conveyors folder."
+ },
+ {
+  "name": "ColumnYellow_13",
+  "glb": "structure.glb",
+  "what": "Yellow steel column with base plate, gussets and bolts",
+  "gameSource": "scene.js buildHall",
+  "origin": "floor, column centre",
+  "size": [
+   0.94,
+   13.0,
+   0.94
+  ],
+  "triangles": 214,
+  "materials": [
+   "FoundationConcrete",
+   "GalvanisedSteel",
+   "PaintedSteelYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (15 placed)",
+  "notes": "Stands .8 m inside the wall line, solid .55 x .55. The game leaves out the dock-wall column at x 20.3 so the wall words can be read."
+ },
+ {
+  "name": "ColumnYellow_11",
+  "glb": "structure.glb",
+  "what": "The same column for the 11 m high warehouse",
+  "gameSource": "whbuild.js buildWarehouse",
+  "origin": "floor, column centre",
+  "size": [
+   0.94,
+   11.0,
+   0.94
+  ],
+  "triangles": 214,
+  "materials": [
+   "FoundationConcrete",
+   "GalvanisedSteel",
+   "PaintedSteelYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (0 placed)",
+  "notes": "Not placed in the hall; the warehouse kit places it."
+ },
+ {
+  "name": "RoofDeck",
+  "glb": "structure.glb",
+  "what": "Corrugated roof deck with a flat top, 5.55 x 13.275 m",
+  "gameSource": "scene.js buildHall",
+  "origin": "underside of the roof (y 13), middle",
+  "size": [
+   5.55,
+   0.388,
+   13.275
+  ],
+  "triangles": 146,
+  "materials": [
+   "RoofDeckDark",
+   "RoofMembrane"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (48 placed)",
+  "notes": "Grid of 12 x 4."
+ },
+ {
+  "name": "RoofFascia",
+  "glb": "structure.glb",
+  "what": "Roof edge flashing, 5.55 m",
+  "gameSource": "scene.js buildHall",
+  "origin": "roof underside, on the outside wall line; +z out",
+  "size": [
+   5.55,
+   0.45,
+   0.315
+  ],
+  "triangles": 18,
+  "materials": [
+   "WindowFrameDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (44 placed)",
+  "notes": "Runs all round."
+ },
+ {
+  "name": "RoofJoist",
+  "glb": "structure.glb",
+  "what": "3.5 m of open-web roof joist",
+  "gameSource": "scene.js buildHall",
+  "origin": "roof underside, middle; runs along z",
+  "size": [
+   0.117,
+   0.533,
+   3.518
+  ],
+  "triangles": 96,
+  "materials": [
+   "RoofSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (390 placed)",
+  "notes": "15 end to end make one joist; joists every 2.5 m."
+ },
+ {
+  "name": "RoofGirder",
+  "glb": "structure.glb",
+  "what": "6 m of I-beam under the joists",
+  "gameSource": "scene.js buildHall",
+  "origin": "roof underside, middle; runs along x",
+  "size": [
+   6.0,
+   0.552,
+   0.3
+  ],
+  "triangles": 164,
+  "materials": [
+   "RoofSteelDark",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (44 placed)",
+  "notes": "11 end to end make one girder; 4 girders, 13 m apart. The game's girder cuts through the joists; this one sits under them, same underside."
+ },
+ {
+  "name": "HighBayLight",
+  "glb": "highbay-light.glb",
+  "what": "Round LED high-bay light on its hanger",
+  "gameSource": "scene.js buildHall (n every 6 m)",
+  "origin": "roof underside, hangs down 2.42 m",
+  "size": [
+   0.84,
+   2.422,
+   0.84
+  ],
+  "triangles": 446,
+  "materials": [
+   "GalvanisedSteel",
+   "LampHousing",
+   "RoofSteelDark",
+   "WarmLamp"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (80 placed)",
+  "notes": "Lit disc = WarmLamp material. 80 in the hall, 6 m grid. Put a downward light under each disc."
+ },
+ {
+  "name": "CeilingFan",
+  "glb": "ceiling-fan.glb",
+  "what": "Six-blade ceiling fan on a down-rod",
+  "gameSource": "scene.js buildHall (fans)",
+  "origin": "roof underside",
+  "size": [
+   7.44,
+   2.992,
+   6.594
+  ],
+  "triangles": 850,
+  "materials": [
+   "FanBlade",
+   "GalvanisedSteel",
+   "RoofSteelDark",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "CeilingFan_Rotor",
+    "moves": "turns about y, .9 rad/s, always"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "layout.json (2 placed)",
+  "notes": ""
+ },
+ {
+  "name": "WindowUnit",
+  "glb": "window.glb",
+  "what": "Window, 11 x 7.6 m: frame, 5 mullions, transom, glass",
+  "gameSource": "scene.js buildHall",
+  "origin": "floor under the middle of the window, wall centre line",
+  "size": [
+   11.2,
+   7.74,
+   0.8
+  ],
+  "triangles": 404,
+  "materials": [
+   "WindowFrameDark",
+   "WindowGlass"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (5 placed)",
+  "notes": "Fills the opening from 1.4 to 9 m. Glass is its own part."
+ },
+ {
+  "name": "CatwalkDeck_200",
+  "glb": "catwalk.glb",
+  "what": "2 m of catwalk: grating, toe board, stringer, post and rails",
+  "gameSource": "scene.js buildHall (raised catwalk)",
+  "origin": "wall face at deck level (y 6.2), middle; +z out from the wall",
+  "size": [
+   2.0,
+   1.225,
+   1.11
+  ],
+  "triangles": 264,
+  "materials": [
+   "CatwalkSteel",
+   "GratingSteel",
+   "SafetyYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (80 placed)",
+  "notes": "Repeat every 2 m; scale x a hair to fill the run."
+ },
+ {
+  "name": "CatwalkDeck_Hatch",
+  "glb": "catwalk.glb",
+  "what": "The same with a hatch for the ladder",
+  "gameSource": "scene.js buildHall",
+  "origin": "as CatwalkDeck_200",
+  "size": [
+   2.0,
+   1.225,
+   1.112
+  ],
+  "triangles": 440,
+  "materials": [
+   "CatwalkSteel",
+   "GratingSteel",
+   "SafetyYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (3 placed)",
+  "notes": "First module of every run."
+ },
+ {
+  "name": "CatwalkEndPost",
+  "glb": "catwalk.glb",
+  "what": "End post and end rails",
+  "gameSource": "scene.js buildHall",
+  "origin": "wall face at deck level",
+  "size": [
+   0.09,
+   1.12,
+   1.088
+  ],
+  "triangles": 72,
+  "materials": [
+   "CatwalkSteel",
+   "SafetyYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "One at each end of a run."
+ },
+ {
+  "name": "CatwalkBracket",
+  "glb": "catwalk.glb",
+  "what": "Wall bracket under the deck",
+  "gameSource": "scene.js buildHall",
+  "origin": "wall face at deck level",
+  "size": [
+   0.12,
+   0.915,
+   1.085
+  ],
+  "triangles": 70,
+  "materials": [
+   "CatwalkSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (54 placed)",
+  "notes": "Every 3 m."
+ },
+ {
+  "name": "CatwalkLadder",
+  "glb": "catwalk.glb",
+  "what": "Caged ladder up to the catwalk",
+  "gameSource": "scene.js buildHall",
+  "origin": "floor, wall face",
+  "size": [
+   0.766,
+   7.3,
+   1.003
+  ],
+  "triangles": 664,
+  "materials": [
+   "CatwalkSteel",
+   "SafetyYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (3 placed)",
+  "notes": "One per run, .9 m from its start."
+ },
+ {
+  "name": "PipeStraight_R24",
+  "glb": "pipes.glb",
+  "what": "3.2 m of straight pipe (R = radius in cm)",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre at one end; runs along +x",
+  "size": [
+   3.2,
+   0.492,
+   0.492
+  ],
+  "triangles": 280,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (16 placed)",
+  "notes": "Scale x to the length."
+ },
+ {
+  "name": "PipeElbow_R24",
+  "glb": "pipes.glb",
+  "what": "90 degree elbow",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "the corner point; comes up from -y, leaves along +x",
+  "size": [
+   0.783,
+   0.783,
+   0.494
+  ],
+  "triangles": 480,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Straight pipe starts one leg from the corner: {'R24': 0.516, 'R20': 0.44, 'R13': 0.307, 'R11': 0.269, 'R10': 0.25, 'R07': 0.193}"
+ },
+ {
+  "name": "PipeBand_R24",
+  "glb": "pipes.glb",
+  "what": "Yellow label band round a pipe",
+  "gameSource": "plant.js buildPipes / buildFillPipes (bandTex)",
+  "origin": "pipe centre, middle of the band",
+  "size": [
+   0.5,
+   0.524,
+   0.524
+  ],
+  "triangles": 280,
+  "materials": [
+   "BlackPaint",
+   "LabelYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "Text the game prints on it (black, with arrows, twice round): R24 HOT WATER SUPPLY, R20 HOT WATER RETURN, R13 PRODUCT WATER, R11 CIP RETURN."
+ },
+ {
+  "name": "PipeHanger_R24",
+  "glb": "pipes.glb",
+  "what": "Pipe clamp",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre",
+  "size": [
+   0.05,
+   0.615,
+   0.516
+  ],
+  "triangles": 168,
+  "materials": [
+   "GalvanisedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (14 placed)",
+  "notes": "Every 3.2 m, with a HangerRod up to the roof."
+ },
+ {
+  "name": "PipeWallFlange_R24",
+  "glb": "pipes.glb",
+  "what": "Flange where a pipe goes into the wall",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "on the wall face, +x into the wall",
+  "size": [
+   0.09,
+   0.64,
+   0.64
+  ],
+  "triangles": 208,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeStraight_R20",
+  "glb": "pipes.glb",
+  "what": "3.2 m of straight pipe (R = radius in cm)",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre at one end; runs along +x",
+  "size": [
+   3.2,
+   0.412,
+   0.406
+  ],
+  "triangles": 252,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (15 placed)",
+  "notes": "Scale x to the length."
+ },
+ {
+  "name": "PipeElbow_R20",
+  "glb": "pipes.glb",
+  "what": "90 degree elbow",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "the corner point; comes up from -y, leaves along +x",
+  "size": [
+   0.667,
+   0.667,
+   0.408
+  ],
+  "triangles": 432,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Straight pipe starts one leg from the corner: {'R24': 0.516, 'R20': 0.44, 'R13': 0.307, 'R11': 0.269, 'R10': 0.25, 'R07': 0.193}"
+ },
+ {
+  "name": "PipeBand_R20",
+  "glb": "pipes.glb",
+  "what": "Yellow label band round a pipe",
+  "gameSource": "plant.js buildPipes / buildFillPipes (bandTex)",
+  "origin": "pipe centre, middle of the band",
+  "size": [
+   0.5,
+   0.444,
+   0.437
+  ],
+  "triangles": 252,
+  "materials": [
+   "BlackPaint",
+   "LabelYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "Text the game prints on it (black, with arrows, twice round): R24 HOT WATER SUPPLY, R20 HOT WATER RETURN, R13 PRODUCT WATER, R11 CIP RETURN."
+ },
+ {
+  "name": "PipeHanger_R20",
+  "glb": "pipes.glb",
+  "what": "Pipe clamp",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre",
+  "size": [
+   0.05,
+   0.535,
+   0.429
+  ],
+  "triangles": 156,
+  "materials": [
+   "GalvanisedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (14 placed)",
+  "notes": "Every 3.2 m, with a HangerRod up to the roof."
+ },
+ {
+  "name": "PipeWallFlange_R20",
+  "glb": "pipes.glb",
+  "what": "Flange where a pipe goes into the wall",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "on the wall face, +x into the wall",
+  "size": [
+   0.09,
+   0.56,
+   0.551
+  ],
+  "triangles": 192,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeStraight_R13",
+  "glb": "pipes.glb",
+  "what": "3.2 m of straight pipe (R = radius in cm)",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre at one end; runs along +x",
+  "size": [
+   3.2,
+   0.272,
+   0.265
+  ],
+  "triangles": 196,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "Scale x to the length."
+ },
+ {
+  "name": "PipeElbow_R13",
+  "glb": "pipes.glb",
+  "what": "90 degree elbow",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "the corner point; comes up from -y, leaves along +x",
+  "size": [
+   0.464,
+   0.464,
+   0.267
+  ],
+  "triangles": 336,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Straight pipe starts one leg from the corner: {'R24': 0.516, 'R20': 0.44, 'R13': 0.307, 'R11': 0.269, 'R10': 0.25, 'R07': 0.193}"
+ },
+ {
+  "name": "PipeBand_R13",
+  "glb": "pipes.glb",
+  "what": "Yellow label band round a pipe",
+  "gameSource": "plant.js buildPipes / buildFillPipes (bandTex)",
+  "origin": "pipe centre, middle of the band",
+  "size": [
+   0.5,
+   0.304,
+   0.296
+  ],
+  "triangles": 196,
+  "materials": [
+   "BlackPaint",
+   "LabelYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (4 placed)",
+  "notes": "Text the game prints on it (black, with arrows, twice round): R24 HOT WATER SUPPLY, R20 HOT WATER RETURN, R13 PRODUCT WATER, R11 CIP RETURN."
+ },
+ {
+  "name": "PipeHanger_R13",
+  "glb": "pipes.glb",
+  "what": "Pipe clamp",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre",
+  "size": [
+   0.05,
+   0.395,
+   0.289
+  ],
+  "triangles": 132,
+  "materials": [
+   "GalvanisedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "Every 3.2 m, with a HangerRod up to the roof."
+ },
+ {
+  "name": "PipeWallFlange_R13",
+  "glb": "pipes.glb",
+  "what": "Flange where a pipe goes into the wall",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "on the wall face, +x into the wall",
+  "size": [
+   0.09,
+   0.42,
+   0.409
+  ],
+  "triangles": 160,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeFootFlange_R13",
+  "glb": "pipes.glb",
+  "what": "Bolted flange on top of the filler cabinet",
+  "gameSource": "plant.js buildFillPipes",
+  "origin": "cabinet top",
+  "size": [
+   0.36,
+   0.066,
+   0.351
+  ],
+  "triangles": 160,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeValve_R13",
+  "glb": "pipes.glb",
+  "what": "Valve with a red handwheel on a filler riser",
+  "gameSource": "plant.js buildFillPipes",
+  "origin": "pipe centre; wheel faces +x",
+  "size": [
+   0.47,
+   0.34,
+   0.342
+  ],
+  "triangles": 660,
+  "materials": [
+   "RedHandle",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "The handwheel is its own part; the game never turns it."
+ },
+ {
+  "name": "PipeStraight_R11",
+  "glb": "pipes.glb",
+  "what": "3.2 m of straight pipe (R = radius in cm)",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre at one end; runs along +x",
+  "size": [
+   3.2,
+   0.232,
+   0.226
+  ],
+  "triangles": 196,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "Scale x to the length."
+ },
+ {
+  "name": "PipeElbow_R11",
+  "glb": "pipes.glb",
+  "what": "90 degree elbow",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "the corner point; comes up from -y, leaves along +x",
+  "size": [
+   0.406,
+   0.406,
+   0.228
+  ],
+  "triangles": 336,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Straight pipe starts one leg from the corner: {'R24': 0.516, 'R20': 0.44, 'R13': 0.307, 'R11': 0.269, 'R10': 0.25, 'R07': 0.193}"
+ },
+ {
+  "name": "PipeBand_R11",
+  "glb": "pipes.glb",
+  "what": "Yellow label band round a pipe",
+  "gameSource": "plant.js buildPipes / buildFillPipes (bandTex)",
+  "origin": "pipe centre, middle of the band",
+  "size": [
+   0.5,
+   0.264,
+   0.257
+  ],
+  "triangles": 196,
+  "materials": [
+   "BlackPaint",
+   "LabelYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (4 placed)",
+  "notes": "Text the game prints on it (black, with arrows, twice round): R24 HOT WATER SUPPLY, R20 HOT WATER RETURN, R13 PRODUCT WATER, R11 CIP RETURN."
+ },
+ {
+  "name": "PipeHanger_R11",
+  "glb": "pipes.glb",
+  "what": "Pipe clamp",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre",
+  "size": [
+   0.05,
+   0.355,
+   0.25
+  ],
+  "triangles": 132,
+  "materials": [
+   "GalvanisedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (6 placed)",
+  "notes": "Every 3.2 m, with a HangerRod up to the roof."
+ },
+ {
+  "name": "PipeWallFlange_R11",
+  "glb": "pipes.glb",
+  "what": "Flange where a pipe goes into the wall",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "on the wall face, +x into the wall",
+  "size": [
+   0.09,
+   0.38,
+   0.37
+  ],
+  "triangles": 160,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeFootFlange_R11",
+  "glb": "pipes.glb",
+  "what": "Bolted flange on top of the filler cabinet",
+  "gameSource": "plant.js buildFillPipes",
+  "origin": "cabinet top",
+  "size": [
+   0.32,
+   0.066,
+   0.312
+  ],
+  "triangles": 160,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeValve_R11",
+  "glb": "pipes.glb",
+  "what": "Valve with a red handwheel on a filler riser",
+  "gameSource": "plant.js buildFillPipes",
+  "origin": "pipe centre; wheel faces +x",
+  "size": [
+   0.423,
+   0.34,
+   0.29
+  ],
+  "triangles": 660,
+  "materials": [
+   "RedHandle",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "The handwheel is its own part; the game never turns it."
+ },
+ {
+  "name": "PipeStraight_R10",
+  "glb": "pipes.glb",
+  "what": "3.2 m of straight pipe (R = radius in cm)",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre at one end; runs along +x",
+  "size": [
+   3.2,
+   0.24,
+   0.24
+  ],
+  "triangles": 72,
+  "materials": [
+   "GalvanisedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (3 placed)",
+  "notes": "Scale x to the length."
+ },
+ {
+  "name": "PipeWallFlange_R10",
+  "glb": "pipes.glb",
+  "what": "Flange where a pipe goes into the wall",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "on the wall face, +x into the wall",
+  "size": [
+   0.09,
+   0.36,
+   0.36
+  ],
+  "triangles": 132,
+  "materials": [
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeStraight_R07",
+  "glb": "pipes.glb",
+  "what": "3.2 m of straight pipe (R = radius in cm)",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "pipe centre at one end; runs along +x",
+  "size": [
+   3.2,
+   0.14,
+   0.133
+  ],
+  "triangles": 20,
+  "materials": [
+   "StainlessSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (4 placed)",
+  "notes": "Scale x to the length."
+ },
+ {
+  "name": "PipeBranch_R07",
+  "glb": "pipes.glb",
+  "what": "Branch fitting for the small drops into the washer",
+  "gameSource": "plant.js buildPipes",
+  "origin": "main pipe centre, drop goes down",
+  "size": [
+   0.26,
+   0.13,
+   0.247
+  ],
+  "triangles": 120,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (2 placed)",
+  "notes": ""
+ },
+ {
+  "name": "PipeTee_R10",
+  "glb": "pipes.glb",
+  "what": "Branch out of the big riser to the back wall",
+  "gameSource": "plant.js buildPipes",
+  "origin": "riser centre, branch along +x",
+  "size": [
+   0.08,
+   0.33,
+   0.322
+  ],
+  "triangles": 80,
+  "materials": [
+   "GalvanisedSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": ""
+ },
+ {
+  "name": "HangerRod",
+  "glb": "pipes.glb",
+  "what": "1 m threaded rod",
+  "gameSource": "plant.js buildPipes / buildFillPipes",
+  "origin": "top end, hangs down",
+  "size": [
+   0.023,
+   1.0,
+   0.022
+  ],
+  "triangles": 10,
+  "materials": [
+   "GalvanisedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (40 placed)",
+  "notes": "Scale y to the length."
+ },
+ {
+  "name": "FrontEntrance",
+  "glb": "front-entrance.glb",
+  "what": "Front entrance: frame, glass door, landing, steps, rails, canopy",
+  "gameSource": "intro.js buildFrontDoor",
+  "origin": "floor, middle of the 1.6 x 2.67 m opening, wall centre line; +z in",
+  "size": [
+   4.2,
+   5.58,
+   4.07
+  ],
+  "triangles": 1228,
+  "materials": [
+   "AnodisedDark",
+   "BlackRubber",
+   "DoorGlass",
+   "RoofSteelDark",
+   "SafetyYellow",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "StepConcrete",
+   "WarmLamp"
+  ],
+  "movingParts": [
+   {
+    "object": "FrontEntrance_DoorLeaf",
+    "moves": "swings in about y (hinge on the -x side); fr.open 0..1"
+   }
+  ],
+  "gameStates": [
+   "shut",
+   "open"
+  ],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "The \"Employee Entrance\" board, mat, wall lights and planters are in the outside folder; time clock and cards in plantprops."
+ },
+ {
+  "name": "SideDoor",
+  "glb": "side-door.glb",
+  "what": "Side man-door: frame, steel door, exit sign, lamp, stoop, steps, rail",
+  "gameSource": "scene.js buildHall (o.side)",
+  "origin": "floor, middle of the 2 x 3.12 m opening, wall centre line; +z in",
+  "size": [
+   5.92,
+   4.808,
+   3.546
+  ],
+  "triangles": 1193,
+  "materials": [
+   "DoorPaintGrey",
+   "ExitGreen",
+   "LampHousing",
+   "RedHandle",
+   "RoofSteelDark",
+   "SafetyYellow",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "StepConcrete",
+   "WarmLamp",
+   "WindowFrameDark"
+  ],
+  "movingParts": [
+   {
+    "object": "SideDoor_Leaf",
+    "moves": "swings out about y (hinge on the +x side); HALL.side.open 0..1"
+   }
+  ],
+  "gameStates": [
+   "shut",
+   "open"
+  ],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "The smoking area round it is in the outside folder."
+ },
+ {
+  "name": "WatcherEye",
+  "glb": "watcher-eye.glb",
+  "what": "The watcher eye hanging from the roof: mount, lamp, eyeball, two lids",
+  "gameSource": "plant.js buildWatchers, render.js drawWatchers",
+  "origin": "eyeball centre; head faces +z",
+  "size": [
+   3.602,
+   7.502,
+   3.292
+  ],
+  "triangles": 6714,
+  "materials": [
+   "EyeIrisInner",
+   "EyeIrisRed",
+   "EyeLampRed",
+   "EyeLidMetal",
+   "EyePupil",
+   "EyeWhite",
+   "GalvanisedSteel",
+   "RoofSteelDark",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "WatcherEye_Head",
+    "moves": "fixed aim; give it headQuat from layout.json, lids and ball too"
+   },
+   {
+    "object": "WatcherEye_Ball",
+    "moves": "turns to follow the player"
+   },
+   {
+    "object": "WatcherEye_LidUpper",
+    "moves": "opens by turning about its own x, -1.05 rad"
+   },
+   {
+    "object": "WatcherEye_LidLower",
+    "moves": "opens by turning about its own x, +1.05 rad"
+   },
+   {
+    "object": "WatcherEye_Lamp",
+    "moves": "colour: off #2a0805, live flashes #ff2a1a / #c01508"
+   }
+  ],
+  "gameStates": [
+   "asleep (shut)",
+   "watching (open, lamp flashing)",
+   "blink"
+  ],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Eyelids shut = as built. Live: lids turn 1.05 rad and it blinks."
+ },
+ {
+  "name": "WallText_TheEyeIs",
+  "glb": "wall-lettering.glb",
+  "what": "Big stencilled red words on the dock wall",
+  "gameSource": "decor.js buildEyeText",
+  "origin": "wall face, foot of the letters, middle of the line; +z into the hall",
+  "size": [
+   9.6,
+   2.478,
+   0.0
+  ],
+  "triangles": 455,
+  "materials": [
+   "WallPaintRed"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Geometry, no picture: crisp paint without the game's flaking. Set in a heavy free font at the size of the game's lines."
+ },
+ {
+  "name": "WallText_AlwaysWatching",
+  "glb": "wall-lettering.glb",
+  "what": "Big stencilled red words on the dock wall",
+  "gameSource": "decor.js buildEyeText",
+  "origin": "wall face, foot of the letters, middle of the line; +z into the hall",
+  "size": [
+   15.9,
+   2.383,
+   0.0
+  ],
+  "triangles": 1014,
+  "materials": [
+   "WallPaintRed"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json (1 placed)",
+  "notes": "Geometry, no picture: crisp paint without the game's flaking. Set in a heavy free font at the size of the game's lines."
+ }
+]

@@ -1,0 +1,16 @@
+{"what": "PLACE_ empties in finished models that point the wrong way or sit at the wrong height for the part that goes there. pos and rotY are the right values in the model's own frame (metres, y up). When a model is fixed, its line here changes nothing.",
+ "fixes": [
+  {"glb": "conveyors/belt-kit", "empty": "PLACE_PhotoEye_Belt_Joint", "pos": [0, 1.12, 0.29], "rotY": 1.5708},
+  {"glb": "conveyors/belt-kit", "empty": "PLACE_Reflector_Belt_Joint", "pos": [0, 1.12, -0.27], "rotY": -1.5708},
+  {"glb": "cabinets/leak-tester", "empty": "PLACE_TouchPanel", "pos": [-1.1, 0, -2.15], "rotY": -1.5708},
+  {"glb": "cabinets/leak-tester", "empty": "PLACE_PhotoEye_InfeedFull", "pos": [0.66, 1.15, 1.98], "rotY": 3.1416},
+  {"glb": "cabinets/filler", "empty": "PLACE_TouchPanel", "pos": [-1.1, 0, -2.15], "rotY": -1.5708},
+  {"glb": "cabinets/filler", "empty": "PLACE_PhotoEye_InfeedFull", "pos": [0.66, 1.15, 1.98], "rotY": 3.1416},
+  {"glb": "cabinets/visual-window", "empty": "PLACE_StatusBox", "pos": [2.05, 0, -0.49], "rotY": 0},
+  {"glb": "cabinets/reject-lane", "empty": "PLACE_PhotoEye_Belt", "pos": [-0.6, 1.12, -0.3], "rotY": -1.5708},
+  {"glb": "cabinets/reject-lane", "empty": "PLACE_Reflector_Belt", "pos": [-0.6, 1.12, 0.29], "rotY": 1.5708},
+  {"glb": "cabinets/reject-lane", "empty": "PLACE_EyePost_LaneA", "pos": [-0.33, 0.927, 0.954], "rotY": 0},
+  {"glb": "cabinets/reject-lane", "empty": "PLACE_EyePost_LaneB", "pos": [0.33, 0.927, 0.954], "rotY": 0},
+  {"glb": "cabinets/reject-lane", "empty": "PLACE_Reflector_LaneBacksUp", "pos": [0.33, 1.192, 0.962], "rotY": 3.1416},
+  {"glb": "smallparts/panel-sniffer", "empty": "PLACE_PanelLamp", "pos": [0.17, 1.66, 0.08], "rotY": 0}
+ ]}

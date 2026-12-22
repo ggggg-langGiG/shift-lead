@@ -268,7 +268,7 @@ Black rack, 1.46 × 1.1 m, 1.92 m high. Holds 40 bottles: 5 rows high, 4 wide, 2
 A robot fills or empties it in passes of 8: rows 0+1, rows 2+3, then row 4 (its front 4, then the back 4 slide forward 0.5 s).
 
 ### 7.2 The rack conveyor
-Roller conveyor, top 0.35 m, 38.5 m long: infeed leg, 90° turn, straight past the unload robot and then the load robot, 90° turn, outfeed leg. Driven by 11 gear motors.
+Roller conveyor, top 0.35 m, 38.5 m long: infeed leg, 90° turn, straight past the unload robot and then the load robot, 90° turn, outfeed leg. Driven by 3 gear motors, one per long roller section.
 
 | Constant | Value |
 |---|---|
@@ -402,7 +402,7 @@ E works at the panel or anywhere along the washer.
 ## 11. The motor job and the baler
 
 ### 11.1 Rack conveyor motors [mg-motor.js]
-11 gear motors drive the rack conveyor. Sometimes one breaks (never the two beside the robot cells, s1 and s4: nobody can reach them): its stretch stops, a red lamp blinks, it shakes and smokes, and a low chime plays.
+3 gear motors drive the rack conveyor, **one per long roller section** as in the real plant (`rack.motors[]`): in0 = infeed leg and first turn table, s0 = the whole straight, out0 = second turn table and outfeed leg. The turn tables have no motor of their own. The s0 motor sits in the middle between the robots, on the outside of the U (the robots' side), so it can be reached from the line. Sometimes one breaks: its whole section stops, and fixing that one motor starts it again. A red lamp blinks, it shakes and smokes, and a low chime plays. All 3 can be reached, so all can break.
 
 | Rule | Value |
 |---|---|

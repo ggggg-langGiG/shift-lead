@@ -46,7 +46,7 @@ Folders: `jug` `rack` `washer` (finished first) · `caps` `robots` `cabinets` `c
 | Two yellow crossover stairs | M | conveyors | plant.js makeStairs |
 | Cable trays, machine guards | M | conveyors | parts.js |
 | Rack conveyor: roller sections, two turn tables, legs, bumpers, pusher frame | M | robots | scene.js buildRackLine |
-| Its 11 gear motors with mounts | M | smallparts | scene.js, mg-motor.js |
+| Its 3 gear motors with mounts, one per long section | M | smallparts | scene.js, mg-motor.js |
 
 ## 4. Cap supply corner
 | Object | Kind | Folder | Source |
@@ -57,7 +57,7 @@ Folders: `jug` `rack` `washer` (finished first) · `caps` `robots` `cabinets` `c
 | Yellow cardboard bin | M | baler or plantprops | hopdecor.js |
 | Broom, dustpan, step stand, extinguisher on a yellow post, red sign with clipboard | M | plantprops | hopdecor.js |
 | Hand pallet jack (parked and used by the crew) | M | plantprops / vehicles | hopdecor.js, crew.js |
-| Yellow floor tape and "CAPS ONLY" stencil | D | conveyors | hopdecor.js (reported to that folder's maker) |
+| Yellow floor tape and "CAPS ONLY" stencil | D | conveyors | hopdecor.js |
 
 ## 5. Production hall
 | Object | Kind | Folder | Source |
@@ -67,10 +67,10 @@ Folders: `jug` `rack` `washer` (finished first) · `caps` `robots` `cabinets` `c
 | Overhead pipes from the washer and the filler; supports, valves | M | building (pipes), smallparts (valves) | plant.js buildPipes, buildFillPipes |
 | Front door, canopy, steps, landings, rails; side door; exit signs, door lamps | M | building | intro.js, scene.js |
 | Watcher eye (ball, two lids, housing, lamp) | M | building | plant.js buildWatchers |
-| "The Eye Is … Always Watching" wall paint | D | building | decor.js (reported to that folder's maker) |
+| "The Eye Is … Always Watching" wall paint | D | building | decor.js |
 | Six posters and boards (safety, smile, team, days without accident, hard hat, water) | M + D | building / plantprops | decor.js |
 | Hanging direction sign (Warehouse, Production Floor, Smoking Area, Exit) | M + D | plantprops | entrance.js |
-| Hanging sign at the outfeed (Forklift Driver role) | M + D | plantprops | fkhelp.js (reported to that folder's maker) |
+| Hanging sign at the outfeed (Forklift Driver role) | M + D | plantprops | fkhelp.js |
 | Punch clock, card rack, time card | M | plantprops | intro.js |
 | Rack stacks and cap pallets along the walls | M | rack, caps | parts.js, plant.js buildDockWall |
 | Forklift lane safety rail | M | conveyors | buildHall |

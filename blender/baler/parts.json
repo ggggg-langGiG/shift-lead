@@ -1,0 +1,212 @@
+[
+ {
+  "name": "baler",
+  "glb": "baler.glb",
+  "what": "Teal-green vertical baler, one model for the floor and the close-up",
+  "gameSource": "js/baler.js buildBaler; js/mg-baler.js",
+  "origin": "floor, middle of the machine; front = +z",
+  "size": [
+   2.198,
+   5.19,
+   1.273
+  ],
+  "triangles": 10782,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "WornPaint"
+  ],
+  "movingParts": [
+   {
+    "object": "Baler_ChamberDoor",
+    "moves": "drop-down door, turns about x at its bottom edge: 0 closed (floor), +176 deg hanging open (close-up), 90 deg to slide a bale out"
+   },
+   {
+    "object": "Baler_DoorLatch_Left / _Right",
+    "moves": "turn about z (left +172 deg, right -172 deg, handles end up pointing up) to free the door"
+   },
+   {
+    "object": "Baler_Ram",
+    "moves": "slides in y: origin = plate underside, 2.40 up to 1.12 fully down (close-up RAM_UP 1.48 / RAM_LOW .2 + .92); shakes +-.012 when jammed"
+   },
+   {
+    "object": "Baler_RamStage",
+    "moves": "slides in y by half of what the ram moves"
+   },
+   {
+    "object": "Baler_BarGate_Lower / _Upper",
+    "moves": "bar gate, hidden behind the upper panel when open; close: lower leaf y -1.30, upper leaf y -0.65 (the game takes about .18 s; slower looks better)"
+   },
+   {
+    "object": "Baler_Button_Up / _Down / _Stop",
+    "moves": "press in along z about .012"
+   },
+   {
+    "object": "Baler_StrapSpool_1 / _2",
+    "moves": "turn about z as strap is pulled"
+   },
+   {
+    "object": "Baler_EjectorChain",
+    "moves": "hangs still on two hooks; separate so it can be taken off"
+   }
+  ],
+  "gameStates": [
+   "idle on the floor: door shut, gate and ram up",
+   "close-up load / gate / press / jam / back / done (mg-baler.js g.ph)"
+  ],
+  "placedBy": "js/baler.js balerSpot(): left of the warehouse walk-through door, back to the shared wall, else near the reject bucket",
+  "notes": "Close-up = floor model shifted: close-up point (x, y, z) is (x, y + 0.92, z + 0.46) on this model (put the baler at (0, -0.92, -0.46) in the close-up scene). Sign words to draw: LIVE_CautionSign \"CAUTION / Lock Out / Before / Servicing\" (.30 x .38 m, black on yellow, header bar modelled); LIVE_NoticeSheet = plain notice (.30 x .36 m, no words). LIVE_BaleSpot = bale origin on the chamber floor, LIVE_StandHere = where the lead stands. Added over the game version: skirt/door split at .92 m, latches, chain, strap spools, power pack detail, side and back ribs. The two white pipes run up to 5.2 m as in the game. Collider unchanged: x -1.05..1.05, z -.6..+.65."
+ },
+ {
+  "name": "baler-press-stand",
+  "glb": "baler-press-stand.glb",
+  "what": "Grey box with the big green press button and a pressure gauge, on a floor post",
+  "gameSource": "js/mg-baler.js start (control box, btn, ring)",
+  "origin": "floor under the box middle",
+  "size": [
+   0.355,
+   1.47,
+   0.377
+  ],
+  "triangles": 1042,
+  "materials": [
+   "GreenButton",
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "PressStand_Button",
+    "moves": "presses in along z .03 while held"
+   },
+   {
+    "object": "PressStand_GaugeNeedle",
+    "moves": "turns about z, 0 = no pressure (pointing lower left), -270 deg = full; red marks are the last two"
+   }
+  ],
+  "gameStates": [
+   "close-up only (hide on the floor, it stands outside the baler collider)"
+  ],
+  "placedBy": "js/mg-baler.js: (1.35, 0, 0.61) in the baler model frame",
+  "notes": "Gauge is new; the game shows pressure in its panel (balG)."
+ },
+ {
+  "name": "baler-jug-cart",
+  "glb": "baler-jug-cart.glb",
+  "what": "Flat cart on four swivel casters the armful of jugs is dumped on",
+  "gameSource": "js/mg-baler.js start (flat cart)",
+  "origin": "floor, middle",
+  "size": [
+   1.514,
+   1.15,
+   0.9
+  ],
+  "triangles": 1336,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [
+   "close-up only"
+  ],
+  "placedBy": "js/mg-baler.js: (-1.8, 0, 0.71) in the baler model frame",
+  "notes": "Top at 1.15 m (game 1.15). Push handle on +x; turn 180 deg to put it on the other end."
+ },
+ {
+  "name": "bale-jugs-small",
+  "glb": "bale-jugs-small.glb",
+  "what": "Low bale of crushed reject jugs with 2 straps: what one mini-game press leaves",
+  "gameSource": "js/mg-baler.js phase done (squashed jugs + 2 straps)",
+  "origin": "bottom middle",
+  "size": [
+   1.355,
+   0.297,
+   0.827
+  ],
+  "triangles": 2820,
+  "materials": [
+   "CrushedPET",
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [
+   "appears when g.ph is done, replaces the squashed jugs"
+  ],
+  "placedBy": "LIVE_BaleSpot in baler.glb",
+  "notes": "Straps at x +-.45 as in the game."
+ },
+ {
+  "name": "bale-jugs",
+  "glb": "bale-jugs.glb",
+  "what": "Full bale of crushed reject jugs with 4 straps",
+  "gameSource": "not in the game as an object: made for Unreal / later use",
+  "origin": "bottom middle",
+  "size": [
+   1.394,
+   0.897,
+   0.827
+  ],
+  "triangles": 6300,
+  "materials": [
+   "CrushedPET",
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "nowhere yet",
+  "notes": "Stack: put bales at 0.90 m height steps, turn every other one 180 deg about y so they do not look alike, 1.45 m apart side by side; three high at most. A stack is copies of this one part."
+ },
+ {
+  "name": "sniffer-reject-bin",
+  "glb": "sniffer-reject-bin.glb",
+  "what": "Open grey tote beside the sniffer, yellow end grips",
+  "gameSource": "js/machines.js mSniff (\"the bin\")",
+  "origin": "floor, middle of the bin; long side along z (the belt)",
+  "size": [
+   0.7,
+   0.664,
+   1.182
+  ],
+  "triangles": 760,
+  "materials": [
+   "MachinePaint"
+  ],
+  "movingParts": [],
+  "gameStates": [
+   "holds 8 jugs, 4 in a row, two layers; more lie on the floor beside it (R.sbin, SBIN)"
+  ],
+  "placedBy": "js/machines.js mSniff: (sx*.82, 0, kz) in the sniffer frame; sniffer.glb has PLACE_SnifferRejectBin",
+  "notes": "No wheels in the game, so none here. LIVE_FirstJug = first jug (jugs .85 size, .28 apart in z, layers .27; x mirrored when sx = -1)."
+ },
+ {
+  "name": "cardboard-bin",
+  "glb": "cardboard-bin.glb",
+  "what": "Yellow bin on casters with flattened boxes",
+  "gameSource": "js/hopdecor.js HD_MAKE.bin",
+  "origin": "floor, middle; sign on +z",
+  "size": [
+   1.294,
+   1.271,
+   0.915
+  ],
+  "triangles": 2052,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "FlattenedBoxes",
+    "moves": "separate, hide for an empty bin"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "js/hopdecor.js (candidate spots by the bulk cap hopper)",
+  "notes": "Sign to draw at LIVE_CardboardSign: \"CARDBOARD / ONLY\", yellow on black, .62 x .31 m. Broom and dustpan are in the plant props set."
+ }
+]

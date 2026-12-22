@@ -1,0 +1,1047 @@
+[
+ {
+  "name": "lot-light",
+  "glb": "lot-light.glb",
+  "what": "Parking lot lamp post, 7.2 m, lamp head on a .9 m arm",
+  "gameSource": "js/intro.js buildLot() lamp()",
+  "origin": "foot of the pole, ground level; the arm points along +z",
+  "size": [
+   0.7,
+   7.31,
+   1.43
+  ],
+  "boxMin": [
+   -0.35,
+   0,
+   -0.18
+  ],
+  "triangles": 650,
+  "trianglesSource": 1578,
+  "materials": [
+   "LampLens",
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 3,
+  "movingParts": [
+   {
+    "object": "Lamp_Lens",
+    "moves": "lit when dark (hide or switch off its glow by day)"
+   }
+  ],
+  "gameStates": [
+   "day: lens off",
+   "dark: lens lit + glow + light pool"
+  ],
+  "placedBy": "layout.json, 8 placed",
+  "liveSpots": [
+   "LIVE_Glow",
+   "LIVE_LightPool"
+  ],
+  "notes": "LIVE_Glow: where the game puts its glow sprite (colour #ffd7a0, 1.4 m). LIVE_LightPool: middle of the 12 m pool of light on the ground (#ffd6a0). In Unreal put a spot light at Lamp_Lens instead of both."
+ },
+ {
+  "name": "lot-light-post-top",
+  "glb": "lot-light-post-top.glb",
+  "what": "The one lamp post with no arm, beside the walkway",
+  "gameSource": "js/intro.js buildLot() lamp(-3.2,-4.4,[0,0])",
+  "origin": "foot of the pole, ground level",
+  "size": [
+   0.7,
+   7.265,
+   0.7
+  ],
+  "boxMin": [
+   -0.35,
+   0,
+   -0.35
+  ],
+  "triangles": 594,
+  "trianglesSource": 1544,
+  "materials": [
+   "LampLens",
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 3,
+  "movingParts": [
+   {
+    "object": "Lamp_Lens",
+    "moves": "lit when dark"
+   }
+  ],
+  "gameStates": [
+   "day",
+   "dark"
+  ],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [
+   "LIVE_Glow",
+   "LIVE_LightPool"
+  ],
+  "notes": "As lot-light."
+ },
+ {
+  "name": "wall-light",
+  "glb": "wall-light.glb",
+  "what": "Bulkhead wall light, one each side of the front door",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the wall face at the middle of the lamp (2.15 m up), +z out",
+  "size": [
+   0.2,
+   0.327,
+   0.153
+  ],
+  "boxMin": [
+   -0.1,
+   -0.16,
+   0
+  ],
+  "triangles": 160,
+  "trianglesSource": 524,
+  "materials": [
+   "WallLampLens",
+   "OutdoorMatte"
+  ],
+  "drawCalls": 2,
+  "movingParts": [
+   {
+    "object": "Lamp_Lens",
+    "moves": "always lit in the game"
+   }
+  ],
+  "gameStates": [
+   "lit"
+  ],
+  "placedBy": "layout.json, 2 placed",
+  "liveSpots": [
+   "LIVE_Glow"
+  ],
+  "notes": "LIVE_Glow: glow sprite #ffd9a0, .75 m."
+ },
+ {
+  "name": "entrance-planter",
+  "glb": "entrance-planter.glb",
+  "what": "Concrete planter with a shrub, one each side of the landing",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   1.012,
+   1.484,
+   0.889
+  ],
+  "boxMin": [
+   -0.491,
+   0,
+   -0.445
+  ],
+  "triangles": 1814,
+  "trianglesSource": 4234,
+  "materials": [
+   "Foliage",
+   "OutdoorMatte"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 2 placed",
+  "liveSpots": [],
+  "notes": "Foliage is double-sided and coloured per vertex."
+ },
+ {
+  "name": "entrance-bench",
+  "glb": "entrance-bench.glb",
+  "what": "Oak slat bench on a steel frame, 1.15 m, against the wall",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   1.15,
+   0.905,
+   0.449
+  ],
+  "boxMin": [
+   -0.575,
+   0,
+   -0.239
+  ],
+  "triangles": 664,
+  "trianglesSource": 1060,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "trash-can",
+  "glb": "trash-can.glb",
+  "what": "Black trash can with a funnel lid",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.528,
+   0.862,
+   0.52
+  ],
+  "boxMin": [
+   -0.264,
+   0,
+   -0.26
+  ],
+  "triangles": 702,
+  "trianglesSource": 1986,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "ash-stand",
+  "glb": "ash-stand.glb",
+  "what": "Ash stand with sand and stubs",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.36,
+   0.986,
+   0.36
+  ],
+  "boxMin": [
+   -0.18,
+   0,
+   -0.18
+  ],
+  "triangles": 552,
+  "trianglesSource": 1130,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "bollard",
+  "glb": "bollard.glb",
+  "what": "Yellow bollard with two black bands, foot of the steps",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.34,
+   1.03,
+   0.335
+  ],
+  "boxMin": [
+   -0.17,
+   0,
+   -0.167
+  ],
+  "triangles": 546,
+  "trianglesSource": 934,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 2 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "bike-rack",
+  "glb": "bike-rack.glb",
+  "what": "Four-hoop bike rack, 1.6 m",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   1.6,
+   0.377,
+   0.668
+  ],
+  "boxMin": [
+   -0.8,
+   0,
+   -0.334
+  ],
+  "triangles": 1168,
+  "trianglesSource": 3656,
+  "materials": [
+   "OutdoorMetal"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "door-mat",
+  "glb": "door-mat.glb",
+  "what": "Ribbed rubber door mat, 1.25 x .85 m",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "middle, on the landing",
+  "size": [
+   1.25,
+   0.014,
+   0.85
+  ],
+  "boxMin": [
+   -0.625,
+   0,
+   -0.425
+  ],
+  "triangles": 372,
+  "trianglesSource": 1492,
+  "materials": [
+   "OutdoorMatte"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "entrance-sign-board",
+  "glb": "entrance-sign-board.glb",
+  "what": "Board over the front door, 2.3 x .43 m",
+  "gameSource": "js/intro.js buildFrontDoor() FRM.sign",
+  "origin": "middle of the board, on the wall face, +z out",
+  "size": [
+   2.3,
+   0.43,
+   0.035
+  ],
+  "boxMin": [
+   -1.15,
+   -0.215,
+   0
+  ],
+  "triangles": 146,
+  "trianglesSource": 186,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [
+   "LIVE_EntranceSign"
+  ],
+  "notes": "Writing drawn live at LIVE_EntranceSign: white on #14324f, \"Employee Entrance\". Drawing area 2.26 x .39 m."
+ },
+ {
+  "name": "safety-sign-board",
+  "glb": "safety-sign-board.glb",
+  "what": "Safety sign board, .76 x .94 m, left of the door",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the wall face, +z pointing out of the wall; y 0 = hall floor / landing height",
+  "size": [
+   0.76,
+   0.94,
+   0.025
+  ],
+  "boxMin": [
+   -0.38,
+   1.13,
+   0
+  ],
+  "triangles": 146,
+  "trianglesSource": 186,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [
+   "LIVE_SafetySign"
+  ],
+  "notes": "Live at LIVE_SafetySign (.72 x .9 m): blue header \"Notice\", hard hat picture, \"Hard Hat Area\", \"Safety Glasses Required\"."
+ },
+ {
+  "name": "notice-board",
+  "glb": "notice-board.glb",
+  "what": "Cork notice board with papers and pins, right of the door",
+  "gameSource": "js/entrance.js entranceDecor()",
+  "origin": "on the wall face, +z pointing out of the wall; y 0 = hall floor / landing height",
+  "size": [
+   1.05,
+   0.8,
+   0.045
+  ],
+  "boxMin": [
+   -0.525,
+   1.2,
+   0
+  ],
+  "triangles": 272,
+  "trianglesSource": 302,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [
+   "LIVE_NoticePages"
+  ],
+  "notes": "The papers are modelled with no words (the game has none either). LIVE_NoticePages if a picture is wanted instead."
+ },
+ {
+  "name": "smoke-shelter",
+  "glb": "smoke-shelter.glb",
+  "what": "Smoking shelter 2.6 x 1.75 m: green frame, clear panels, corrugated roof, bench, sign board",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground, middle of the back edge, +z = open front",
+  "size": [
+   3.1,
+   2.736,
+   2.263
+  ],
+  "boxMin": [
+   -1.55,
+   0.015,
+   -0.263
+  ],
+  "triangles": 2022,
+  "trianglesSource": 3686,
+  "materials": [
+   "ClearPolycarbonate",
+   "CorrugatedPolycarbonate",
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 5,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [
+   "LIVE_ShelterSign"
+  ],
+  "notes": "See-through parts are separate objects (BackPanel, ShelterRoof) so they sort properly. Live at LIVE_ShelterSign (1.24 x .2 m): #e9e4d4 on green, \"Smoking Shelter\"."
+ },
+ {
+  "name": "smoking-sign-board",
+  "glb": "smoking-sign-board.glb",
+  "what": "Old sign board on the wall, .56 x .7 m",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the wall face, +z pointing out of the wall; y 0 = hall floor / landing height",
+  "size": [
+   0.56,
+   0.7,
+   0.025
+  ],
+  "boxMin": [
+   -0.28,
+   1.5,
+   0
+  ],
+  "triangles": 146,
+  "trianglesSource": 186,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [
+   "LIVE_SmokingSign"
+  ],
+  "notes": "Live at LIVE_SmokingSign (.52 x .65 m): faded, \"Designated\", cigarette picture, \"Smoking Area\", \"Please Use The Receptacles\", rust streaks."
+ },
+ {
+  "name": "butt-receptacle-wall",
+  "glb": "butt-receptacle-wall.glb",
+  "what": "Wall-mounted cigarette receptacle",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the wall face, +z pointing out of the wall; y 0 = hall floor / landing height",
+  "size": [
+   0.158,
+   0.527,
+   0.197
+  ],
+  "boxMin": [
+   -0.079,
+   0.645,
+   0.003
+  ],
+  "triangles": 404,
+  "trianglesSource": 800,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "butt-receptacle-post",
+  "glb": "butt-receptacle-post.glb",
+  "what": "Standing cigarette receptacle",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.38,
+   0.829,
+   0.374
+  ],
+  "boxMin": [
+   -0.19,
+   0,
+   -0.187
+  ],
+  "triangles": 746,
+  "trianglesSource": 1265,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "electrical-disconnect",
+  "glb": "electrical-disconnect.glb",
+  "what": "Electrical disconnect box with conduit up and down the wall",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the wall face, +z pointing out of the wall; y 0 = hall floor / landing height",
+  "size": [
+   0.369,
+   3.7,
+   0.198
+  ],
+  "boxMin": [
+   -0.189,
+   0.01,
+   0.002
+  ],
+  "triangles": 498,
+  "trianglesSource": 1127,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "coffee-can",
+  "glb": "coffee-can.glb",
+  "what": "Rusty coffee can with stubs",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.156,
+   0.179,
+   0.156
+  ],
+  "boxMin": [
+   -0.078,
+   0,
+   -0.078
+  ],
+  "triangles": 608,
+  "trianglesSource": 980,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "milk-crate",
+  "glb": "milk-crate.glb",
+  "what": "Blue milk crate, upside down, used as a seat",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.34,
+   0.29,
+   0.34
+  ],
+  "boxMin": [
+   -0.17,
+   0,
+   -0.17
+  ],
+  "triangles": 552,
+  "trianglesSource": 2024,
+  "materials": [
+   "OutdoorMatte"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "bucket",
+  "glb": "bucket.glb",
+  "what": "Orange bucket, upside down, used as a seat",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground under its middle, +z out from the wall",
+  "size": [
+   0.334,
+   0.36,
+   0.325
+  ],
+  "boxMin": [
+   -0.167,
+   0,
+   -0.158
+  ],
+  "triangles": 584,
+  "trianglesSource": 1033,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "ac-condenser",
+  "glb": "ac-condenser.glb",
+  "what": "AC condenser on a pad with its lines into the wall",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground under the cabinet, +z out; the wall is .75 m behind",
+  "size": [
+   1.1,
+   1.698,
+   1.3
+  ],
+  "boxMin": [
+   -0.55,
+   0.012,
+   -0.75
+  ],
+  "triangles": 1808,
+  "trianglesSource": 4671,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 3,
+  "movingParts": [
+   {
+    "object": "Fan",
+    "moves": "can turn about y (still in the game)"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "weed-tuft-a",
+  "glb": "weed-tuft-a.glb",
+  "what": "Weed tuft, tall",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground",
+  "size": [
+   0.303,
+   0.299,
+   0.368
+  ],
+  "boxMin": [
+   -0.111,
+   0,
+   -0.178
+  ],
+  "triangles": 45,
+  "trianglesSource": 162,
+  "materials": [
+   "Foliage"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 6 placed",
+  "liveSpots": [],
+  "notes": "Layout scale = the game blade height."
+ },
+ {
+  "name": "weed-tuft-b",
+  "glb": "weed-tuft-b.glb",
+  "what": "Weed tuft, low",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground",
+  "size": [
+   0.162,
+   0.194,
+   0.187
+  ],
+  "boxMin": [
+   -0.07,
+   0,
+   -0.096
+  ],
+  "triangles": 47,
+  "trianglesSource": 138,
+  "materials": [
+   "Foliage"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 5 placed",
+  "liveSpots": [],
+  "notes": ""
+ },
+ {
+  "name": "cigarette-butt",
+  "glb": "cigarette-butt.glb",
+  "what": "One cigarette butt lying along x",
+  "gameSource": "js/entrance.js sideDecor()",
+  "origin": "on the ground",
+  "size": [
+   0.038,
+   0.011,
+   0.01
+  ],
+  "boxMin": [
+   -0.019,
+   0,
+   -0.005
+  ],
+  "triangles": 32,
+  "trianglesSource": 56,
+  "materials": [
+   "OutdoorMatte"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 36 placed",
+  "liveSpots": [],
+  "notes": "36 of them, instanced."
+ },
+ {
+  "name": "cigarette",
+  "glb": "cigarette.glb",
+  "what": "Lit cigarette, 84 mm, pointing along +z",
+  "gameSource": "js/crew.js SMK",
+  "origin": "in the fingers, at the filter",
+  "size": [
+   0.01,
+   0.01,
+   0.09
+  ],
+  "boxMin": [
+   -0.005,
+   -0.005,
+   -0.011
+  ],
+  "triangles": 140,
+  "trianglesSource": 252,
+  "materials": [
+   "OutdoorMatte",
+   "Ember"
+  ],
+  "drawCalls": 2,
+  "movingParts": [
+   {
+    "object": "Cigarette_Ember",
+    "moves": "flares on each drag; hidden before it is lit"
+   }
+  ],
+  "gameStates": [
+   "unlit",
+   "lit",
+   "drag"
+  ],
+  "placedBy": "held in the hand by js/crew.js",
+  "liveSpots": [],
+  "notes": "Hangs on the right palm anchor (handR), turned half round. Smoke puffs come from the ember."
+ },
+ {
+  "name": "cigarette-pack",
+  "glb": "cigarette-pack.glb",
+  "what": "Cigarette pack, plain, no brand",
+  "gameSource": "js/crew.js SMK",
+  "origin": "middle",
+  "size": [
+   0.058,
+   0.088,
+   0.023
+  ],
+  "boxMin": [
+   -0.029,
+   -0.044,
+   -0.012
+  ],
+  "triangles": 72,
+  "trianglesSource": 136,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [
+   "hidden",
+   "in the left hand"
+  ],
+  "placedBy": "held in the hand by js/crew.js",
+  "liveSpots": [],
+  "notes": "Hangs on handL at (0,-.02,.02)."
+ },
+ {
+  "name": "lighter",
+  "glb": "lighter.glb",
+  "what": "Blue lighter",
+  "gameSource": "js/crew.js SMK",
+  "origin": "middle of the body",
+  "size": [
+   0.025,
+   0.073,
+   0.012
+  ],
+  "boxMin": [
+   -0.012,
+   -0.03,
+   -0.006
+  ],
+  "triangles": 278,
+  "trianglesSource": 382,
+  "materials": [
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [
+   "hidden",
+   "in the left hand",
+   "lit"
+  ],
+  "placedBy": "held in the hand by js/crew.js",
+  "liveSpots": [
+   "LIVE_Flame"
+  ],
+  "notes": "LIVE_Flame: flame glow #ffc35a."
+ },
+ {
+  "name": "parking-lot",
+  "glb": "parking-lot.glb",
+  "what": "The whole parking lot, 39.2 x 22 m: asphalt, walkway, crosswalk, stall lines, crack seal, two drains",
+  "gameSource": "js/intro.js buildLot()",
+  "origin": "ground level under the middle of the front door; +z out from the wall (aisle 13 to 19.5 m out)",
+  "size": [
+   39.328,
+   0.087,
+   24.744
+  ],
+  "boxMin": [
+   -19.664,
+   -0.08,
+   3.52
+  ],
+  "triangles": 958,
+  "trianglesSource": 2250,
+  "materials": [
+   "AsphaltLot",
+   "OutdoorMatte",
+   "OutdoorMetal"
+  ],
+  "drawCalls": 3,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": "Stalls 2.7 m; row A 8-13 m out, row B 19.5-24.5 m out. The concrete strip 6-6.2 m out covers a 20 cm grass gap in the game."
+ },
+ {
+  "name": "stall-line",
+  "glb": "stall-line.glb",
+  "what": "Kit: one stall line, 5 m",
+  "gameSource": "js/intro.js buildLot()",
+  "origin": "one end; runs along +z",
+  "size": [
+   0.119,
+   0,
+   5
+  ],
+  "boxMin": [
+   -0.059,
+   0.006,
+   0
+  ],
+  "triangles": 10,
+  "trianglesSource": 40,
+  "materials": [
+   "OutdoorMatte"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "not placed (kit piece)",
+  "liveSpots": [],
+  "notes": "Repeat every 2.7 m along x. Already in parking-lot; for new lots only."
+ },
+ {
+  "name": "crosswalk-bar",
+  "glb": "crosswalk-bar.glb",
+  "what": "Kit: one crosswalk bar, 5 m",
+  "gameSource": "js/intro.js buildLot()",
+  "origin": "one end; runs along +z",
+  "size": [
+   0.358,
+   0,
+   5
+  ],
+  "boxMin": [
+   -0.179,
+   0.006,
+   0
+  ],
+  "triangles": 10,
+  "trianglesSource": 40,
+  "materials": [
+   "OutdoorMatte"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "not placed (kit piece)",
+  "liveSpots": [],
+  "notes": "Repeat every .6 m. Already in parking-lot."
+ },
+ {
+  "name": "asphalt-tile",
+  "glb": "asphalt-tile.glb",
+  "what": "Kit: 7 x 7 m asphalt, repeats without a seam",
+  "gameSource": "js/scene.js buildForest() pave()",
+  "origin": "middle",
+  "size": [
+   7,
+   0,
+   7
+  ],
+  "boxMin": [
+   -3.5,
+   0,
+   -3.5
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "Asphalt"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "not placed (kit piece)",
+  "liveSpots": [],
+  "notes": "Same picture and scale as the rest of the paving. Not placed by the layout; for new areas."
+ },
+ {
+  "name": "road-lane",
+  "glb": "road-lane.glb",
+  "what": "Kit: truck lane, 9 x 7 m with one yellow dash",
+  "gameSource": "js/scene.js buildForest() (paveL + line)",
+  "origin": "middle of the piece; the lane runs along z",
+  "size": [
+   9,
+   0.008,
+   7
+  ],
+  "boxMin": [
+   -4.5,
+   0,
+   -3.5
+  ],
+  "triangles": 8,
+  "trianglesSource": 54,
+  "materials": [
+   "AsphaltLane",
+   "OutdoorMatte"
+  ],
+  "drawCalls": 2,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 252 placed",
+  "liveSpots": [],
+  "notes": "Snap end to end every 7 m, side by side every 9 m. Layout \"repeat\" gives 28 pieces for each of the nine lanes."
+ },
+ {
+  "name": "site-paving",
+  "glb": "site-paving.glb",
+  "what": "Aprons round both buildings and the three truck courts",
+  "gameSource": "js/scene.js buildForest() (pave, paveC)",
+  "origin": "world origin (already in place)",
+  "size": [
+   126,
+   0.01,
+   114
+  ],
+  "boxMin": [
+   -39,
+   -1.25,
+   -54.5
+  ],
+  "triangles": 12,
+  "trianglesSource": 12,
+  "materials": [
+   "Asphalt"
+  ],
+  "drawCalls": 1,
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "layout.json, 1 placed",
+  "liveSpots": [],
+  "notes": "Sizes from the default plant layout; the plant layout editor changes them, then use asphalt-tile."
+ }
+]

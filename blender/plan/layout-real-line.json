@@ -11,7 +11,7 @@
    "check": "Import one machine and one sign first. Its text must read the right way round, and the unload robot must stand on the same side of the decapper as in the game map."
   },
   "gameMap": "on the minimap +x is right and +z is down (the dock wall is at the bottom, the front door at the top)",
-  "elsewhere": "Building kit pieces, outside, landscape and warehouse racking have their own placement files: ../../building, ../../outside, ../../landscape, ../../warehouse (layout.json or parts.json in each out folder). Here you find only the hall shell, openings and columns."
+  "elsewhere": "Building kit pieces, outside, landscape and warehouse racking have their own placement files: ../building, ../outside, ../landscape, ../warehouse (layout.json or parts.json in each out folder). Here you find only the hall shell, openings and columns."
  },
  "heights": {
   "beltTop": 1.02,
@@ -118,7 +118,7 @@
    "ue": {"loc": [-1767.5, -850, 0], "yaw": 0},
    "openSide": "side doors and window toward the inside of the loop (local +x)",
    "mirrored": true,
-   "note": "mirrored = its inside is the mirror image of the filler; use the leak-tester model from ../../cabinets as it is, do not mirror it again"
+   "note": "mirrored = its inside is the mirror image of the filler; use the leak-tester model from ../cabinets as it is, do not mirror it again"
   },
   {
    "i": 4,

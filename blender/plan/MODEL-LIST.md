@@ -1,6 +1,6 @@
 # Model List
 
-Every object the browser game shows, by area, and which folder under `blender/` holds its model. Each folder's `out/` has the GLB files, a
+Every object the browser game shows, by area, and which folder under `blender/` holds its model. Each folder has the GLB files, a
 `parts.json` (names, sizes, joints, colours, how parts are assembled) and pictures. `source` columns name the browser game's file.
 Exact GLB names are in the `parts.json` files; names below were seen while the models were still being made and can change.
 
@@ -135,4 +135,4 @@ Folders: `jug` `rack` `washer` (finished first) · `caps` `robots` `cabinets` `c
 
 ## 12. Edges between folders
 Where two folders are named, take the model listed in `parts.json` of the first and drop the other so nothing stands twice.
-Placement: `building`, `outside`, `landscape` and `warehouse` bring their own layout data; everything else is in `plan/out/layout-real-line.json`.
+Placement: `building`, `outside`, `landscape` and `warehouse` bring their own layout data; everything else is in `plan/layout-real-line.json`.

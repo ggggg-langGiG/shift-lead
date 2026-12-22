@@ -1,0 +1,1220 @@
+[
+ {
+  "name": "_kit files",
+  "notes": "Each GLB holds several pieces side by side under named empties: take the child you need and zero its position. Belt frame, chain and rails are separate objects. In Unreal import without combining meshes. PLACE_* = a part from another folder goes here; SNAP_* = next piece goes here; LIVE_* = the game draws something here. Painted pieces already carry the game height over the floor (1.5-2.4 cm layers); in Unreal use decals or keep the offsets. Contact shadows under machines (parts.js aoDecal) are a browser trick, not modelled. Cable trays: the game has none."
+ },
+ {
+  "name": "Belt_Straight_1200",
+  "glb": "belt-kit.glb",
+  "what": "Bottle belt, 1.2 m: frame, chain, guide rails",
+  "gameSource": "parts.js buildBelts",
+  "origin": "Origin on the floor under the belt middle at the upstream end, travel along +x; the next piece goes on SNAP_Out",
+  "size": [
+   1.2,
+   0.556,
+   0.573
+  ],
+  "triangles": 304,
+  "trianglesSource": 1092,
+  "materials": [
+   "AluminiumBrushed",
+   "BlackPaint",
+   "ChainBelt",
+   "StainlessSteel",
+   "WearStripPlastic"
+  ],
+  "objects": [
+   "BeltFrame_1200",
+   "BeltChain_1200",
+   "GuideRails_1200"
+  ],
+  "empties": [
+   "SNAP_Out_Belt_Straight_1200"
+  ],
+  "movingParts": [
+   {
+    "object": "BeltChain_1200",
+    "moves": "surface scrolls along travel: material UV u, 1 tile = 0.3 m, BELT_VIS 1 m/s x line speed; stops when a bottle is stalled at the section end (updateBelts). Give each section its own material copy."
+   }
+  ],
+  "gameStates": [
+   "chain running",
+   "chain stopped"
+  ],
+  "placedBy": "parts.js buildBelts (world build): belt path from layout.js buildPath/at(s); cut into sections at each machine infeed (ENTRY) and every 7 m at most; not drawn inside the washer, leak tester and filler",
+  "notes": "Origin on the floor under the belt middle at the upstream end, travel along +x; the next piece goes on SNAP_Out. Other lengths: scale along x (0.5-1.5 looks right) or bend this piece along a spline in Unreal (cross-section is constant; chain picture wants a whole number of 0.3 m tiles). Leave GuideRails_1200 out from 2.3 m before to 2.3 m after the visual window (no rails in front of the light panel)."
+ },
+ {
+  "name": "Belt_Bend_90",
+  "glb": "belt-kit.glb",
+  "what": "Bottle belt, 90 degree bend",
+  "gameSource": "parts.js buildBelts, layout.js buildPath (BEND 1.5 m)",
+  "origin": "Origin on the floor under the belt middle at the upstream end, travel along +x; the next piece goes on SNAP_Out",
+  "size": [
+   1.737,
+   0.556,
+   1.737
+  ],
+  "triangles": 1768,
+  "trianglesSource": 5200,
+  "materials": [
+   "AluminiumBrushed",
+   "BlackPaint",
+   "ChainBelt",
+   "StainlessSteel",
+   "WearStripPlastic"
+  ],
+  "objects": [
+   "BeltFrame_Bend90",
+   "BeltChain_Bend90",
+   "GuideRails_Bend90"
+  ],
+  "empties": [
+   "SNAP_Out_Belt_Bend_90"
+  ],
+  "movingParts": [
+   {
+    "object": "BeltChain_Bend90",
+    "moves": "surface scrolls along travel: material UV u, 1 tile = 0.3 m, BELT_VIS 1 m/s x line speed; stops when a bottle is stalled at the section end (updateBelts). Give each section its own material copy."
+   }
+  ],
+  "gameStates": [
+   "chain running",
+   "chain stopped"
+  ],
+  "placedBy": "parts.js buildBelts (world build): belt path from layout.js buildPath/at(s); cut into sections at each machine infeed (ENTRY) and every 7 m at most; not drawn inside the washer, leak tester and filler",
+  "notes": "Origin on the floor under the belt middle at the upstream end, travel along +x; the next piece goes on SNAP_Out. It is the game curve (quadratic, starts 1.5 m before the corner), not a circle. Turns toward +z; for the other hand turn it round and run the chain backwards (symmetric). Corners with less room or other angles: bend Belt_Straight_1200 along the spline."
+ },
+ {
+  "name": "Belt_Joint",
+  "glb": "belt-kit.glb",
+  "what": "Splice plates where two belt sections meet",
+  "gameSource": "new detail; sections: parts.js belts[]",
+  "origin": "Origin on the floor under the joint",
+  "size": [
+   0.18,
+   0.15,
+   0.452
+  ],
+  "triangles": 94,
+  "trianglesSource": 274,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "BeltJoint_SplicePlates"
+  ],
+  "empties": [
+   "PLACE_PhotoEye_Belt_Joint",
+   "PLACE_Reflector_Belt_Joint"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "at every section end s1; the photo eye and reflector (smallparts) go on its PLACE_ empties (parts.js beltEye)",
+  "notes": "Origin on the floor under the joint. Eye LED amber while a bottle is in front of it, green when clear."
+ },
+ {
+  "name": "Belt_Legs",
+  "glb": "belt-kit.glb",
+  "what": "Leg pair with levelling feet",
+  "gameSource": "parts.js buildBelts legs/braces",
+  "origin": "Origin on the floor under the belt middle, belt along x.",
+  "size": [
+   0.12,
+   0.862,
+   0.42
+  ],
+  "triangles": 212,
+  "trianglesSource": 540,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "BeltLegs"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "every 1.6 m, first one 0.6 m after a range starts, not inside machine cabinets",
+  "notes": "Origin on the floor under the belt middle, belt along x."
+ },
+ {
+  "name": "Belt_End_Idle",
+  "glb": "belt-kit.glb",
+  "what": "Belt end, idler",
+  "gameSource": "not in the game (its belts end at machine doors)",
+  "origin": "floor, see notes",
+  "size": [
+   0.508,
+   0.176,
+   0.494
+  ],
+  "triangles": 574,
+  "trianglesSource": 1062,
+  "materials": [
+   "ChainBelt",
+   "PaintedSteelDarkGrey",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "WearStripPlastic"
+  ],
+  "objects": [
+   "BeltFrame_EndIdle",
+   "BeltChain_EndIdle"
+  ],
+  "empties": [
+   "SNAP_In_Belt_End_Idle"
+  ],
+  "movingParts": [
+   {
+    "object": "BeltChain_EndIdle",
+    "moves": "surface scrolls along travel: material UV u, 1 tile = 0.3 m, BELT_VIS 1 m/s x line speed; stops when a bottle is stalled at the section end (updateBelts). Give each section its own material copy."
+   }
+  ],
+  "gameStates": [
+   "chain running",
+   "chain stopped"
+  ],
+  "placedBy": "free",
+  "notes": "Extra: for a belt that ends in the open. Belt joins at x=0, nose at +x; turn round for an infeed end."
+ },
+ {
+  "name": "Belt_End_Drive",
+  "glb": "belt-kit.glb",
+  "what": "Belt end, driven, with motor plate",
+  "gameSource": "not in the game",
+  "origin": "floor, see notes",
+  "size": [
+   0.535,
+   0.176,
+   0.562
+  ],
+  "triangles": 490,
+  "trianglesSource": 934,
+  "materials": [
+   "ChainBelt",
+   "PaintedSteelDarkGrey",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "WearStripPlastic"
+  ],
+  "objects": [
+   "BeltFrame_EndDrive",
+   "BeltChain_EndDrive"
+  ],
+  "empties": [
+   "SNAP_In_Belt_End_Drive",
+   "PLACE_GearMotor_Belt_End_Drive"
+  ],
+  "movingParts": [
+   {
+    "object": "BeltChain_EndDrive",
+    "moves": "surface scrolls along travel: material UV u, 1 tile = 0.3 m, BELT_VIS 1 m/s x line speed; stops when a bottle is stalled at the section end (updateBelts). Give each section its own material copy."
+   }
+  ],
+  "gameStates": [
+   "chain running",
+   "chain stopped"
+  ],
+  "placedBy": "free",
+  "notes": "Extra: as Belt_End_Idle; gear motor (smallparts) on PLACE_GearMotor, its own +z outwards."
+ },
+ {
+  "name": "Belt_ChainPlate",
+  "glb": "belt-kit.glb",
+  "what": "One real chain plate",
+  "gameSource": "parts.js chainTex (8 plates per 0.3 m)",
+  "origin": "floor, see notes",
+  "size": [
+   0.044,
+   0.012,
+   0.32
+  ],
+  "triangles": 132,
+  "trianglesSource": 172,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "ChainPlate"
+  ],
+  "empties": [],
+  "movingParts": [
+   {
+    "object": "ChainPlate",
+    "moves": "along the belt"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "free",
+  "notes": "For close-ups in Unreal: repeat every 37.5 mm along the spline instead of the scrolling picture."
+ },
+ {
+  "name": "Fence_Post_2100",
+  "glb": "fence-kit.glb",
+  "what": "Fence post",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor, post middle.",
+  "size": [
+   0.12,
+   2.102,
+   0.1
+  ],
+  "triangles": 62,
+  "trianglesSource": 122,
+  "materials": [
+   "BlackPaint",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "FencePost_2100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor, post middle."
+ },
+ {
+  "name": "Fence_Post_1100_Yellow",
+  "glb": "fence-kit.glb",
+  "what": "Fence post",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor, post middle.",
+  "size": [
+   0.12,
+   1.102,
+   0.1
+  ],
+  "triangles": 62,
+  "trianglesSource": 122,
+  "materials": [
+   "BlackPaint",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "FencePost_1100_Yellow"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor, post middle."
+ },
+ {
+  "name": "Fence_Post_2000_Yellow",
+  "glb": "fence-kit.glb",
+  "what": "Fence post",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor, post middle.",
+  "size": [
+   0.12,
+   2.002,
+   0.1
+  ],
+  "triangles": 62,
+  "trianglesSource": 122,
+  "materials": [
+   "BlackPaint",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "FencePost_2000_Yellow"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor, post middle."
+ },
+ {
+  "name": "Fence_Post_1100",
+  "glb": "fence-kit.glb",
+  "what": "Fence post",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor, post middle.",
+  "size": [
+   0.12,
+   1.102,
+   0.1
+  ],
+  "triangles": 62,
+  "trianglesSource": 122,
+  "materials": [
+   "BlackPaint",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "FencePost_1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor, post middle."
+ },
+ {
+  "name": "Fence_PostTop_1100to2100",
+  "glb": "fence-kit.glb",
+  "what": "Fence post",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor, post middle",
+  "size": [
+   0.046,
+   1.002,
+   0.046
+  ],
+  "triangles": 52,
+  "trianglesSource": 104,
+  "materials": [
+   "BlackPaint",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "FencePostTop_1100to2100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor, post middle. Only the part above a 1.1 m corner post (the game p0 option)."
+ },
+ {
+  "name": "Fence_Bay_2100_W2400",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   2.362,
+   2.015,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 1070,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "FenceFrame_2100_W2400",
+   "FenceMesh_2100_W2400"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_2100_W2400"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Bay_2100_W1200",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   1.162,
+   2.015,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 830,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "FenceFrame_2100_W1200",
+   "FenceMesh_2100_W1200"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_2100_W1200"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Bay_2100_W600",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   0.562,
+   2.015,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 710,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "FenceFrame_2100_W600",
+   "FenceMesh_2100_W600"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_2100_W600"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Bay_1100_YellowTop_W2400",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   2.362,
+   1.015,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 870,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "FenceFrame_1100_YellowTop_W2400",
+   "FenceMesh_1100_YellowTop_W2400"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_1100_YellowTop_W2400"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Bay_1100_YellowTop_W1200",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   1.162,
+   1.015,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 630,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "FenceFrame_1100_YellowTop_W1200",
+   "FenceMesh_1100_YellowTop_W1200"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_1100_YellowTop_W1200"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Bay_1100_YellowTop_W600",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   0.562,
+   1.015,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 510,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "FenceFrame_1100_YellowTop_W600",
+   "FenceMesh_1100_YellowTop_W600"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_1100_YellowTop_W600"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Bay_2000_YellowTop_W1270",
+  "glb": "fence-kit.glb",
+  "what": "Mesh fence between two posts",
+  "gameSource": "parts.js fence",
+  "origin": "Origin on the floor at the first post middle; next post at SNAP_NextPost",
+  "size": [
+   1.232,
+   1.915,
+   0.032
+  ],
+  "triangles": 82,
+  "trianglesSource": 820,
+  "materials": [
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "FenceFrame_2000_YellowTop_W1270",
+   "FenceMesh_2000_YellowTop_W1270"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Bay_2000_YellowTop_W1270"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot (robot cells: low yellow-top bays toward the bottle belt, 2.1 m bays on the sides) and mVis (2.0 m)",
+  "notes": "Origin on the floor at the first post middle; next post at SNAP_NextPost. Bays are at most 2.4 m; other widths: scale along x from the nearest size. In the browser the mesh is a see-through picture, in the .blend real wires."
+ },
+ {
+  "name": "Fence_Gate_1000",
+  "glb": "fence-kit.glb",
+  "what": "Hinged fence gate with lock",
+  "gameSource": "not in the game (openings have light curtains)",
+  "origin": "floor, see notes",
+  "size": [
+   1.003,
+   2.015,
+   0.154
+  ],
+  "triangles": 338,
+  "trianglesSource": 1468,
+  "materials": [
+   "BlackPaint",
+   "FenceMesh",
+   "PaintedSteelDarkGrey",
+   "RedHandle",
+   "StainlessSteelDark",
+   "YellowPaint"
+  ],
+  "objects": [
+   "GateLeaf",
+   "FenceMesh_GateLeaf",
+   "GateLock"
+  ],
+  "empties": [
+   "SNAP_NextPost_Fence_Gate_1000"
+  ],
+  "movingParts": [
+   {
+    "object": "GateLeaf",
+    "moves": "turns about its origin (hinge), y axis, 0-100 degrees"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "free",
+  "notes": "Extra. Hangs on the post at x=0, closes on a post at x=1.0."
+ },
+ {
+  "name": "LightCurtainPost_1900",
+  "glb": "fence-kit.glb",
+  "what": "Yellow light-curtain post, 1.9 m",
+  "gameSource": "parts.js curtainPost",
+  "origin": "Origin on the floor, sensor strip faces +x",
+  "size": [
+   0.2,
+   1.956,
+   0.18
+  ],
+  "triangles": 220,
+  "trianglesSource": 627,
+  "materials": [
+   "BlackPaint",
+   "DarkLens",
+   "StainlessSteelDark",
+   "StatusLED",
+   "YellowPaint"
+  ],
+  "objects": [
+   "CurtainPost_1900",
+   "StatusLED_1900"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot: both sides of every belt opening in the fence, and the cell back corners (1.9 m)",
+  "notes": "Origin on the floor, sensor strip faces +x. StatusLED_1900 is its own object (green)."
+ },
+ {
+  "name": "LightCurtainPost_1100",
+  "glb": "fence-kit.glb",
+  "what": "Yellow light-curtain post, 1.1 m",
+  "gameSource": "parts.js curtainPost",
+  "origin": "Origin on the floor, sensor strip faces +x",
+  "size": [
+   0.2,
+   1.156,
+   0.18
+  ],
+  "triangles": 220,
+  "trianglesSource": 507,
+  "materials": [
+   "BlackPaint",
+   "DarkLens",
+   "StainlessSteelDark",
+   "StatusLED",
+   "YellowPaint"
+  ],
+  "objects": [
+   "CurtainPost_1100",
+   "StatusLED_1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "machines.js mRobot: both sides of every belt opening in the fence, and the cell back corners (1.9 m)",
+  "notes": "Origin on the floor, sensor strip faces +x. StatusLED_1100 is its own object (green)."
+ },
+ {
+  "name": "SafetyRail_Post",
+  "glb": "safety-rail.glb",
+  "what": "Forklift-lane rail post",
+  "gameSource": "scene.js buildHall (safety rail along the dock line)",
+  "origin": "Origin on the floor, post middle.",
+  "size": [
+   0.2,
+   1.1,
+   0.2
+  ],
+  "triangles": 76,
+  "trianglesSource": 168,
+  "materials": [
+   "BlackPaint",
+   "SafetyYellow",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "SafetyRailPost"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "scene.js segsR: along the dock line, posts every 2 m at most, gaps of 2.8 m where the rack conveyor legs end",
+  "notes": "Origin on the floor, post middle."
+ },
+ {
+  "name": "SafetyRail_Bay_2000",
+  "glb": "safety-rail.glb",
+  "what": "Forklift-lane rail, two rails between posts",
+  "gameSource": "scene.js buildHall",
+  "origin": "Origin on the floor at the first post middle, next post at x=2 (SNAP_NextPost)",
+  "size": [
+   1.9,
+   0.605,
+   0.098
+  ],
+  "triangles": 80,
+  "trianglesSource": 208,
+  "materials": [
+   "SafetyYellow"
+  ],
+  "objects": [
+   "SafetyRailBay_2000"
+  ],
+  "empties": [
+   "SNAP_NextPost_SafetyRail_Bay_2000"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "as SafetyRail_Post",
+  "notes": "Origin on the floor at the first post middle, next post at x=2 (SNAP_NextPost). Other widths: scale along x."
+ },
+ {
+  "name": "CrossoverStairs",
+  "glb": "crossover-stairs.glb",
+  "what": "Yellow stairs over the bottle belt",
+  "gameSource": "plant.js makeStairs",
+  "origin": "Origin on the floor under the belt middle; x = across the belt (+x = inside the loop), z = along it",
+  "size": [
+   5.67,
+   3.16,
+   1.51
+  ],
+  "triangles": 2202,
+  "trianglesSource": 7512,
+  "materials": [
+   "StainlessSteelDark",
+   "StairNosing",
+   "StairTread",
+   "YellowPaint"
+  ],
+  "objects": [
+   "CrossoverStairs"
+  ],
+  "empties": [
+   "LIVE_FootInside",
+   "LIVE_FootOutside"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "plant.js stairSpot (reject lane straight) and sniffStairSpot (sniffer U): two in the hall",
+  "notes": "Origin on the floor under the belt middle; x = across the belt (+x = inside the loop), z = along it. Tread tops at 0.305 m steps, deck 2.135, width 1.3: feet land on these, do not change. LIVE_Foot* = where walkers start and end."
+ },
+ {
+  "name": "Paint_WalkwayEdge_250_L1100",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   1.1,
+   0.0,
+   0.25
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintYellow"
+  ],
+  "objects": [
+   "PaintWalkwayEdge_250_L1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "hall walkway: two lines 3.0 and 4.85 m in from the walls (not the dock wall)",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_CrosswalkBar_550x1450",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   0.55,
+   0.0,
+   1.45
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintWhite"
+  ],
+  "objects": [
+   "PaintCrosswalkBar_550x1450"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "hall walkway: one every 1.1 m between the edge lines (3.925 m in); warehouse walkway: same bar 1.6 long x 0.5 wide (scale)",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_LaneDash_1400x180",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   1.4,
+   0.0,
+   0.18
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintYellow"
+  ],
+  "objects": [
+   "PaintLaneDash_1400x180"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "forklift lane centre lines, every 3 m",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_YellowLine_100_L1100",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   1.1,
+   0.0,
+   0.1
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintYellow"
+  ],
+  "objects": [
+   "PaintYellowLine_100_L1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "warehouse storage lane lines, hatch edges",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_YellowLine_120_L1100",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   1.1,
+   0.0,
+   0.12
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintYellow"
+  ],
+  "objects": [
+   "PaintYellowLine_120_L1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "warehouse walkway edges",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_YellowLine_160_L1100",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   1.1,
+   0.0,
+   0.16
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintYellow"
+  ],
+  "objects": [
+   "PaintYellowLine_160_L1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "warehouse storage block front/back edge",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_WhiteLine_100_L1100",
+  "glb": "floor-markings.glb",
+  "what": "Floor paint",
+  "gameSource": "scene.js buildHall / whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   1.1,
+   0.0,
+   0.1
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintWhite"
+  ],
+  "objects": [
+   "PaintWhiteLine_100_L1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "staging boxes of another size",
+  "notes": "Lines start at x=0 and scale along x; bars and dashes are centred."
+ },
+ {
+  "name": "Paint_StagingBox_4400x5200",
+  "glb": "floor-markings.glb",
+  "what": "White outline of an outbound staging box",
+  "gameSource": "whbuild.js floor markings",
+  "origin": "floor, see notes",
+  "size": [
+   4.5,
+   0.0,
+   5.3
+  ],
+  "triangles": 8,
+  "trianglesSource": 8,
+  "materials": [
+   "FloorPaintWhite"
+  ],
+  "objects": [
+   "PaintStagingBox"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "in front of each warehouse dock door, near and far",
+  "notes": ""
+ },
+ {
+  "name": "Paint_HatchTile_1100",
+  "glb": "floor-markings.glb",
+  "what": "Yellow keep-clear hatching",
+  "gameSource": "whbuild.js hatch",
+  "origin": "floor, see notes",
+  "size": [
+   1.1,
+   0.0,
+   1.1
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorPaintHatch"
+  ],
+  "objects": [
+   "PaintHatchTile_1100"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "warehouse drive opening",
+  "notes": "Tile it (picture repeats every 1.1 m); edge with Paint_YellowLine_100."
+ },
+ {
+  "name": "Floor_LaneCoat_1000",
+  "glb": "floor-markings.glb",
+  "what": "Grey coat of the forklift lanes",
+  "gameSource": "scene.js laneM, whbuild.js Mt.lane",
+  "origin": "floor, see notes",
+  "size": [
+   1.0,
+   0.0,
+   1.0
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorCoatGrey"
+  ],
+  "objects": [
+   "FloorLaneCoat"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "hall lane by the dock wall, warehouse drive lane",
+  "notes": "Scale freely."
+ },
+ {
+  "name": "Paint_LaneNumber_1200x1100",
+  "glb": "floor-markings.glb",
+  "what": "Spot for a lane number",
+  "gameSource": "whbuild.js nums",
+  "origin": "floor, see notes",
+  "size": [
+   1.2,
+   0,
+   1.1
+  ],
+  "triangles": 0,
+  "trianglesSource": 0,
+  "materials": [],
+  "objects": [],
+  "empties": [
+   "LIVE_LaneNumber_Paint_LaneNumber_1200x1100"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "both ends of every storage lane",
+  "notes": "Empty only: the game draws the numbers live (1..n, white #f2f2ee, bold). 1.2 wide x 1.1 deep, y .022."
+ },
+ {
+  "name": "Paint_TapeLine_80_L1000",
+  "glb": "floor-markings.glb",
+  "what": "Yellow floor tape",
+  "gameSource": "hopdecor.js tape()",
+  "origin": "floor, see notes",
+  "size": [
+   1.0,
+   0.0,
+   0.08
+  ],
+  "triangles": 2,
+  "trianglesSource": 2,
+  "materials": [
+   "FloorTapeYellow"
+  ],
+  "objects": [
+   "PaintTapeLine_80_L1000"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "box round the bulk cap hopper and its pallet spot; pieces that would run onto a belt, machine or stairs are left out",
+  "notes": "Starts at x=0, scale along x. y .007."
+ },
+ {
+  "name": "Paint_TapeCorner_300",
+  "glb": "floor-markings.glb",
+  "what": "Yellow tape corner mark",
+  "gameSource": "hopdecor.js",
+  "origin": "Origin at the corner, arms along +x and +z: turn it for the other corners.",
+  "size": [
+   0.34,
+   0.0,
+   0.34
+  ],
+  "triangles": 4,
+  "trianglesSource": 4,
+  "materials": [
+   "FloorTapeYellow"
+  ],
+  "objects": [
+   "PaintTapeCorner"
+  ],
+  "empties": [],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "the 4 corners of the cap pallet spot (1.56 x 1.36 m)",
+  "notes": "Origin at the corner, arms along +x and +z: turn it for the other corners."
+ },
+ {
+  "name": "Paint_CapsOnlyStencil_1500x380",
+  "glb": "floor-markings.glb",
+  "what": "Spot for the CAPS ONLY stencil",
+  "gameSource": "hopdecor.js sten",
+  "origin": "floor, see notes",
+  "size": [
+   1.5,
+   0,
+   0.38
+  ],
+  "triangles": 0,
+  "trianglesSource": 0,
+  "materials": [],
+  "objects": [],
+  "empties": [
+   "LIVE_CapsOnly_Paint_CapsOnlyStencil_1500x380"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "outer side of the taped box, between hopper and pallet, letter tops toward the hopper",
+  "notes": "Empty only: text CAPS ONLY, bold stencil letters with thin gaps, #f2c230, 1.5 x 0.38 m."
+ },
+ {
+  "name": "Guide_Arrow",
+  "glb": "floor-markings.glb",
+  "what": "Forklift guide arrow on the floor",
+  "gameSource": "fkhelp.js fkhMake/fkhDraw",
+  "origin": "floor, see notes",
+  "size": [
+   0.72,
+   0.0,
+   0.5
+  ],
+  "triangles": 4,
+  "trianglesSource": 4,
+  "materials": [
+   "GuidePaintYellow"
+  ],
+  "objects": [
+   "GuideArrow"
+  ],
+  "empties": [],
+  "movingParts": [
+   {
+    "object": "GuideArrow",
+    "moves": "placed live along the route, points along +z"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "every 1.6 m along the guide route, player forklift mode only",
+  "notes": "See-through (opacity .8), unlit in the game."
+ },
+ {
+  "name": "Guide_ForksInBar_1000",
+  "glb": "floor-markings.glb",
+  "what": "One side of the FORKS IN box",
+  "gameSource": "fkhelp.js fkhMake/fkhDraw",
+  "origin": "floor, see notes",
+  "size": [
+   1.0,
+   0.012,
+   0.09
+  ],
+  "triangles": 10,
+  "trianglesSource": 10,
+  "materials": [
+   "GuidePaintYellow"
+  ],
+  "objects": [
+   "GuideBar"
+  ],
+  "empties": [],
+  "movingParts": [
+   {
+    "object": "GuideBar",
+    "moves": "scaled to the box; colour yellow #ffd21f, green #2ee86a when the forks are in"
+   }
+  ],
+  "gameStates": [
+   "yellow",
+   "green: forks in"
+  ],
+  "placedBy": "4 bars round the spot where the truck must stand",
+  "notes": "Scale along x."
+ },
+ {
+  "name": "Guide_ForksInWords_1900x710",
+  "glb": "floor-markings.glb",
+  "what": "Spot for the words FORKS IN",
+  "gameSource": "fkhelp.js",
+  "origin": "floor, see notes",
+  "size": [
+   1.9,
+   0,
+   0.71
+  ],
+  "triangles": 0,
+  "trianglesSource": 0,
+  "materials": [],
+  "objects": [],
+  "empties": [
+   "LIVE_ForksIn_Guide_ForksInWords_1900x710"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "inside that box",
+  "notes": "Empty only: text FORKS IN, heavy, same colours as the bars."
+ }
+]

@@ -1,29 +1,41 @@
 # Blender models
 
-New versions of the game's objects, made in Blender. They are **not in the game yet**. The browser game uses the light `.glb` files; the detailed `.blend` files are the originals, for the Unreal Engine version later.
+New versions of everything in the game, made in Blender. They are **not in the browser game yet**. They're here so the game can be built in Unreal Engine later, with every part ready.
 
-## Photos
-**Jug** (old left, new right)
-![Jug, old and new](photos/jug-old-vs-new.png)
-**Rack** (old left, new right)
-![Rack, old and new](photos/rack-old-vs-new.png)
-**Washer** (old on top, new below)
-![Washer, old and new](photos/washer-old-vs-new.png)
-![Washer window](photos/washer-window.png)
+People and cars aren't included: those are already downloaded 3D models.
 
-More pictures are in [`photos/`](photos).
+## Where things are
+| folder | what's in it |
+|---|---|
+| [`jug`](jug) · [`rack`](rack) · [`washer`](washer) | the water jug, the bottle rack, the bottle washer (pictures in [`photos`](photos)) |
+| [`robots`](robots) | the robot, its belts, the rack conveyor, the robot-head close-up |
+| [`caps`](caps) | decapper, sniffer, capper, cap hopper, cap conveyor, cap boxes and pallet |
+| [`cabinets`](cabinets) | leak tester, filler, visual window, reject lane, and their close-ups |
+| [`conveyors`](conveyors) | bottle belts, fences, crossover stairs, safety rail, floor markings |
+| [`smallparts`](smallparts) | motors, sensors, control panels, lights, the motor close-up |
+| [`vehicles`](vehicles) | forklifts (with the driver's cab) and the powered pallet jack |
+| [`dock`](dock) | truck, trailer, dock doors, levelers, pallets |
+| [`baler`](baler) | baler and its close-up, bales, bins, cart |
+| [`plantprops`](plantprops) | extinguisher, step stand, hand jack, signs, posters, time clock, small things |
+| [`building`](building) | the production hall as a kit, and the hall put together |
+| [`warehouse`](warehouse) | the warehouse: racking, openings, walls, signs, storage spots |
+| [`outside`](outside) | entrance, smoke area, parking lot, lights |
+| [`landscape`](landscape) | trees, bushes, ground, hills, clouds |
+| [`plan`](plan) | **no models: how to put it all together** (see below) |
 
-## Files
-| object | browser game | original (Unreal) | script that makes it |
-|---|---|---|---|
-| Jug | `jug-hi` (close up), `jug-mid` (on the belt), `jug-lo` (stored racks) | `jug-source.blend` | `make_jug_set.py` |
-| Rack | `rack-hi` (near), `rack-lo` (far) | `rack-source.blend` | `make_rack.py` (shape in `rack_geo.py`) |
-| Washer | `washer.glb` | `washer-source.blend` | `make_washer.py` (`--hi` for the original) |
+Except for the first row (whose notes are below), every folder has `photos/` (old next to new), `parts.json` (what each part is, its size, what moves and how), `.glb` files (light, for a browser) and one `...-source.blend` (detailed, for Unreal).
 
-Sizes are real metres, same size and place as the game's own version.
+## Building it in Unreal: start here
+1. Read [`plan/HOW-THE-GAME-WORKS.md`](plan/HOW-THE-GAME-WORKS.md): every rule, timing, breakdown, close-up, control and design rule.
+2. [`plan/layout-real-line.json`](plan/layout-real-line.json): where every machine, belt, door, lane and prop stands. `building`, `warehouse`, `outside` and `landscape` have their own `layout.json`, and `robots` has `placement.json`.
+3. [`plan/MODEL-LIST.md`](plan/MODEL-LIST.md): every object and which folder it's in.
+4. Export from the `.blend` files (they hold the detailed versions), 1 unit = 1 m. Location: X = x·100, Y = z·100, Z = y·100 cm; yaw = −rotY in degrees. **Bring in one machine and one sign first and check the sign reads the right way round** before placing the rest. None of this has been tried in Unreal yet.
+5. Parts named `LIVE_...` mark where the game itself draws something (jugs, text, lights); `PLACE_...` marks where a part from another folder goes.
 
-## Notes for whoever puts them in the game
-- three.js r128 reads the game's hex colours as linear numbers, so the browser colours are hex/255 directly. Unreal may want darker values.
-- **Jug:** `jug-hi` holds body, cap, water and dirt as separate objects: show only the ones a state needs. The game's see-through edge effect (`jugEdge()`) goes on the body. Mid and lo are up to 6 mm wider at their corners, which at .85 scale is about 3 mm more than a rack hole: trim before use in racks. Mid has a closed top, lo is always drawn with its cap.
-- **Rack:** use the GLB's own material; drop the two painted pocket boxes. Posts have a 20 mm stacking pad; leave `RACK_H` at 1.92. Forks ride 5 to 55 mm under the rack today, which open pockets show: lower the rack on the forks (`FK_PKLO`/`FK_PKHI`).
-- **Washer:** one 20 m piece, goes on the first washer section at x +7.5. Bottles, spray, lamps, screen and signs stay the game's own (`LIVE_` empties mark their places). `ChainBed`, `LevelFill_*`, `LevelRings_*` and `WindowGlass` are the parts that move or change. Not seen mirrored yet.
+## Notes for whoever uses these
+- Colours: the browser game reads its hex colours as linear numbers, so the models' base colours are hex/255 directly. Pictures the game draws itself are normal sRGB.
+- **Jug:** `jug-hi` holds body, cap, water and dirt as separate objects: show only the ones a state needs. Caps are always white. Mid and lo are up to 6 mm wider at their corners, about 3 mm too much for a rack hole at .85 scale: trim before use in racks. Lo is always drawn with its cap.
+- **Rack:** posts have a 20 mm stacking pad. In the browser game leave `RACK_H` at 1.92.
+- **Washer:** one 20 m piece. In the browser game it goes on the first washer section at x +7.5. Moving or changing parts: `ChainBed`, `LevelFill_*`, `LevelRings_*`, `WindowGlass`.
+- **Forklift:** the forks now go into the rack's pockets. In the browser game use `FK_PKLO` .095 and `FK_PKHI` -.056.
+- Files called `make_*.py` rebuild the models; no hand work is needed.

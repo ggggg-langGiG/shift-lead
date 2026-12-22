@@ -1,0 +1,873 @@
+{
+ "_howto": "Every level of every piece sits at the origin in the GLB; take the ones you need by name (<kind>_near, _mid, _far). Pieces with two materials load as a group of two meshes. src = Unreal LOD0, near = LOD1, mid = LOD2, far = LOD3. UV sets in the .blend: UVMap (textures; leaf cards share one picture) and UVUnique (nothing overlaps, for light maps). Mask clip .4, foliage two-sided. Animate wind in the engine material, nothing here moves. Sky, sun, moon and stars are numbers in layout.json. Paved ground belongs to the outside area.",
+ "parts": [
+  {
+   "name": "pine-a",
+   "glb": "trees.glb",
+   "what": "pine, wide",
+   "gameSource": "scene.js buildForest: t<.4, three cones",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    7.32,
+    14.35,
+    7.44
+   ],
+   "objects": {
+    "src": "pine-a_src",
+    "near": "pine-a_near",
+    "mid": "pine-a_mid",
+    "far": "pine-a_far"
+   },
+   "triangles": {
+    "src": 9006,
+    "near": 1500,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "pine-b",
+   "glb": "trees.glb",
+   "what": "pine, slimmer with a bare foot",
+   "gameSource": "scene.js buildForest: t<.4, three cones",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    6.76,
+    14.36,
+    6.76
+   ],
+   "objects": {
+    "src": "pine-b_src",
+    "near": "pine-b_near",
+    "mid": "pine-b_mid",
+    "far": "pine-b_far"
+   },
+   "triangles": {
+    "src": 9006,
+    "near": 1500,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "spruce",
+   "glb": "trees.glb",
+   "what": "tall narrow dark spruce",
+   "gameSource": "scene.js buildForest: t<.55",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    6.37,
+    20.08,
+    6.18
+   ],
+   "objects": {
+    "src": "spruce_src",
+    "near": "spruce_near",
+    "mid": "spruce_mid",
+    "far": "spruce_far"
+   },
+   "triangles": {
+    "src": 9006,
+    "near": 1500,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "sapling",
+   "glb": "trees.glb",
+   "what": "young conifer",
+   "gameSource": "scene.js buildForest: last else",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    2.03,
+    4.85,
+    2.14
+   ],
+   "objects": {
+    "src": "sapling_src",
+    "near": "sapling_near",
+    "mid": "sapling_mid",
+    "far": "sapling_far"
+   },
+   "triangles": {
+    "src": 9006,
+    "near": 824,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "leafy-a",
+   "glb": "trees.glb",
+   "what": "leafy tree, egg-shaped crown (the game's two-ball tree)",
+   "gameSource": "scene.js buildForest: t<.82",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    7.86,
+    12.15,
+    7.86
+   ],
+   "objects": {
+    "src": "leafy-a_src",
+    "near": "leafy-a_near",
+    "mid": "leafy-a_mid",
+    "far": "leafy-a_far"
+   },
+   "triangles": {
+    "src": 9000,
+    "near": 1500,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "leafy-b",
+   "glb": "trees.glb",
+   "what": "leafy tree, wide crown (three-ball tree)",
+   "gameSource": "scene.js buildForest: t<.82",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    9.42,
+    11.88,
+    8.82
+   ],
+   "objects": {
+    "src": "leafy-b_src",
+    "near": "leafy-b_near",
+    "mid": "leafy-b_mid",
+    "far": "leafy-b_far"
+   },
+   "triangles": {
+    "src": 9000,
+    "near": 1500,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "birch",
+   "glb": "trees.glb",
+   "what": "white birch",
+   "gameSource": "scene.js buildForest: t<.94",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    4.79,
+    11.24,
+    4.53
+   ],
+   "objects": {
+    "src": "birch_src",
+    "near": "birch_near",
+    "mid": "birch_mid",
+    "far": "birch_far"
+   },
+   "triangles": {
+    "src": 9000,
+    "near": 1500,
+    "mid": 300,
+    "far": 48
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage",
+     "Bark"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "bush-a",
+   "glb": "trees.glb",
+   "what": "bush, round",
+   "gameSource": "scene.js buildForest: bush line",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    2.31,
+    1.79,
+    2.34
+   ],
+   "objects": {
+    "src": "bush-a_src",
+    "near": "bush-a_near",
+    "mid": "bush-a_mid",
+    "far": "bush-a_far"
+   },
+   "triangles": {
+    "src": 4500,
+    "near": 750,
+    "mid": 186,
+    "far": 32
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "bush-b",
+   "glb": "trees.glb",
+   "what": "bush, low and wide",
+   "gameSource": "scene.js buildForest: bush line",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    2.48,
+    1.45,
+    2.08
+   ],
+   "objects": {
+    "src": "bush-b_src",
+    "near": "bush-b_near",
+    "mid": "bush-b_mid",
+    "far": "bush-b_far"
+   },
+   "triangles": {
+    "src": 4500,
+    "near": 750,
+    "mid": 186,
+    "far": 32
+   },
+   "materials": {
+    "src": [
+     "Foliage",
+     "Bark"
+    ],
+    "near": [
+     "Foliage",
+     "Bark"
+    ],
+    "mid": [
+     "Foliage"
+    ],
+    "far": [
+     "FoliageFar"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json trees / bushes",
+   "notes": "Model is real size; layout \"scale\" (game height / model height) makes it the game's size. Foliage is light grey: crown tint per instance (instance colour; Unreal: per-instance custom data or a few material instances), Bark tinted separately. FoliageFar has one material, crown tint. Good switch distances: near to 28 m, mid to 65 m, far beyond."
+  },
+  {
+   "name": "grass-short",
+   "glb": "ground.glb",
+   "what": "short grass tuft (new)",
+   "gameSource": "scene.js not in the game",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    0.56,
+    0.28,
+    0.54
+   ],
+   "objects": {
+    "src": "grass-short_src",
+    "near": "grass-short_near",
+    "far": "grass-short_far"
+   },
+   "triangles": {
+    "src": 2520,
+    "near": 28,
+    "far": 4
+   },
+   "materials": {
+    "src": [
+     "Foliage"
+    ],
+    "near": [
+     "Foliage"
+    ],
+    "far": [
+     "Foliage"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json suggested",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "grass-tall",
+   "glb": "ground.glb",
+   "what": "tall grass tuft (new)",
+   "gameSource": "scene.js not in the game",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    0.86,
+    0.64,
+    0.82
+   ],
+   "objects": {
+    "src": "grass-tall_src",
+    "near": "grass-tall_near",
+    "far": "grass-tall_far"
+   },
+   "triangles": {
+    "src": 2520,
+    "near": 28,
+    "far": 4
+   },
+   "materials": {
+    "src": [
+     "Foliage"
+    ],
+    "near": [
+     "Foliage"
+    ],
+    "far": [
+     "Foliage"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json suggested",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "rock-a",
+   "glb": "ground.glb",
+   "what": "boulder 1.6 m (new)",
+   "gameSource": "scene.js not in the game",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    1.62,
+    1.19,
+    1.17
+   ],
+   "objects": {
+    "src": "rock-a_src",
+    "near": "rock-a_near",
+    "far": "rock-a_far"
+   },
+   "triangles": {
+    "src": 5120,
+    "near": 320,
+    "far": 80
+   },
+   "materials": {
+    "src": [
+     "Rock"
+    ],
+    "near": [
+     "Rock"
+    ],
+    "far": [
+     "Rock"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json suggested",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "rock-b",
+   "glb": "ground.glb",
+   "what": "flat rock 1 m (new)",
+   "gameSource": "scene.js not in the game",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    1.05,
+    0.51,
+    0.9
+   ],
+   "objects": {
+    "src": "rock-b_src",
+    "near": "rock-b_near",
+    "far": "rock-b_far"
+   },
+   "triangles": {
+    "src": 5120,
+    "near": 320,
+    "far": 80
+   },
+   "materials": {
+    "src": [
+     "Rock"
+    ],
+    "near": [
+     "Rock"
+    ],
+    "far": [
+     "Rock"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json suggested",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "rock-c",
+   "glb": "ground.glb",
+   "what": "small rock .6 m (new)",
+   "gameSource": "scene.js not in the game",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    0.63,
+    0.53,
+    0.51
+   ],
+   "objects": {
+    "src": "rock-c_src",
+    "near": "rock-c_near",
+    "far": "rock-c_far"
+   },
+   "triangles": {
+    "src": 5120,
+    "near": 320,
+    "far": 80
+   },
+   "materials": {
+    "src": [
+     "Rock"
+    ],
+    "near": [
+     "Rock"
+    ],
+    "far": [
+     "Rock"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json suggested",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "hill-a",
+   "glb": "ground.glb",
+   "what": "wooded hill",
+   "gameSource": "scene.js outdoors block: hills on the horizon",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    200.0,
+    43.69,
+    200.0
+   ],
+   "objects": {
+    "src": "hill-a_src",
+    "near": "hill-a_near"
+   },
+   "triangles": {
+    "src": 19040,
+    "near": 828
+   },
+   "materials": {
+    "src": [
+     "WoodedHill"
+    ],
+    "near": [
+     "WoodedHill"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "hill-b",
+   "glb": "ground.glb",
+   "what": "wooded hill",
+   "gameSource": "scene.js outdoors block: hills on the horizon",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    200.0,
+    43.66,
+    200.0
+   ],
+   "objects": {
+    "src": "hill-b_src",
+    "near": "hill-b_near"
+   },
+   "triangles": {
+    "src": 19040,
+    "near": 828
+   },
+   "materials": {
+    "src": [
+     "WoodedHill"
+    ],
+    "near": [
+     "WoodedHill"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "cloud-a",
+   "glb": "ground.glb",
+   "what": "cloud, 69 m",
+   "gameSource": "scene.js outdoors block: clouds",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    69.14,
+    19.67,
+    28.21
+   ],
+   "objects": {
+    "src": "cloud-a_src",
+    "near": "cloud-a_near"
+   },
+   "triangles": {
+    "src": 2744,
+    "near": 600
+   },
+   "materials": {
+    "src": [
+     "Cloud"
+    ],
+    "near": [
+     "Cloud"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "cloud-b",
+   "glb": "ground.glb",
+   "what": "cloud, 54 m",
+   "gameSource": "scene.js outdoors block: clouds",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    53.66,
+    18.7,
+    26.16
+   ],
+   "objects": {
+    "src": "cloud-b_src",
+    "near": "cloud-b_near"
+   },
+   "triangles": {
+    "src": 2196,
+    "near": 600
+   },
+   "materials": {
+    "src": [
+     "Cloud"
+    ],
+    "near": [
+     "Cloud"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": "src level is in landscape-source.blend only"
+  },
+  {
+   "name": "grass-field",
+   "glb": "ground.glb",
+   "what": "1800 m flat grass field, 6 m tile",
+   "gameSource": "scene.js outdoors block: grass",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    1800.0,
+    0.0,
+    1800.0
+   ],
+   "objects": {
+    "near": "grass-field"
+   },
+   "triangles": {
+    "near": 3200
+   },
+   "materials": {
+    "near": [
+     "Grass"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": ""
+  },
+  {
+   "name": "treeline-ring-near",
+   "glb": "ground.glb",
+   "what": "far tree line, radius 191 m, 28 m tall",
+   "gameSource": "scene.js buildForest: rings",
+   "origin": "forest centre, ground level",
+   "size": [
+    382.0,
+    28.0,
+    382.0
+   ],
+   "objects": {
+    "near": "treeline-ring-near"
+   },
+   "triangles": {
+    "near": 286
+   },
+   "materials": {
+    "near": [
+     "TreeLine"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": ""
+  },
+  {
+   "name": "treeline-ring-far",
+   "glb": "ground.glb",
+   "what": "second tree line, radius 219 m, 40 m tall",
+   "gameSource": "scene.js buildForest: rings",
+   "origin": "forest centre, ground level",
+   "size": [
+    438.0,
+    40.0,
+    438.0
+   ],
+   "objects": {
+    "near": "treeline-ring-far"
+   },
+   "triangles": {
+    "near": 296
+   },
+   "materials": {
+    "near": [
+     "TreeLine"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": ""
+  },
+  {
+   "name": "tree-shadow",
+   "glb": "ground.glb",
+   "what": "soft dark patch under a tree, 2 x 2 m",
+   "gameSource": "scene.js buildForest: shade()",
+   "origin": "on the ground at the trunk / middle",
+   "size": [
+    2.0,
+    0.0,
+    2.0
+   ],
+   "objects": {
+    "near": "tree-shadow"
+   },
+   "triangles": {
+    "near": 2
+   },
+   "materials": {
+    "near": [
+     "SoftShadow"
+    ]
+   },
+   "movingParts": [],
+   "gameStates": [
+    "tinted by setDay through the day"
+   ],
+   "placedBy": "layout.json hills / clouds / treeLine / treeShadow / grassY",
+   "notes": ""
+  }
+ ]
+}

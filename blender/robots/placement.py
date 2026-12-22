@@ -27,22 +27,14 @@ for cu, ind, name in ((T1, (0, -1), 'turn1'), (T2, D, 'turn2')):
     x, z = at(cu); add('rack-table', x, z, facing(ind), id=name)
     k = -H + 2.5
     while k <= H - 2.5 + 1e-6: add('rack-roller', x + ind[0] * k / 20, z + ind[1] * k / 20, along(ind), id=f'r{n}'); n += 1; k += 3.4
-    lx = (math.cos(facing(ind)), -math.sin(facing(ind))); add('smallparts/motor-mount-turn', x + lx[0] * .6, z + lx[1] * .6, facing(ind), id=name)
-    add('smallparts/gear-motor', x + ind[0] * 1.212 + lx[0] * .6, z + ind[1] * 1.212 + lx[1] * .6, facing(ind), .25, name, 1.3)
 add('rack-pusher', *at(USL[5]), facing(N), id='unload')
 sn = lambda u: 2 + 3.4 * math.floor((u - 2) / 3.4 + .5)
 def motor(u, o, id): x, z = at(sn(u)); add('smallparts/motor-mount-roller', x, z, facing(o), id=id); add('smallparts/gear-motor', x + o[0] * 1.1, z + o[1] * 1.1, facing(o), .3, id)
-# One motor per roller section (Justin): when one stops, only that section is down and there's one thing to fix. The browser
-# game still has 11 (2 on each leg, 5 on the straight, 1 on each turn table).
-LEG, sec = (T1 - H) / 3, (T2 - H - T1 - H) / 11                          # frame lengths; the straight's sections are 4, 3 and 4 frames
-SECTIONS = [dict(id='in0', u0=0, u1=T1 - H), dict(id='turn1', u0=T1 - H, u1=T1 + H), dict(id='s0', u0=T1 + H, u1=T1 + H + 4 * sec),
-            dict(id='s2', u0=T1 + H + 4 * sec, u1=T1 + H + 7 * sec), dict(id='s3', u0=T1 + H + 7 * sec, u1=T2 - H), dict(id='turn2', u0=T2 - H, u1=T2 + H), dict(id='out0', u0=T2 + H, u1=END)]
-motor(T1 - H - LEG / 2, (-1, 0), 'in0'); motor(T2 + H + LEG / 2, (1, 0), 'out0')
-L = (T2 - H - T1 - H) / 5
-for i in (0, 2, 3):
-    um = sn(T1 + H + (i + .5) * L); jt = math.floor((um - T1 - H) / sec + .5) * sec + T1 + H
-    if abs(um - jt) < 4: um += 3.4 if um >= jt else -3.4
-    motor(um, N, f's{i}')
+# One motor per long roller section: when it stops, that section is down and there's one thing to fix. Infeed leg with
+# its turn, the straight, second turn with the outfeed leg. All three hang outside the U, where people can walk up to them.
+LEG = (T1 - H) / 3
+SECTIONS = [dict(id='in0', u0=0, u1=T1 + H), dict(id='s0', u0=T1 + H, u1=T2 - H), dict(id='out0', u0=T2 - H, u1=END)]
+motor(T1 - H - LEG / 2, (-1, 0), 'in0'); motor((T1 + T2) / 2, (0, -1), 's0'); motor(T2 + H + LEG / 2, (1, 0), 'out0')
 RACK_SLOTS = {**{f'U{i}': at(u) for i, u in enumerate(USL)}, **{f'L{i}': at(u) for i, u in enumerate(LSL)}}
 if __name__ == '__main__':
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'placement.json')
@@ -54,7 +46,7 @@ if __name__ == '__main__':
         J = json.load(open(old)); mo = {m['id']: m for m in J['motors']}
         print('rollers', sum(p['part'] == 'rack-roller' for p in out), 'game', len(J['rollers']), 'worst', max(min(math.hypot(p['x'] - r[12], p['z'] - r[14]) for r in J['rollers']) for p in out if p['part'] == 'rack-roller'))
         for p in out:
-            if p['part'] == 'smallparts/gear-motor': m = mo[p['id']]; d = math.hypot(m['x'] - p['x'], m['z'] - p['z']); print(p['id'], round(d, 4), round(math.cos(m['yaw'] - p['yaw']), 4), end=' | ')
+            if p['part'] == 'smallparts/gear-motor' and mo.get(p['id']): m = mo[p['id']]; d = math.hypot(m['x'] - p['x'], m['z'] - p['z']); print(p['id'], round(d, 4), round(math.cos(m['yaw'] - p['yaw']), 4), end=' | ')
         g = [l for l in J['rack'] if l['tag'] == 'line']
         def box(l): Q = l['P']; return [((min(Q[i::3]) + max(Q[i::3])) / 2, max(Q[i::3]) - min(Q[i::3])) for i in range(3)]
         rails = [box(l) for l in g if len(l['I']) == 36 and abs(box(l)[1][0] - .23) < 1e-3]

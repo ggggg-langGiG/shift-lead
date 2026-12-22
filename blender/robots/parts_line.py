@@ -162,26 +162,67 @@ def table():
         for x in line(-h, h, p)[:-1]: box(p * .6, .006, .046, PST, x + p / 2, .037, 0, 0)
         for s in (-1, 1): lathe([(0, -.014), (.028, -.014), (.028, .014), (0, .014)], PST, s * h, 0, 0, 'z', 12)
     for j in range(10): empty(f'PLACE_Roller_{j}', (0, 0, -.825 + .17 * j), -math.pi / 2)
-    empty('PLACE_MotorMount_Turn', (.6, 0, 0)); empty('PLACE_GearMotor_Turn', (.6, .25, 1.212), 0, None, 1.3)
+# Pusher numbers, metres, from the rack slot's middle on the floor (+z away from the robot). The rack's openings: js/scene.js HOLE, HOLE_Y0; the rack stands at y = TOP.
+P_X, P_Y = [(c - 1.5) * .35 for c in range(4)], [TOP + .152 + .175 + r * .35 for r in range(5)]
+P_REST, P_OUT = .61, -.11                                               # pad face: 6 cm behind the rack; and where the front bottle's base sits
 def pusher():
-    """Pusher frame behind the unload robot's rack. Origin: the rack slot's middle on the floor, +z away from the robot."""
-    obj('RackPusher_Frame')
+    """Wall of 20 pushers behind the unload robot's rack, one per opening. Five rows, each its own moving object, bottom to top.
+    Origin: the rack slot's middle on the floor, +z away from the robot."""
+    obj('RackPusher_Frame'); ZW, ZP, ZB = .665, 1.10, 1.53; yb, yt = .405, 2.335; mid = [y - .175 for y in P_Y[1:]]; hi = kit.HI; sb = lambda b: b if hi else 0   # small parts: bevels only in the detailed version
+    # ---- the light grey backing wall: one plate with a hole for every rod, a guide bushing in each hole
+    n = 12 if kit.HI else 8; R = .026
+    for y in P_Y:
+        for x in P_X:
+            for s in (-1, 1):
+                z = ZW + s * .01; sq, ci = [], []
+                for k in range(n):
+                    a = 2 * math.pi * (k + .5) / n - math.pi / n; ca, sa = math.cos(a), math.sin(a); m = .175 / max(abs(ca), abs(sa)); sq.append((x + ca * m, y + sa * m, z)); ci.append((x + ca * R, y + sa * R, z))
+                emit(sq + ci, [(0, 0, s)] * (2 * n), [[k, (k + 1) % n, n + (k + 1) % n, n + k] for k in range(n)], LGR)
+            lathe([(.0155, -.0195), (.034, -.0195), (.039, -.015), (.039, -.01)] if hi else [(.0155, -.0195), (.039, -.0195), (.039, -.01)], DRK, x, y, ZW, 'z', 10 if hi else 8)
+            lathe([(.034, .01), (.034, .036), (.030, .040), (.0155, .040)] if hi else [(.034, .01), (.034, .040), (.0155, .040)], DRK, x, y, ZW, 'z', 10 if hi else 8)
+            if hi: lathe([(.0155, .040), (.0155, -.0195)], DRK, x, y, ZW, 'z', 8)
+    y0, y1 = P_Y[0] - .175, P_Y[-1] + .175
+    for a, b in ((.38, y0), (y1, 2.36)): box(1.64, b - a, .02, LGR, 0, (a + b) / 2, ZW, 0, skip='+y' if a < 1 else '-y')
+    for s in (-1, 1): box(.12, y1 - y0, .02, LGR, s * .76, (y0 + y1) / 2, ZW, 0, skip='+y -y ' + ('-x' if s > 0 else '+x'))
+    # ---- frame: stiffeners across the wall between the rows, side uprights, four posts, all outside the conveyor
+    for y in [yb] + mid + [yt]:
+        box(1.84, .04, .032, GRY, 0, y, .691, sb(.004))
+        for x in (-.525, -.175, .175, .525) if hi else (): bolt(x, y, ZW - .01, '-z', .010, .004)
     for s in (-1, 1):
-        box(.08, 1.6, .08, GRY, s * .75, .8, 1.3, .006, skip='-y'); box(.18, .012, .18, GRY, s * .75, .006, 1.3, 0)
-        for a in (-.065, .065): bolt(s * .75 + a, .012, 1.3 + a, '+y', .011, .016); bolt(s * .75 + a, .012, 1.3 - a, '+y', .011, .016)
-        extrude([(1.34, .012), (1.60, .012), (1.34, .34)], s * .75 - .006, s * .75 + .006, GRY, 'x'); box(.05, .012, .25, GRY, s * .75, .006, 1.505, 0)
-    box(1.6, .1, .1, GRY, 0, 1.6, 1.3, .008); box(1.42, .08, .08, GRY, 0, .5, 1.3, .006); box(1.42, .1, .07, GRY, 0, 1.0, 1.3, .006)
-    box(.3, .26, .016, DRK, 0, 1.0, 1.257, .003)
-    lathe([(0, 0), (.066, 0), (.066, .04), (.056, .045), (.056, .43), (.066, .435), (.066, .475), (.03, .48), (0, .48)], ALU, 0, 1.0, 1.25, s=20, rot=DOWN)
-    for a, b in ((-.05, -.05), (.05, .05), (-.05, .05), (.05, -.05)): rod(.006, .47, PST, a, 1.0 + b, 1.01, 'z', 6)
-    for s in (-1, 1): lathe([(.03, 0), (.03, .14), (.02, .145), (0, .145)], DRK, s * .28, 1.0, 1.25, s=14, rot=DOWN); box(.09, .09, .02, DRK, s * .28, 1.0, 1.256, 0)
-    for z in (1.22, .80): rod(.010, .05, BLK, 0, 1.08, z, 'y', 6)
-    tube([(0, 1.1, 1.22), (0, 1.2, 1.22), (.2, 1.3, 1.24), (.2, 1.56, 1.24), (.2, 1.70, 1.24), (.2, 1.70, 1.28)], .007, BLK, 5, .05); tube([(0, 1.1, .8), (0, 1.17, .8), (0, 1.17, 1.05), (.24, 1.33, 1.24), (.24, 1.70, 1.24), (.24, 1.70, 1.28)], .007, BLK, 5, .05)
-    box(.16, .1, .09, GRY, .22, 1.7, 1.3, .006); [rod(.012, .04, PST, .18 + i * .04, 1.77, 1.3, 'y', 6) for i in range(3)]
-    obj('RackPusher_Plate', (0, 1.0, .62)); box(.9, .5, .025, SD, 0, 0, .0075, .006); box(.84, .44, .015, RUB, 0, 0, -.0125, .004)
-    for x in (-.28, 0, .28): box(.09, .4 if x else .16, .02, DRK, x, 0, .03, .003)
-    rod(.02, .19, PST, 0, 0, .115, 'z', 12); [rod(.014, .62, PST, s * .28, 0, .33, 'z', 10) for s in (-1, 1)]
-    empty('LIVE_RackFace', (0, 1.0, .55))
+        box(.06, 1.99, .05, GRY, s * .95, 1.37, .690, .005)
+        for y in (yb + .02, mid[1], yt): box(.05, .06, ZP - .745, GRY, s * .95, y, (.715 + ZP - .03) / 2, sb(.004))
+        for z in (ZP, ZB):
+            box(.06, 2.35, .06, GRY, s * .95, 1.187, z, .006, skip='-y'); box(.14, .012, .13, GRY, s * .96, .006, z + (.01 if z > 1.2 else .005), 0, skip='-y')
+            for a in (-.048, .048): bolt(s * .96 + a, .012, z + a + .005, '+y', .009, .014); bolt(s * .96 + a, .012, z - a + .010, '+y', .009, .014)
+        for y in (.15, mid[1], yt): box(.05, .05, ZB - ZP - .06, GRY, s * .95, y, (ZP + ZB) / 2, sb(.004))
+    for y in (.15, yt): box(1.84, .05, .05, GRY, 0, y, ZB, .005)
+    # ---- drive: a rodless air cylinder on each side of each row
+    for s in (-1, 1):
+        for y in P_Y:
+            box(.05, .05, .82, ALU, s * .876, y, 1.10, sb(.006))
+            for g in (-.012, .012): box(.003, .006, .815, BLK, s * .901, y + g, 1.10, 0, skip='-x' if s > 0 else '+x')
+            for z in (.6725, 1.5275): box(.056, .060, .035, DRK, s * .876, y, z, sb(.005))
+            for z in (ZP, ZB - .04): box(.03, .07, .04, DRK, s * .911, y, z, sb(.003))
+            for z in (.6725, 1.5275): rod(.008, .022, PST, s * .876, y + .040, z, 'y', 6)
+            if hi: tube([(s * .876, y + .045, 1.5275), (s * .876, y + .085, 1.5275), (s * .876, y + .085, 1.575)], .0055, BLK, 5, .02)
+            else: rod(.0055, .045, BLK, s * .876, y + .068, 1.5275, 'y', 5, False); rod(.0055, .053, BLK, s * .876, y + .087, 1.5495, 'z', 5, False)
+        rod(.013, 1.60, BLK, s * .876, 1.57, 1.575, 'y', 8)                # air pipe up to the valves
+        tube([(s * .876, 2.36, 1.575), (s * .876, 2.40, 1.575), (s * .22, 2.40, 1.575)], .013, BLK, 8, .04)
+        for y in (.80, 1.55, 2.30): box(.07, .02, .012, DRK, s * .905, y, 1.565, 0)
+    box(.46, .08, .10, GRY, 0, 2.40, ZB + .02, .006)
+    for i in range(5): box(.05, .06, .07, BLK, -.16 + i * .08, 2.47, ZB + .02, sb(.005)); box(.03, .012, .03, ALU, -.16 + i * .08, 2.506, ZB + .02, sb(.002))
+    # ---- the rows: four pads on rods, one cross beam, a runner on each cylinder. Origin = the pads' face
+    for r, y in enumerate(P_Y):
+        obj(f'RackPusher_Row_{r + 1}', (0, y, P_REST))
+        for x in P_X:
+            lathe([(0, 0), (.084, 0), (.097, .005), (.100, .013), (.100, .018)] if hi else [(0, 0), (.090, 0), (.100, .010), (.100, .018)], RUB, x, 0, 0, 'z', 18 if hi else 14, crease=.6)
+            lathe([(.100, .018), (.094, .020), (.094, .024), (.034, .027), (.030, .030), (.014, .030)] if hi else [(.100, .018), (.094, .024), (.014, .030)], ALU, x, 0, 0, 'z', 18 if hi else 14)
+            lathe([(.014, .030), (.014, .832)], PST, x, 0, 0, 'z', 8); bolt(x, 0, .880, '+z', .022, .012)
+        box(1.644, .070, .050, ALU, 0, 0, .855, .005)
+        for s in (-1, 1):
+            box(.028, .060, .075, DRK, s * .836, 0, .855, sb(.003))
+            for v in (-.02, .02) if hi else (): bolt(s * .79, v, .880, '+z', .008, .006)
+    empty('LIVE_RackBack', (0, TOP + .97, .55))
 
 ASSETS = {'drop-zone': lambda: zone(False), 'pick-zone': lambda: zone(True), 'rack-roller': roller,
           'rack-section-straight': section(432 / 11 / 20, 'RackSection_Straight'), 'rack-section-leg': section(131 / 3 / 20, 'RackSection_Leg'), 'rack-table': table, 'rack-pusher': pusher}

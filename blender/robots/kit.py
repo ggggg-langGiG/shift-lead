@@ -9,9 +9,9 @@ def set_hi(v):
     HI = v
 def col(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))   # three r128 uses hex colours as linear numbers
 # name: (colour, metallic, roughness). In the browser version the paints share one material and the metals another (vertex colours)
-PAINT = {'YellowPaint': '#f2c200', 'PaintedSteelGrey': '#7c858e', 'BlackPaint': '#17191c', 'OrangePlastic': '#ff7a1a', 'BlackRubber': '#23282e', 'RedPaint': '#e0261b', 'WhitePlastic': '#d9dde2', 'BluePaint': '#1e5fd8'}
+PAINT = {'YellowPaint': '#f2c200', 'PaintedSteelGrey': '#7c858e', 'BlackPaint': '#17191c', 'OrangePlastic': '#ff7a1a', 'BlackRubber': '#23282e', 'RedPaint': '#e0261b', 'WhitePlastic': '#d9dde2', 'LightGreyPaint': '#9ea5ac', 'BluePaint': '#1e5fd8'}
 METAL = {'GalvanizedSteel': ('#a9afb4', .7, .42), 'Aluminium': ('#cdd2d7', .78, .28), 'DarkMetal': ('#23282e', .4, .5), 'PlainSteel': ('#b4babf', .82, .32)}
-ST, SD, YEL, GRY, BLK, GALV, ALU, DRK, PST, RUB = 'StainlessSteel', 'StainlessSteelDark', 'YellowPaint', 'PaintedSteelGrey', 'BlackPaint', 'GalvanizedSteel', 'Aluminium', 'DarkMetal', 'PlainSteel', 'BlackRubber'
+ST, SD, YEL, LGR, GRY, BLK, GALV, ALU, DRK, PST, RUB = 'StainlessSteel', 'StainlessSteelDark', 'YellowPaint', 'LightGreyPaint', 'PaintedSteelGrey', 'BlackPaint', 'GalvanizedSteel', 'Aluminium', 'DarkMetal', 'PlainSteel', 'BlackRubber'
 
 class Buf:
     def __init__(s, name, org, parent, rot): s.name, s.org, s.parent, s.rot, s.v, s.n, s.uv, s.c, s.f, s.m = name, V(org), parent, rot, [], [], [], [], [], []

@@ -384,61 +384,88 @@
    "PLACE_Roller_6",
    "PLACE_Roller_7",
    "PLACE_Roller_8",
-   "PLACE_Roller_9",
-   "PLACE_MotorMount_Turn",
-   "PLACE_GearMotor_Turn"
+   "PLACE_Roller_9"
   ],
   "gameStates": "-",
   "placedBy": "placement.json: turn1, turn2",
-  "notes": "Its 10 rollers go at the PLACE_Roller empties; placement.json already lists them. The three chain strips are moved up to 7 cm so they run between the rollers (in the game they cut through them)."
+  "notes": "Its 10 rollers go at the PLACE_Roller empties; placement.json already lists them. No motor of its own: each table runs with its leg (sections in0 and out0 in placement.json). The three chain strips are moved up to 7 cm so they run between the rollers (in the game they cut through them)."
  },
  {
   "name": "rack-pusher",
   "glb": "rack-pusher.glb",
-  "what": "Pusher frame behind the unload robot's rack: posts, beams, air cylinder with guide rods, plate.",
-  "gameSource": "pusher frame in buildRackLine (scene.js)",
+  "what": "Wall of 20 pushers (4 across x 5 high) behind the unload robot's rack, one on the middle of every opening. Light grey backing wall with guide bushings, steel frame, two rodless air cylinders per row.",
+  "gameSource": "replaces the flat pusher plate in buildRackLine (scene.js), as asked for by the plant",
   "origin": "floor, middle of the unload rack slot U5; +z = away from the robot",
   "size": [
-   1.68,
-   1.79,
-   1.03
+   2.06,
+   2.512,
+   0.995
   ],
   "box": [
    [
-    -0.84,
+    -1.03,
     0.0,
-    0.6
+    0.61
    ],
    [
-    0.84,
-    1.79,
-    1.63
+    1.03,
+    2.512,
+    1.605
    ]
   ],
-  "triangles": 1356,
+  "triangles": 7776,
   "materials": [
    "MachineMetal",
-   "MachinePaint",
-   "StainlessSteelDark"
+   "MachinePaint"
   ],
-  "drawCalls": 5,
-  "kB": 83,
+  "drawCalls": 12,
+  "kB": 396,
   "objects": [
    "RackPusher_Frame",
-   "RackPusher_Plate"
+   "RackPusher_Row_1",
+   "RackPusher_Row_2",
+   "RackPusher_Row_3",
+   "RackPusher_Row_4",
+   "RackPusher_Row_5"
   ],
   "movingParts": [
    {
-    "object": "RackPusher_Plate",
-    "moves": "could slide along z (still in the game); its rubber face stops 5 cm short of the rack"
+    "object": "RackPusher_Row_1",
+    "moves": "slides along z, position.z .61 (rest) to -.11 (pushed out): stroke .72 m. Rack row 0 in the game (0 = bottom)",
+    "strokeMetres": 0.72,
+    "axis": "-z"
+   },
+   {
+    "object": "RackPusher_Row_2",
+    "moves": "slides along z, position.z .61 (rest) to -.11 (pushed out): stroke .72 m. Rack row 1 in the game (0 = bottom)",
+    "strokeMetres": 0.72,
+    "axis": "-z"
+   },
+   {
+    "object": "RackPusher_Row_3",
+    "moves": "slides along z, position.z .61 (rest) to -.11 (pushed out): stroke .72 m. Rack row 2 in the game (0 = bottom)",
+    "strokeMetres": 0.72,
+    "axis": "-z"
+   },
+   {
+    "object": "RackPusher_Row_4",
+    "moves": "slides along z, position.z .61 (rest) to -.11 (pushed out): stroke .72 m. Rack row 3 in the game (0 = bottom)",
+    "strokeMetres": 0.72,
+    "axis": "-z"
+   },
+   {
+    "object": "RackPusher_Row_5",
+    "moves": "slides along z, position.z .61 (rest) to -.11 (pushed out): stroke .72 m. Rack row 4 in the game (0 = bottom)",
+    "strokeMetres": 0.72,
+    "axis": "-z"
    }
   ],
   "empties": [
-   "LIVE_RackFace"
+   "LIVE_RackBack"
   ],
-  "gameStates": "-",
+  "gameStates": "Exported at rest: pads 6 cm behind the rack, clear of racks rolling past.",
   "placedBy": "placement.json",
-  "notes": ""
+  "notes": "Each ROW is one moving object, because the robot empties two rows at a time (rows 1+2, 3+4, then 5): stroke the rows it has just emptied at the front. position.z is where the pad faces are. They touch the back bottle at .525 and move it .635 m, to where the front bottle was. To follow the bottle in the game: position.z = min(.61, bottle middle z + .255), with the bottle middle going from .27 to -.365 (layoutRet, r.slide), then back to .61. Push only once the robot head has left those openings. Do not move the rack until every row is back at .61. The game has no collider here: the frame reaches 1.61 m from the rack's middle and 1.03 m to each side."
  },
  {
   "name": "closeup-robot",

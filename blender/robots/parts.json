@@ -1,0 +1,443 @@
+[
+ {
+  "name": "robot",
+  "glb": "robot.glb",
+  "what": "Yellow six-axis arm on a grey pedestal with the 4 x 2 bottle head. One model for both the unload and the load robot.",
+  "gameSource": "mRobot (machines.js); moved by robotCycle, armPose, armIK, setLink (render.js)",
+  "origin": "the robot station's origin on the floor; the pedestal stands at z = 1.95 (PZ), +z = toward the rack conveyor",
+  "size": [
+   1.55,
+   3.28,
+   2.945
+  ],
+  "box": [
+   [
+    -0.775,
+    0.0,
+    -0.225
+   ],
+   [
+    0.775,
+    3.28,
+    2.72
+   ]
+  ],
+  "triangles": 14022,
+  "materials": [
+   "MachineMetal",
+   "MachinePaint"
+  ],
+  "drawCalls": 13,
+  "kB": 645,
+  "objects": [
+   "Robot_Pedestal",
+   "Robot_Turntable",
+   "Robot_LowerArm",
+   "Robot_UpperArm",
+   "Robot_Wrist",
+   "Robot_HeadTurn",
+   "Robot_Head"
+  ],
+  "movingParts": [
+   {
+    "object": "Robot_Turntable",
+    "moves": "turns about Y (game: arm.rotation.y = yaw). Origin (0, 1.05, 1.95)"
+   },
+   {
+    "object": "Robot_LowerArm",
+    "moves": "rotation.x about the shoulder, 0.82 above the turntable; runs 1.25 m (L1) along its own +z to the elbow"
+   },
+   {
+    "object": "Robot_UpperArm",
+    "moves": "position = the elbow point, rotation.x; runs 1.45 m (L2) along its own +z to the wrist"
+   },
+   {
+    "object": "Robot_Wrist",
+    "moves": "position (0, y - dip, -R) in the turntable, never tilts (game: wristG)"
+   },
+   {
+    "object": "Robot_HeadTurn",
+    "moves": "turns about Y (game: hyG.rotation.y = hy)"
+   },
+   {
+    "object": "Robot_Head",
+    "moves": "tips about X, 0 over the belt, +90 degrees at the rack (game: head.rotation.x = rot)"
+   }
+  ],
+  "empties": [],
+  "gameStates": "Exported parked over the belt, unload pose B: yaw 0, R 1.775, y 1.61, hy 180 degrees. Load pose B: yaw -0.0895, R 1.958, y 1.61, hy -1.481.",
+  "placedBy": "placement.json; station positions pos[] (layout.js)",
+  "notes": "Arm angles from the game sums: elbow E and wrist W as in armIK, link rotation.x = -atan2(dy, dz) of the link direction. The links keep their real length: use position and rotation, not setLink's scale.z. The dress hose is part of the upper arm (no separate cable or elbow objects). In Unreal the chain can be Turntable > LowerArm > UpperArm > Wrist (counter-rotated to stay upright) > HeadTurn > Head. Bottles on the head: x = -.525 + .35 c, z = +-.175, y = -.08 - .6 x scale, scale 1 over the belt and .85 at the rack."
+ },
+ {
+  "name": "drop-zone",
+  "glb": "drop-zone.glb",
+  "what": "Unload robot: two chain belts side by side with a divider, guide rails with the angled merge, transfer rollers, overhead sensor bar.",
+  "gameSource": "mRobot, zone part, unload branch (machines.js); drawZone (render.js)",
+  "origin": "robot station origin (floor, robot's middle, lane 1's centre line); +x = downstream",
+  "size": [
+   2.555,
+   2.1,
+   1.29
+  ],
+  "box": [
+   [
+    -1.075,
+    0.0,
+    -0.82
+   ],
+   [
+    1.48,
+    2.1,
+    0.47
+   ]
+  ],
+  "triangles": 2532,
+  "materials": [
+   "ChainBelt",
+   "MachineMetal",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "drawCalls": 15,
+  "kB": 202,
+  "objects": [
+   "DropZone_Frame",
+   "DropZone_LaneBelt_1",
+   "DropZone_LaneBelt_2",
+   "DropZone_GuideRails",
+   "DropZone_TransferRollers",
+   "DropZone_SensorBar"
+  ],
+  "movingParts": [
+   {
+    "object": "DropZone_LaneBelt_1",
+    "moves": "chain texture scrolls along U (one repeat = .3 m), only while lane 1 moves"
+   },
+   {
+    "object": "DropZone_LaneBelt_2",
+    "moves": "same for lane 2"
+   }
+  ],
+  "empties": [
+   "PLACE_GearMotor_DropZoneLane1",
+   "PLACE_GearMotor_DropZoneLane2",
+   "LIVE_BottleSpots_Lane1",
+   "LIVE_BottleSpots_Lane2",
+   "PLACE_PhotoEye_DropZoneLane1",
+   "PLACE_EyePost_DropZoneLane1",
+   "PLACE_PhotoEye_DropZoneLane2",
+   "PLACE_EyePost_DropZoneLane2",
+   "PLACE_OverheadSensor_1",
+   "PLACE_OverheadSensor_2"
+  ],
+  "gameStates": "-",
+  "placedBy": "placement.json; turned about Y to the belt direction beltDir(i)",
+  "notes": "Belt tops at y 1.02, bottles stand at 1.03, lanes at z 0 and -.35."
+ },
+ {
+  "name": "pick-zone",
+  "glb": "pick-zone.glb",
+  "what": "Load robot: the same two belts mirrored, with the splitter frame, paddle and stop pin.",
+  "gameSource": "mRobot, zone part, load branch (machines.js); drawZone (render.js)",
+  "origin": "robot station origin (floor, robot's middle, lane 1's centre line); +x = downstream",
+  "size": [
+   2.555,
+   1.99,
+   1.2
+  ],
+  "box": [
+   [
+    -1.48,
+    0.0,
+    -0.775
+   ],
+   [
+    1.075,
+    1.99,
+    0.425
+   ]
+  ],
+  "triangles": 4456,
+  "materials": [
+   "ChainBelt",
+   "MachineMetal",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "drawCalls": 18,
+  "kB": 323,
+  "objects": [
+   "PickZone_Frame",
+   "PickZone_LaneBelt_1",
+   "PickZone_LaneBelt_2",
+   "PickZone_GuideRails",
+   "PickZone_TransferRollers",
+   "PickZone_SplitterFrame",
+   "PickZone_SplitterPaddle",
+   "PickZone_StopPin"
+  ],
+  "movingParts": [
+   {
+    "object": "PickZone_LaneBelt_1",
+    "moves": "chain texture scrolls along U"
+   },
+   {
+    "object": "PickZone_LaneBelt_2",
+    "moves": "chain texture scrolls along U"
+   },
+   {
+    "object": "PickZone_SplitterPaddle",
+    "moves": "turns about Y: 0 = lane 1, -0.5 rad = lane 2"
+   },
+   {
+    "object": "PickZone_StopPin",
+    "moves": "position.y 1.45 up, 1.2 down (holds bottles back)"
+   }
+  ],
+  "empties": [
+   "PLACE_GearMotor_PickZoneLane1",
+   "PLACE_GearMotor_PickZoneLane2",
+   "LIVE_BottleSpots_Lane1",
+   "LIVE_BottleSpots_Lane2",
+   "PLACE_PhotoEye_PickZoneLane1",
+   "PLACE_Reflector_PickZoneLane1",
+   "PLACE_PhotoEye_PickZoneLane2",
+   "PLACE_Reflector_PickZoneLane2"
+  ],
+  "gameStates": "-",
+  "placedBy": "placement.json; turned about Y to the belt direction",
+  "notes": "In the game the splitter cylinders, guide wheels and two photo eyes hang in the air; here they have brackets."
+ },
+ {
+  "name": "rack-roller",
+  "glb": "rack-roller.glb",
+  "what": "One steel conveyor roller with axle and end nuts.",
+  "gameSource": "roller() in buildRackLine (scene.js)",
+  "origin": "floor, under the roller's middle; axle along z, racks travel along x",
+  "size": [
+   0.09,
+   0.09,
+   1.998
+  ],
+  "box": [
+   [
+    -0.045,
+    0.255,
+    -0.999
+   ],
+   [
+    0.045,
+    0.345,
+    0.999
+   ]
+  ],
+  "triangles": 180,
+  "materials": [
+   "MachineMetal"
+  ],
+  "drawCalls": 1,
+  "kB": 10,
+  "objects": [
+   "Rack_Roller"
+  ],
+  "movingParts": [
+   {
+    "object": "Rack_Roller",
+    "moves": "may spin about its own z axis (the game's stand still)"
+   }
+  ],
+  "empties": [],
+  "gameStates": "-",
+  "placedBy": "placement.json: 223 on the Real line, one every .17 m",
+  "notes": "Instance it. Top at y .345, racks ride at .35 (RACK_TOP)."
+ },
+ {
+  "name": "rack-section-straight",
+  "glb": "rack-section-straight.glb",
+  "what": "Conveyor frame, one section of the straight past the robots, without rollers.",
+  "gameSource": "buildRackLine sections (scene.js)",
+  "origin": "floor, middle of the section; x = along the conveyor",
+  "size": [
+   1.964,
+   0.31,
+   2.002
+  ],
+  "box": [
+   [
+    -0.982,
+    0.0,
+    -1.001
+   ],
+   [
+    0.982,
+    0.31,
+    1.001
+   ]
+  ],
+  "triangles": 428,
+  "materials": [
+   "MachineMetal"
+  ],
+  "drawCalls": 1,
+  "kB": 25,
+  "objects": [
+   "RackSection_Straight"
+  ],
+  "movingParts": [],
+  "empties": [],
+  "gameStates": "-",
+  "placedBy": "placement.json (11 on the Real line)",
+  "notes": "Butts end to end at 1.9636 m. For another layout scale x to the section length: (u1-u0)/n/20."
+ },
+ {
+  "name": "rack-section-leg",
+  "glb": "rack-section-leg.glb",
+  "what": "The same frame, for the infeed and outfeed legs.",
+  "gameSource": "buildRackLine sections (scene.js)",
+  "origin": "floor, middle of the section; x = along the conveyor",
+  "size": [
+   2.184,
+   0.31,
+   2.002
+  ],
+  "box": [
+   [
+    -1.092,
+    0.0,
+    -1.001
+   ],
+   [
+    1.092,
+    0.31,
+    1.001
+   ]
+  ],
+  "triangles": 428,
+  "materials": [
+   "MachineMetal"
+  ],
+  "drawCalls": 1,
+  "kB": 25,
+  "objects": [
+   "RackSection_Leg"
+  ],
+  "movingParts": [],
+  "empties": [],
+  "gameStates": "-",
+  "placedBy": "placement.json (3 on each leg)",
+  "notes": "Butts end to end at 2.1833 m."
+ },
+ {
+  "name": "rack-table",
+  "glb": "rack-table.glb",
+  "what": "Square 90 degree transfer table: frame, two yellow bumpers, three chain strips. Racks come in along +z and leave toward -x.",
+  "gameSource": "transfer tables in buildRackLine (scene.js)",
+  "origin": "floor, middle of the table",
+  "size": [
+   2.05,
+   0.47,
+   2.05
+  ],
+  "box": [
+   [
+    -1.0,
+    0.0,
+    -1.0
+   ],
+   [
+    1.05,
+    0.47,
+    1.05
+   ]
+  ],
+  "triangles": 1644,
+  "materials": [
+   "MachineMetal",
+   "MachinePaint"
+  ],
+  "drawCalls": 7,
+  "kB": 114,
+  "objects": [
+   "RackTable_Frame",
+   "RackTable_Bumpers",
+   "RackTable_ChainRails",
+   "RackTable_TransferChain_1",
+   "RackTable_TransferChain_2",
+   "RackTable_TransferChain_3"
+  ],
+  "movingParts": [
+   {
+    "object": "RackTable_TransferChain_1..3",
+    "moves": "could run along x while a rack changes direction (still in the game)"
+   }
+  ],
+  "empties": [
+   "PLACE_Roller_0",
+   "PLACE_Roller_1",
+   "PLACE_Roller_2",
+   "PLACE_Roller_3",
+   "PLACE_Roller_4",
+   "PLACE_Roller_5",
+   "PLACE_Roller_6",
+   "PLACE_Roller_7",
+   "PLACE_Roller_8",
+   "PLACE_Roller_9",
+   "PLACE_MotorMount_Turn",
+   "PLACE_GearMotor_Turn"
+  ],
+  "gameStates": "-",
+  "placedBy": "placement.json: turn1, turn2",
+  "notes": "Its 10 rollers go at the PLACE_Roller empties; placement.json already lists them. The three chain strips are moved up to 7 cm so they run between the rollers (in the game they cut through them)."
+ },
+ {
+  "name": "rack-pusher",
+  "glb": "rack-pusher.glb",
+  "what": "Pusher frame behind the unload robot's rack: posts, beams, air cylinder with guide rods, plate.",
+  "gameSource": "pusher frame in buildRackLine (scene.js)",
+  "origin": "floor, middle of the unload rack slot U5; +z = away from the robot",
+  "size": [
+   1.68,
+   1.79,
+   1.03
+  ],
+  "box": [
+   [
+    -0.84,
+    0.0,
+    0.6
+   ],
+   [
+    0.84,
+    1.79,
+    1.63
+   ]
+  ],
+  "triangles": 1356,
+  "materials": [
+   "MachineMetal",
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "drawCalls": 5,
+  "kB": 83,
+  "objects": [
+   "RackPusher_Frame",
+   "RackPusher_Plate"
+  ],
+  "movingParts": [
+   {
+    "object": "RackPusher_Plate",
+    "moves": "could slide along z (still in the game); its rubber face stops 5 cm short of the rack"
+   }
+  ],
+  "empties": [
+   "LIVE_RackFace"
+  ],
+  "gameStates": "-",
+  "placedBy": "placement.json",
+  "notes": ""
+ }
+]

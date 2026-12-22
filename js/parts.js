@@ -39,7 +39,7 @@ function fxSize(w,h){if(!FX.on)return;FX.c.setPixelRatio(Math.min(1.25,ren.getPi
 // Anything else that must force a redraw sets sun.shadow.needsUpdate (pause.js gfxApply does).
 const SHADOW_HZ=60;let shadowT=-1e9;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
 function shadowTick(){const n=performance.now();if(n-shadowT>=1000/SHADOW_HZ-.5){shadowT=n;sun.shadow.needsUpdate=true}}
-function drawMain(){shadowTick();if(FX.on&&!FX.skip){try{FX.c.render();return}catch(e){FX.on=false}}ren.render(scene,cam)} // FX.skip: bloom turned off by the Low graphics setting (pause.js)
+function drawMain(){shadowTick();if(typeof whCull==='function')whCull(); /* warehouse racks nobody can see aren't drawn (warehouse.js) */if(FX.on&&!FX.skip){try{FX.c.render();return}catch(e){FX.on=false}}ren.render(scene,cam)} // FX.skip: bloom turned off by the Low graphics setting (pause.js)
 
 // ---------- materials ----------
 // brushed stainless: fine horizontal streaks and a few faint water spots
@@ -99,7 +99,8 @@ function curtainPost(p,x,z,ry,h){h=h||1.9;const g=new T.Group();g.position.set(x
 // wire-mesh safety fence from (x0,z0) to (x1,z1) in p's space: posts every 2.4 m at most, mesh between.
 // Justin (Dec 2026): thin, light mesh so you can clearly see the robot through it. o.yellow: yellow end posts and top
 // rail; o.h: height (the robot cells' walkway side is a low 1.1 m panel). Every fence line is logged in fenceLog (world
-// space) so a check can make sure no belt, rail or bottle runs through one. Callers add colliders.
+// space) so a check can make sure no belt, rail or bottle runs through one. Callers add colliders. o.p0: height the first
+// post starts at (a run that starts on another run's corner post: only the part above that post, never two in one spot).
 const fenceTex=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';for(let k=0;k<w;k+=16){g.fillRect(k,0,1,h);g.fillRect(0,k,w,1)}});
 fenceTex.wrapS=fenceTex.wrapT=T.RepeatWrapping;
 const fenceM=new T.MeshStandardMaterial({color:'#9aa3ab',alphaMap:fenceTex,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,metalness:.5,roughness:.5});
@@ -108,7 +109,7 @@ let fenceLog=[];
 function fence(p,x0,z0,x1,z1,o){o=o||{};const h=o.h||2.1,L=Math.hypot(x1-x0,z1-z0);if(L<.15)return;
  const n=Math.max(1,Math.ceil(L/2.4)),ang=Math.atan2(-(z1-z0),x1-x0),K=kit(p);
  p.updateMatrixWorld(true);const A=new T.Vector3(x0,0,z0).applyMatrix4(p.matrixWorld),B=new T.Vector3(x1,0,z1).applyMatrix4(p.matrixWorld);fenceLog.push({a:[A.x,A.z],b:[B.x,B.z],p});
- for(let k=0;k<=n;k++){const t=k/n,yel=o.yellow&&(k===0||k===n);K.box(.04,h,.04,yel?M.yel:fencePostM,x0+(x1-x0)*t,h/2,z0+(z1-z0)*t)}
+ for(let k=0;k<=n;k++){const t=k/n,yel=o.yellow&&(k===0||k===n);const b=k===0&&o.p0||0;K.box(.04,h-b,.04,yel?M.yel:fencePostM,x0+(x1-x0)*t,(h+b)/2,z0+(z1-z0)*t)}
  const pl=new T.PlaneGeometry(L/n-.05,h-.18),uv=pl.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*(L/n)/.2,uv.getY(k)*(h-.18)/.2);
  for(let k=0;k<n;k++){const t=(k+.5)/n,m=new T.Mesh(pl,fenceM);m.position.set(x0+(x1-x0)*t,.1+(h-.18)/2,z0+(z1-z0)*t);m.rotation.y=ang;p.add(m)}
  for(const y of[.08,h-.03]){const b=K.box(L,.025,.025,o.yellow&&y>1?M.yel:fencePostM,(x0+x1)/2,y,(z0+z1)/2);b.rotation.y=ang}}
@@ -233,7 +234,18 @@ function buildRackStacks(){
    q.setFromAxisAngle(Y,(w.ax?(w.inn>0?0:Math.PI):(w.inn>0?Math.PI/2:-Math.PI/2))+Math.PI); // necks (rack front, -z) toward the hall
    const n=Math.random()<.55?3:2;for(let k=0;k<n;k++)list.push(m4.compose(new T.Vector3(x,k*SH,z),q,one).clone());
    colliders.push({minx:x-hw+.25,maxx:x+hw-.25,minz:z-hd+.25,maxz:z+hd-.25})}}
- instRacks(world,list)}
+ instRacksCull(world,list)}
+// The same racks cut into 16 m patches, each its own instanced set that's skipped when it's off screen (r128 never culls
+// an InstancedMesh by itself, so every wall stack used to be drawn every frame, whichever way you looked).
+const RACK_CELL=16;
+function instRacksCull(p,list){const cells={};
+ list.forEach(m=>{const e=m.elements;(cells[Math.floor(e[12]/RACK_CELL)+','+Math.floor(e[14]/RACK_CELL)]||=[]).push(m)});
+ for(const k in cells){const s=instRacks(p,cells[k]),b=new T.Box3();cells[k].forEach(m=>b.expandByPoint(_rcV.setFromMatrixPosition(m)));instCull([s.shell,s.jugs,s.caps],b)}}
+const _rcV=new T.Vector3();
+// let the camera and the shadow light skip these instanced meshes when box b (the racks' floor points) is out of view.
+// Culling goes by the geometry's bounding sphere, so each mesh gets its own copy of the geometry (as buildForest does).
+function instCull(ms,b){const s=b.clone().expandByVector(_rcV.set(1.2,0,1.2));s.max.y+=RACK_H+.3;const sp=s.getBoundingSphere(new T.Sphere());
+ for(const m of ms){m.geometry=m.geometry.clone();m.geometry.boundingSphere=sp.clone();m.frustumCulled=true}}
 // a set of black racks full of blue jugs (front layer shown), instanced: list = one matrix per rack, in p's space.
 // ret: returns (see-through jugs, old blue caps) instead of full ones. Returns the three meshes (set .count to show fewer).
 const RACK_FRONT=rackSlots.filter(s=>s.elements[14]<0);

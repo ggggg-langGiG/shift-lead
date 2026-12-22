@@ -12,7 +12,7 @@
 // and the empty cap pallet swap with the pallet jack. No jams, trips or mini-games, and nothing they do is a write-up.
 // Both walk real paths round the machines (navPath: A* over a .5 m grid of the hall floor). The belt loop is closed, so
 // where they must cross a belt they step up over it.
-// Tunable numbers: SMOKE_T, SMOKE_CD, LUCK_T, LUCK_K, HELP_SCRAP, HELP_SBIN, HELP_V (config.js).
+// Tunable numbers: SMOKE_T, SMOKE_CD, LUCK_T, LUCK_K, HELP_V (config.js).
 
 // ---------- paths ----------
 const NAV={key:null,c:.5,x0:0,z0:0,W:0,H:0,cost:null};
@@ -148,7 +148,7 @@ function crewJobs(n){const cover=n.name==='coworker',J=[],add=(k,p,pri,act,look,
  // the lead is already carrying a box over, or the pallet is empty / being swapped
  if(pal&&hop&&R.boxes>0&&R.carry!=='caps'&&JK.ph==='idle'&&R.caps<(cover?35:HELP_CAPS))J.push(capsJob(n,R.caps<=15?0:2));
  // the helper swaps the empty pallet (pallet jack, jackTick)
- if(!cover&&JK.ph==='call'&&HALL.side)add('jack',HALL.side.inP,0,()=>{JK.ph='fetch';leave(n)},null,()=>JK.ph==='call');
+ if(!cover&&JK.ph==='call'&&HALL.side)add('jack',HALL.side.inP,JK.due?-1:0,()=>{JK.ph='fetch';leave(n)},null,()=>JK.ph==='call');
  if(cover){
   ST.forEach((s,i)=>{const st=R.st[i];
    if(st.state==='trip'||st.state==='jam'){const d=s.wash&&doses[0];add('fix'+i,d?[d.x,d.z]:stSpot(i),0,()=>autoFix(i,who(n)),i,()=>R.st[i].state!=='ok')}
@@ -160,28 +160,101 @@ function crewJobs(n){const cover=n.name==='coworker',J=[],add=(k,p,pri,act,look,
 const JOBTXT={spill:'picking up spilled jugs',scrap:'emptying the scrap-cap bins',sbin:'emptying the sniffer bin',rbin:'emptying the reject bucket',dose:'dosing the washer',caps:'getting caps',caps2:'loading the cap hopper',jack:'fetching the pallet jack',rej:'capping the reject lane'};
 const jobTxt=j=>JOBTXT[j.k]||(j.k.startsWith('fix')?'fixing the '+nm(+j.k.slice(3)).toLowerCase():j.k.startsWith('cal')?'on the '+nm(+j.k.slice(3)).toLowerCase():'');
 function goJob(n,j){n.job=j;n.path=crossPath(n.x,n.z,j.p[0],j.p[1]);n.k=0;n.st='walk'}
+// ---------- keeping clear of the lead ----------
+// The helper and the coworker walk round the lead instead of through him (npcTick calls npcWalk; walkStep itself is as it
+// was, so the lead's own scripted walks and the coworker coming to talk aren't touched). Within AV_SEE m of him, and only
+// if the way ahead comes closer than AV_R, they steer to the side with clear floor (never a machine, belt, wall or stair:
+// avPen); if neither side has room they stop short, look for another way round, and after AV_WAIT s squeeze past. A spot
+// he's standing on: they use the nearest clear spot beside him (avSpot). On the stairs, at the side door and while he
+// drives a forklift nothing changes. No random numbers here: far from the lead a run is exactly as before.
+const AV_R=.7,AV_SEE=2.4,AV_WAIT=2.2,AV_MAX=6,AV_BODY=.36;
+// how far a body at (x,z) is into something solid (0 = clear floor)
+function avPen(x,z){const b=HALL.pb;let m=Math.max(0,b.x0-x,x-b.x1,b.z0-z,z-b.z1);
+ const one=(c,r)=>{const dx=x-Math.max(c.minx,Math.min(x,c.maxx)),dz=z-Math.max(c.minz,Math.min(z,c.maxz));if(Math.abs(dx)<r&&Math.abs(dz)<r)m=Math.max(m,r-Math.hypot(dx,dz))};
+ for(const c of colliders)if(!c.walk&&!c.yb)one(c,AV_BODY);for(const c of conveyors)one(c,AV_BODY);
+ return m}
+// a straight walk from (x,z) along (ux,uz) for L m: clear floor (or at least no deeper than where it starts)
+function avFloor(x,z,ux,uz,L,ok){const p0=Math.max(avPen(x,z),ok||0)+1e-6,n=Math.max(1,Math.ceil(L/.12));for(let k=1;k<=n;k++)if(avPen(x+ux*L*k/n,z+uz*L*k/n)>p0)return false;return true}
+const avLine=(x,z,p)=>{const dx=p[0]-x,dz=p[1]-z,d=Math.hypot(dx,dz);return d<.05||avFloor(x,z,dx/d,dz/d,d,avPen(p[0],p[1]))} // (a work spot itself may be a touch closer to its machine);
+// ... and it stays AV_R clear of the lead (already closer than that: every step must take them away from him)
+function avLead(x,z,ux,uz,L){const d0=Math.hypot(P.x-x,P.z-z),n=Math.max(1,Math.ceil(L/.1));for(let k=1;k<=n;k++){const t=L*k/n;if(Math.hypot(P.x-x-ux*t,P.z-z-uz*t)<Math.min(AV_R,d0+.5*t)-1e-4)return false}return true}
+// is the lead someone to walk round right now?
+function avOn(n){if(typeof FK!=='undefined'&&FK.on)return false;if(Math.hypot(P.x-n.x,P.z-n.z)>AV_SEE||Math.abs(P.y-n.y)>1.2)return false;
+ const sd=HALL.side,b=HALL.pb;if(sd&&Math.hypot(n.x-sd.x,n.z-sd.z)<1.2)return false;
+ return n.x>b.x0&&n.x<b.x1&&n.z>b.z0&&n.z<b.z1&&!stairStep(n.x,n.z,n.hd)&&!onBelt(n.x,n.z)}
+// the lead is on (or right by) the spot p: the nearest clear spot beside him that can be reached on the floor, or null
+function avSpot(n,p){const a=n.avS;if(a&&a.p===p&&Math.hypot(P.x-a.lx,P.z-a.lz)<.12)return a.q;
+ let q=null,bd=1e9;for(let r=.1;r<=1.31;r+=.15)for(let k=0;k<16;k++){const x=p[0]+Math.cos(k*Math.PI/8)*r,z=p[1]+Math.sin(k*Math.PI/8)*r,d=r+.25*Math.hypot(x-n.x,z-n.z);
+  if(d<bd&&Math.hypot(P.x-x,P.z-z)>=AV_R+.03&&!avPen(x,z)&&avLine(x,z,p)){bd=d;q=[x,z]}}
+ n.avS={p,q,lx:P.x,lz:P.z};return q}
+// put floor points in front of path point k (back onto the way after stepping aside, or another way round the lead)
+function avSplice(n,np){if(np&&np.length>2)n.path=[...n.path.slice(0,n.k),...np.slice(1,-1),...n.path.slice(n.k)]}
+// another way to p with the floor round the lead closed off, if it isn't more than 14 m longer
+function avRound(n,p){const N=navGrid(),was=[];for(let k=0;k<N.cost.length;k++){if(!N.cost[k])continue;const q=navXZ(k);if(Math.hypot(q[0]-P.x,q[1]-P.z)<AV_R+.05){was.push([k,N.cost[k]]);N.cost[k]=0}}
+ let np=null;try{np=navPath(n.x,n.z,p[0],p[1],true)}finally{for(const [k,c] of was)N.cost[k]=c}
+ return np&&np.length>2&&pathLen(np)<Math.hypot(p[0]-n.x,p[1]-n.z)+14?np:null}
+// one step along the heading h (walkStep on a one-point path: stride, turning and height as always)
+function avStep(n,h,v,dt){const path=n.path,k=n.k,v0=n.v;n.path=[[n.x+Math.sin(h)*9,n.z+Math.cos(h)*9]];n.k=0;n.v=v;walkStep(n,dt);n.path=path;n.k=k;n.v=v0}
+function avHold(n,dt){const path=n.path;n.path=null;walkStep(n,dt);n.path=path}
+// walkStep for the crew: returns true at the end of the path; n.hold = standing (waiting for him to move)
+function npcWalk(n,dt){n.hold=false;
+ const p=n.path&&n.path[n.k],on=p&&p.length<3&&avOn(n);
+ if(n.avGo>0){n.avGo-=dt;if(!on||(n.avGo<=0&&Math.hypot(P.x-n.x,P.z-n.z)>AV_R))n.avGo=0;else n.avGo=Math.max(n.avGo,.01);return walkStep(n,dt)} // squeezing past
+ if(!on){if(n.avT||n.avD){n.avT=n.avB=0;avBack(n)}return walkStep(n,dt)}
+ // the point they're heading for, or a clear spot beside the lead if he's in the way of it
+ const taken=Math.hypot(P.x-p[0],P.z-p[1])<AV_R,q=taken?avSpot(n,p):p,t=q||p,dx=t[0]-n.x,dz=t[1]-n.z,d=Math.hypot(dx,dz);
+ if(q&&taken&&d<.12){n.k++;n.avD=1;return n.k>=n.path.length}
+ const h=Math.atan2(dx,dz);
+ if(q&&!taken&&avLead(n.x,n.z,Math.sin(h),Math.cos(h),Math.min(d,AV_SEE))){if(!n.avD||avLine(n.x,n.z,p)){n.avD=0;n.avT=Math.max(0,(n.avT||0)-dt);n.avB=0;return walkStep(n,dt)}avBack(n);return walkStep(n,dt)}
+ // steer: the smallest turn either way that is clear of him and of everything solid (keeping to the side once chosen)
+ const dl=Math.hypot(P.x-n.x,P.z-n.z),near=dl<AV_R,lh=Math.atan2(P.x-n.x,P.z-n.z);
+ const room=s=>!avPen(P.x+Math.sin(lh+s*Math.PI/2)*(AV_R+.03),P.z+Math.cos(lh+s*Math.PI/2)*(AV_R+.03)); // is there a way past him on that side?
+ let best=null,bc=1e9;
+ if(q)for(const s of[1,-1]){if(!near&&!taken&&!room(s))continue;
+  for(let a=0;a<=(near?180:105);a+=7.5){const c=a+(n.avD&&n.avD!==s?45:0);if(c>=bc)break;const g=h+s*a*Math.PI/180,ux=Math.sin(g),uz=Math.cos(g),L=Math.min(d,near?.35:.9);
+   if(avLead(n.x,n.z,ux,uz,Math.min(d,near?.35:1.4))&&avFloor(n.x,n.z,ux,uz,L)){bc=c;best=[g,s,a];break}}}
+ n.avT=(n.avT||0)+dt;
+ if(best&&n.avT<AV_MAX){n.avD=best[1];n.avB=0;avStep(n,best[0],Math.min(n.v,d/dt),dt);return false}
+ // no room either side: walk up to him and stop short, try another way round, then squeeze past
+ n.avB=(n.avB||0)+dt;n.avD=n.avD||1;
+ if(n.avB>=AV_WAIT||n.avT>=AV_MAX){n.avB=n.avT=0;n.avS=null;avBack(n);n.avGo=1.2;return walkStep(n,dt)}
+ if(n.avB>.6&&n.avB-dt<=.6){const np=avRound(n,p);if(np){avSplice(n,np);n.avB=0}}
+ const ux=Math.sin(h),uz=Math.cos(h);
+ if(avLead(n.x,n.z,ux,uz,.25)&&avFloor(n.x,n.z,ux,uz,.25)){avStep(n,h,Math.min(n.v,d/dt),dt);return false}
+ n.hd=lh;n.hold=true;if(!npcShift(n,dt))avHold(n,dt);else n.hold=false;return false}
+// done stepping aside: if the straight line to the next point isn't clear floor from here, walk round to it
+function avBack(n){n.avD=0;const p=n.path&&n.path[n.k];if(p&&p.length<3&&!avLine(n.x,n.z,p)&&inHall(p[0],p[1]))avSplice(n,navPath(n.x,n.z,p[0],p[1],true))}
+// standing (idle, working, waiting) with the lead right on top of them: step away from him onto clear floor. true = moving
+// (a little sooner if he's walking at them)
+function npcShift(n,dt){const d=Math.hypot(P.x-n.x,P.z-n.z);
+ const vx=(P.x-n.avX)/dt,vz=(P.z-n.avZ)/dt,cl=d>.02&&(vx*(n.x-P.x)+vz*(n.z-P.z))/d>1&&Math.hypot(vx,vz)<20?.35:0;n.avX=P.x;n.avZ=P.z; // cl: closing in (a jump, e.g. loading a slot, doesn't count)
+ if(d>=(n.avM?AV_R+.04:AV_R-.08)+cl||!avOn(n)){n.avM=0;return false}
+ const h=d>.02?Math.atan2(n.x-P.x,n.z-P.z):n.face+Math.PI;
+ for(let a=0;a<=90;a+=15)for(const s of a?[1,-1]:[1]){const g=h+s*a*Math.PI/180;
+  if(avLead(n.x,n.z,Math.sin(g),Math.cos(g),.3)&&avFloor(n.x,n.z,Math.sin(g),Math.cos(g),.3)){n.avM=1;avStep(n,g,3.4,dt);return true}}
+ n.avM=0;return false}
 // one worker's step: take the next job, walk there, work at it a moment (WORK_T), do it; with nothing to do, wander a bit
 const WORK_T=1.6;
 function npcTick(n,dt){
  if(n.st==='jack')return; // bringing a new cap pallet (jackTick poses them)
  if(n.st==='off'){n.m.visible=false;return}
  n.m.visible=true;let mode='stand';
- if(n.st==='leave'){if(walkStep(n,dt)){n.st='off';n.m.visible=false;return}mode='walk'}
+ if(n.st==='leave'){if(npcWalk(n,dt)){n.st='off';n.m.visible=false;return}mode=n.hold?'stand':'walk'}
  else if(n.st==='walk'){
   if(n.job&&!n.job.ok()){n.job=null;n.st='idle';n.carry=0}
-  else if(walkStep(n,dt)){n.st='work';n.wt=0;if(n.job&&n.job.look!=null){const o=stObj[n.job.look];if(o)faceTo(n,o.cx,o.cz)}}
-  else mode='walk'}
+  else if(npcWalk(n,dt)){n.st='work';n.wt=0;if(n.job&&n.job.look!=null){const o=stObj[n.job.look];if(o)faceTo(n,o.cx,o.cz)}}
+  else mode=n.hold?'stand':'walk'}
  else if(n.st==='work'){const j0=n.job;
   // a job with a start (the cap box: takes it off the pallet) runs it as the work begins; false = nothing to do after all
   if(j0&&j0.start&&!j0.started){j0.started=1;if(j0.start()===false){n.job=null;n.st='idle';n.idle=.5;n.g=null}}
-  if(n.st==='work'){n.wt+=dt;walkStep(n,dt);mode=j0&&j0.anim&&n.g?'box':'work';
+  if(n.st==='work'){n.wt+=dt;const mv=!n.g&&npcShift(n,dt);if(mv){if(j0&&j0.look!=null){const o=stObj[j0.look];if(o)faceTo(n,o.cx,o.cz)}}else npcWalk(n,dt);mode=mv?'walk':j0&&j0.anim&&n.g?'box':'work';
    if(n.wt>=(j0&&j0.dur?j0.dur:WORK_T*(j0&&j0.k.startsWith('fix')?1.6:1))){const j=n.job;n.job=null;n.st='idle';n.idle=1.5+Math.random()*2;n.g=null;
     const next=j&&j.ok()?j.act():null;if(next)goJob(n,next)}}}
  else if(n.st==='idle'||n.st==='roam'){
   const j=crewJobs(n)[0];
   if(j)goJob(n,j);
-  else if(n.st==='roam'){if(walkStep(n,dt))n.st='idle';else mode='walk'}
-  else{walkStep(n,dt);n.idle-=dt;if(n.idle<=0){const c=loopCentre(),p=[wx(c[0])+(Math.random()*2-1)*5,wz(c[1])+(Math.random()*2-1)*4];n.path=crossPath(n.x,n.z,p[0],p[1]);n.k=0;n.st='roam';n.idle=6+Math.random()*8}}}
+  else if(n.st==='roam'){if(npcWalk(n,dt))n.st='idle';else mode=n.hold?'stand':'walk'}
+  else{if(npcShift(n,dt))mode='walk';else npcWalk(n,dt);n.idle-=dt;if(n.idle<=0){const c=loopCentre(),p=[wx(c[0])+(Math.random()*2-1)*5,wz(c[1])+(Math.random()*2-1)*4];n.path=crossPath(n.x,n.z,p[0],p[1]);n.k=0;n.st='roam';n.idle=6+Math.random()*8}}}
  if(mode==='box'&&!n.g)mode='stand';
  if(mode==='box'){poseMan(n.m,n,'stand');boxPose(n.m,n.g,dt)}else poseMan(n.m,n,mode);
  // name tag: who they are and what they're on; fades in near the lead like the machines' tags
@@ -199,7 +272,14 @@ function enterTo(n,x,z,near){const sd=HALL.side;let path;
  else{const c=loopCentre();path=[[wx(c[0]),wz(c[1])],[x,z]]}
  Object.assign(n,{x:path[0][0],z:path[0][1],y:0,path,k:1,walk:0,job:null,carry:0,st:'walk',say:''});
  n.face=n.hd=path.length>1?Math.atan2(path[1][0]-path[0][0],path[1][1]-path[0][1]):0;n.m.visible=true}
-function leave(n){const sd=HALL.side;n.job=null;n.carry=0;
+// a worker stopped with a cap box in their arms (the coworker as your break ends, a layout change): the box goes back on
+// the pallet. Already in the air over the hopper: it counts as loaded. The pallet being swapped (jackTick): nothing to
+// put it back on, and a full one is on its way; still waiting for the jack: the box is on it again, so no swap yet.
+function boxBack(n){const g=n.g,c=n.carry;n.carry=0;n.g=null;if(!(c>0)||!R||!running)return;
+ if(g&&g.k==='load'&&g.t>=BOX_LOAD*.55){R.caps=100;return} // (.55: where boxPose lets go of it, player.js)
+ if(!/^(idle|wait|call|out2)$/.test(JK.ph))return;
+ R.boxes=Math.min(PAL_N,R.boxes+1);if(JK.ph==='wait'||JK.ph==='call')JK.ph='idle'}
+function leave(n){const sd=HALL.side;n.job=null;boxBack(n);
  if(!sd){n.st='off';return}
  n.path=[...crossPath(n.x,n.z,sd.inP[0],sd.inP[1]),...doorIn(sd).reverse().slice(0,-1),sd.P2(sd.T1+1.5,-1.5)];n.k=0;n.st='leave'}
 
@@ -218,7 +298,7 @@ function leave(n){const sd=HALL.side;n.job=null;n.carry=0;
 // shown (radio line). The lead and the crew don't block it (it drives through people).
 // State JK: ph idle / wait / call (helper asked) / fetch (helper walking out) / drive / lift / back / swap; JK.full = the
 // pallet riding on it is the new full one (render.js shows its boxes).
-const JACK_WAIT=5,JACK_SWAP=2,JACK_V=2.2,JACK_TURN=1.6,JACK_CLR=1.05,JACK_LIFT=.07;
+const JACK_WAIT=5,JACK_SWAP=2,JACK_V=2.2,JACK_TURN=1.6,JACK_CLR=1.05,JACK_LIFT=.07,JACK_LATE=90;
 const JK={ph:'idle',t:0,full:false,x:0,z:0,h:0,legs:null,li:0,k:0,load:false,roff:0,n:null,hired:false,mv:0,
  m:jackModel(),key:null};
 function jackModel(){const g=new T.Group(),Y=mat('#f0a21a',{roughness:.5,metalness:.1}),K=mat('#1d1f22',{roughness:.7}),D=mat('#3a3e44',{roughness:.6,metalness:.3});
@@ -301,7 +381,18 @@ function jackPose(dt){const n=JK.n;if(!n)return;const fx=Math.sin(JK.h),fz=Math.
  poseMan(n.m,n,JK.mv?'walk':'stand');JK.m.updateMatrixWorld(true);
  // (he faces the way the jack does, so the grip on the jack's -x side is the hand on his own -x side)
  for(const [k,s] of[[0,-1],[1,1]])handIK(n.m,armSide(n.m,s),JK.m.userData.grip[k].getWorldPosition(new T.Vector3()),1)
+ n.m.userData.grips=JK.m; // a loaded model: people.js closes his hands on the grips after his pose is worked out (jackHands)
  if(n.say!=='jack'){n.say='jack';setLabel(n.lab,'Helper','bringing a new cap pallet',n.vest)}fadeTag(n.lab,Math.hypot(P.x-n.x,P.z-n.z)-.5,dt)}
+// the loaded model's hands on the tiller's grips: palms over the bar, fingers round it, in line with the forearms
+// (the rig's arms only bring his wrists near it: the hands hung open under the bar, 6-24 cm off). scene.js gripHand.
+const JKH={dir:new T.Vector3(0,-.6,.8),up:new T.Vector3(0,.8,.6),palm:.09,lift:.04}; // in the jack's own directions; wrist to bar, bones over the bar
+function jackHands(r,j){if((r.position.x-cam.position.x)**2+(r.position.z-cam.position.z)**2>1600)return;
+ const G=r.userData.glb,H=G.hk||(G.hk=drvBones({sc:r}));if(!H.s.length)return;
+ for(const e of H.all)e.q.copy(e.o.quaternion);H.on=true;r.updateMatrixWorld(true);j.updateMatrixWorld(true);
+ for(const h of H.s){const g=j.userData.grip[h.sx<0?0:1],w=j.worldToLocal(g.getWorldPosition(new T.Vector3())).addScaledVector(JKH.dir,-JKH.palm).addScaledVector(JKH.up,JKH.lift);
+  gripHand(h,j,j.localToWorld(w),JKH.dir,JKH.up)}}
+// the jack and him at the door as they come into view (not for a frame where they were last)
+function jackShow(){JK.mv=0;JK.m.position.set(JK.x,0,JK.z);JK.m.rotation.y=JK.h;jackPose(0)}
 function jackTick(dt){if(!R)return;const pal=prop('caps');
  if(JK.ph==='idle'){if(R.boxes<=0&&pal&&!(P.grab&&P.grab.k==='take')){JK.ph='wait';JK.t=JACK_WAIT}return}
  if(!pal){jackReset();return}
@@ -311,18 +402,21 @@ function jackTick(dt){if(!R)return;const pal=prop('caps');
   JK.plan=jackPlan();if(!JK.plan){offscreen();return}
   // the helper on the floor takes it as a job (he finishes what he's on first); not hired: he comes in just for this
   JK.hired=!!S.upg.helper&&n.st!=='off'&&n.st!=='leave';
-  if(JK.hired){JK.ph='call';JK.t=25}else{JK.ph='out';JK.t=.3}return}
- if(JK.ph==='call'){JK.t-=dt;if(JK.t<=0){JK.hired=false;if(n.job&&n.job.k==='jack'){n.job=null}JK.ph='out';JK.t=.3}return} // he never got to it: someone else's turn
- if(JK.ph==='fetch'){if(n.st==='off'){JK.ph='out';JK.t=1.2}else if(n.st!=='leave'){JK.ph='out';JK.t=.3}return}
+  if(JK.hired){JK.ph='call';JK.t=25;JK.due=0}else{JK.ph='out';JK.t=.3}return}
+ // not out of the door after 25 s: the jack waits for him (it used to start without him, and he jumped across the hall
+ // onto it). JK.due: it's his next job, before any overflowing bin (crewJobs). Still nothing JACK_LATE s later: the pallet
+ // comes without the jack being shown, so the swap always gets done
+ if(JK.ph==='call'){JK.t-=dt;if(JK.t<=0){if(n.st==='off'){JK.ph='out';JK.t=1.2}else if(!JK.due){JK.due=1;JK.t=JACK_LATE}else offscreen()}return}
+ if(JK.ph==='fetch'){if(n.st==='off'){JK.ph='out';JK.t=1.2}else if(n.st!=='leave')leave(n);return}
  const pl=JK.plan;
  if(JK.ph==='out'){JK.t-=dt;if(JK.t>0)return;
   // in with the empty jack: forks first through the door, to the pallet, forks under it
   JK.n=n;n.st='jack';n.job=null;n.carry=0;n.g=null;n.m.visible=true;JK.bh=jackBehind(n.m);
-  JK.x=pl.inn[0][0];JK.z=pl.inn[0][1];JK.h=Math.atan2(pl.inn[1][0]-JK.x,pl.inn[1][1]-JK.z);JK.m.visible=true;JK.m.userData.fork.position.y=0;
+  JK.x=pl.inn[0][0];JK.z=pl.inn[0][1];JK.h=Math.atan2(pl.inn[1][0]-JK.x,pl.inn[1][1]-JK.z);JK.m.visible=true;JK.m.userData.fork.position.y=0;jackShow();
   jackGo([{pts:pl.inn.slice(1)},{pts:[pl.Pp]}],'in1');return}
  if(JK.ph==='swap'){JK.t-=dt;if(JK.t>0)return;
   JK.full=true;pal.g.visible=true;JK.m.visible=true;n.m.visible=true;
-  JK.x=pl.inn[0][0];JK.z=pl.inn[0][1];JK.h=Math.atan2(pl.inn[1][0]-JK.x,pl.inn[1][1]-JK.z);
+  JK.x=pl.inn[0][0];JK.z=pl.inn[0][1];JK.h=Math.atan2(pl.inn[1][0]-JK.x,pl.inn[1][1]-JK.z);jackShow();
   jackGo([{pts:pl.inn.slice(1)},{pts:[pl.Pp]}],'in2');return}
  const fk=JK.m.userData.fork;
  if(JK.ph==='lift'||JK.ph==='drop'){JK.t+=dt;const e=Math.min(1,JK.t/.7),y=JK.ph==='lift'?e*JACK_LIFT:(1-e)*JACK_LIFT;fk.position.y=y;JK.mv=0;
@@ -340,7 +434,8 @@ function jackTick(dt){if(!R)return;const pal=prop('caps');
  else if(JK.ph==='in2'){JK.ph='drop';JK.t=0}
  else if(JK.ph==='out1'){JK.ph='swap';JK.t=JACK_SWAP;JK.m.visible=false;pal.g.visible=false;n.m.visible=false} // outside: empty pallet off, full one on
  else if(JK.ph==='out2'){JK.m.visible=false;JK.ph='idle';JK.legs=null;fk.position.y=0;
-  if(JK.hired&&S.upg.helper){const c=loopCentre();n.st='off';enterTo(n,wx(c[0]),wz(c[1]));n.v=HELP_V}else{n.st='off';n.m.visible=false}JK.n=null}}
+  if(JK.hired&&S.upg.helper&&inHall(n.x,n.z)){n.st='idle';n.idle=.5;n.path=null;n.job=null;n.v=HELP_V} // (the jack is out, he's just inside the door: back to work from there)
+  else if(JK.hired&&S.upg.helper){const c=loopCentre();n.st='off';enterTo(n,wx(c[0]),wz(c[1]));n.v=HELP_V}else{n.st='off';n.m.visible=false}JK.n=null}}
 
 // ---------- smoke break props: cigarette, pack, lighter flame, smoke, speech bubbles ----------
 const SMK={parts:[],bub:[]};
@@ -542,7 +637,7 @@ function seqCam(s,dt){const sd=HALL.side,st=s.seq[Math.min(s.si,s.seq.length-1)]
 // door (cam pointing away from the wall). Back inside, normal control.
 function smokeYawClamp(){const s=R&&R.smk,sd=HALL.side;if(!s||!sd)return;
  if((P.x-sd.x)*sd.n[0]+(P.z-sd.z)*sd.n[1]>-.3)return; // inside, or still in the doorway
- const st=s.seq&&(s.ph==='out'||s.ph==='back')?s.seq[Math.min(s.si,s.seq.length-1)]:null;if(st&&st.cam&&st.cam[1]<0)return;
+ const st=s.seq&&(s.ph==='out'||s.ph==='back')?s.seq[Math.min(s.si,s.seq.length-1)]:null;if(st&&(st.cam&&st.cam[1]<0||st.cut&&!st.cutDone))return; // (or about to cut: seqCam does it next frame; clamping first flashed a third view for one frame)
  // leaning on the wall (Justin, Dec 19 2026): locked to SMOKE_CONE either side of straight out in front of the lead, so
  // the camera stays well out in the yard and never comes near the wall (eased in by the swing in smokeTick first)
  if(s.ph==='smoke'&&s.t<1.6)return;
@@ -618,9 +713,10 @@ function smokeTick(dt){const s=R.smk,cw=CREW.cw,sd=HALL.side,u=player.userData;s
 // ---------- every frame (main.js loop, while the shift runs) ----------
 function crewTick(dt){
  if(!R)return;
- if(CREW.R!==R||CREW.world!==world){ // a new shift, or the layout was rebuilt: start the crew over
-  const fresh=CREW.R!==R;CREW.R=R;CREW.world=world;smokeAbort();resetArms();CREW.cw.st='off';CREW.cw.m.visible=false;CREW.cw.job=null;
+ if(CREW.R!==R||CREW.world!==world){ // a new shift, or the layout was rebuilt: start the crew over (a break cut short by a layout change isn't counted)
+  const fresh=CREW.R!==R;CREW.R=R;CREW.world=world;if(!fresh&&R.smk)R.breaks--;smokeAbort();resetArms();CREW.cw.st='off';CREW.cw.m.visible=false;CREW.cw.job=null;
   jackReset(); // (the cap pallet back home, any pallet jack run dropped; a new shift has a full pallet)
+  for(const n of[CREW.cw,CREW.hp]){if(fresh)n.carry=0;boxBack(n)} // (a cap box they were carrying: back on the pallet)
   CREW.hp.st='off';CREW.hp.job=null;CREW.hp.m.visible=false;
   // the helper walks in through the side door at clock-in; after a layout change they just stand near the middle
   if(S.upg.helper){const c=loopCentre();navGrid();if(fresh)enterTo(CREW.hp,wx(c[0]),wz(c[1]));else{const k=navFree(navCell(wx(c[0]),wz(c[1])),true),p=k>=0?navXZ(k):[wx(c[0]),wz(c[1])];Object.assign(CREW.hp,{x:p[0],z:p[1],y:0,st:'idle',idle:1,path:null})}CREW.hp.v=HELP_V}}

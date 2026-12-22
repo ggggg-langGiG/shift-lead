@@ -39,7 +39,7 @@ function mgClear(){
 function mgBuild(){
  mgClear();
  mgScene.background=null;mgScene.fog=null;
- mgCam.clearViewOffset();$('mgGo').hidden=true; // (mg-slots.js shifts the view and shows its green button; every other close-up starts clean)
+ mgCam.clearViewOffset();MG.fit=0;$('mgGo').hidden=true; // (mg-slots.js shifts the view and shows its green button; every other close-up starts clean)
  mgCam.aspect=stage.clientWidth/stage.clientHeight;mgCam.updateProjectionMatrix();
  MG.game=MG.def.start({scene:mgScene,cam:mgCam,i:MG.i});
  MG.view=true;document.body.classList.add('inMG');mgPanel()} // inMG: the HUD drops its dark backdrops (style.css)
@@ -81,7 +81,19 @@ function mgUpdate(dt){
  if(MG.view&&MG.game)MG.def.update(MG.game,dt);
 }
 // close-ups draw straight to the screen without the floor's filmic tone mapping (parts.js), so they look as designed
-function mgRender(){mgCam.aspect=stage.clientWidth/stage.clientHeight;mgCam.updateProjectionMatrix();const tmp=ren.toneMapping;ren.toneMapping=T.NoToneMapping;ren.render(mgScene,mgCam);ren.toneMapping=tmp}
+// Short phone screens only (touch mode, 520 px or less tall): shrink / lift the picture so the working part of the close-up
+// sits above the panel, the way mg-slots.js fitView does for the 12 slots. [top y,z, bottom y,z] in each close-up's scene.
+const MGFIT={decap:[1.95,0,0,.36],vis:[1.18,0,-.06,.4],chem:[2.72,0,0,.5],rej:[1.02,0,0,.8],baler:[1.75,.2,-.05,.6],motor:[.95,0,-.62,.3]};
+function mgFit(){
+ const k0=MGFIT[Object.keys(MGFIT).find(k=>MINI[k]===MG.def)],pn=$('mg');if(!k0)return;
+ if(!TCH.on||innerHeight>520){if(MG.fit){MG.fit=0;mgCam.clearViewOffset()}return}
+ const W=stage.clientWidth,H=stage.clientHeight,pt=pn.hidden?H:pn.offsetTop;
+ if(MG.phase!=='result'&&MG.phase!=='out')MG.fit=Math.min(MG.fit||H,pt); // the tallest panel so far: the picture doesn't jump when a message line comes and goes
+ mgCam.clearViewOffset();mgCam.updateMatrixWorld();
+ const py=(y,z)=>(1-new T.Vector3(mgCam.position.x,y,z).project(mgCam).y)/2*H,yt=py(k0[0],k0[1]),yb=py(k0[2],k0[3]),m=6,hf=MG.fit||H;
+ const k=Math.min(1,Math.max(.3,(hf-2*m)/(yb-yt)));
+ mgCam.setViewOffset(W*k,H*k,(W*k-W)/2,(yt+yb)/2*k-hf/2,W,H)}
+function mgRender(){mgCam.aspect=stage.clientWidth/stage.clientHeight;mgCam.updateProjectionMatrix();mgFit();const tmp=ren.toneMapping;ren.toneMapping=T.NoToneMapping;ren.render(mgScene,mgCam);ren.toneMapping=tmp}
 function mgPanel(){
  const el=$('mg');el.hidden=false;
  if(MG.phase==='result'&&MG.result){const r=MG.result;
@@ -110,5 +122,10 @@ function mgMove(e){const d=MG.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clie
 function mgUp(e){const d=MG.drag;if(!d)return;MG.drag=null;if(!d.moved)mgClick(e)}
 function mgClick(e){if(MG.phase==='result'){MG.t=MG_RESULT;return}if(MG.phase!=='play'||!MG.game)return;
  const r=cv.getBoundingClientRect();mgV.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);mgRay.setFromCamera(mgV,mgCam);
- const h=mgRay.intersectObjects(mgScene.children,true).find(x=>x.object.isMesh);
+ let h=mgRay.intersectObjects(mgScene.children,true).find(x=>x.object.isMesh);
+ // short phone screens, conveyor motor: a finger is fatter than a bolt or the reset button, so a near miss (14 px) counts
+ if(MG.fit&&MG.def===MINI.motor){const small=q=>q&&(q.object.userData.bolt||['reset','debris','coupling','spare','broken'].includes(q.object.userData.part));
+  for(let n=0;n<16&&!small(h);n++){const a=n*Math.PI/4,d=n<8?7:14;
+   mgV.set((e.clientX+Math.cos(a)*d-r.left)/r.width*2-1,-((e.clientY+Math.sin(a)*d-r.top)/r.height)*2+1);mgRay.setFromCamera(mgV,mgCam);
+   const q=mgRay.intersectObjects(mgScene.children,true).find(x=>x.object.isMesh);if(small(q))h=q}}
  if(h){MG.def.click(MG.game,h.object);mgPanel()}}

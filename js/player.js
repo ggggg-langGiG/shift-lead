@@ -10,8 +10,15 @@ const inBox=(x,z,c,r)=>{const dx=x-Math.max(c.minx,Math.min(x,c.maxx)),dz=z-Math
 // footprints would be colliders marked walk (the lead walks on them: surfAt), handrails only solid at their height (yb).
 const solidFor=(c,y)=>!c.walk&&(!c.yb||(y>=c.yb[0]&&y<=c.yb[1]));
 const STEP=.5; // the highest step the lead walks up onto (a stair tread is .21)
+// Forklifts are solid too (Justin, Dec 22 2026): TKB = the boxes (warehouse.js whSolids) of the trucks near him, turned with
+// the truck, filled by movePlayer for its own frame only (empty anywhere else, so nothing else that asks hits() sees them).
+let TKB=[];
+// the nearest point of a turned box to (x,z): [offset x, offset z] from it to (x,z), 0,0 when inside
+function boxOff(b,x,z){const dx=x-b.c[0],dz=z-b.c[1],a=dx*b.u[0]+dz*b.u[1],l=dx*b.u[1]-dz*b.u[0],oa=a-Math.max(-b.hl,Math.min(b.hl,a)),ol=l-Math.max(-b.hw,Math.min(b.hw,l));
+ return [oa*b.u[0]+ol*b.u[1],oa*b.u[1]-ol*b.u[0]]}
 function hits(x,z,y){
  for(const c of colliders)if(solidFor(c,y)&&inBox(x,z,c,PR))return true;
+ for(const b of TKB){const o=boxOff(b,x,z);if(o[0]*o[0]+o[1]*o[1]<PR*PR)return true}
  if(y<.9)for(const c of conveyors)if(inBox(x,z,c,PR))return true;
  if(walks.length&&surfMax(x,z,.3)>y+STEP)return true; // the side of a platform or a stair: too high to step onto
  return !walkIn(x,z)} // inside the walls, and out of the forklift lane (whbuild.js: the factory, the warehouse and the doorway between)
@@ -24,9 +31,44 @@ function pushOut(x,z,y){
    else{const l=x-c.minx,rr=c.maxx-x,u=z-c.minz,dd=c.maxz-z,m=Math.min(l,rr,u,dd); // centre inside: nearest face
     if(m===l)x=c.minx-PR-1e-3;else if(m===rr)x=c.maxx+PR+1e-3;else if(m===u)z=c.minz-PR-1e-3;else z=c.maxz+PR+1e-3}};
   colliders.forEach(c=>{if(solidFor(c,y))one(c)});if(y<.9)conveyors.forEach(one);
+  for(const b of TKB){const o=boxOff(b,x,z),d2=o[0]*o[0]+o[1]*o[1];if(d2>=PR*PR)continue;hit=true; // a forklift, from any angle
+   if(d2>1e-8){const d=Math.sqrt(d2),p=PR-d+1e-3;x+=o[0]/d*p;z+=o[1]/d*p}
+   else{const dx=x-b.c[0],dz=z-b.c[1],a=dx*b.u[0]+dz*b.u[1],l=dx*b.u[1]-dz*b.u[0],ea=b.hl-Math.abs(a),el=b.hw-Math.abs(l); // middle inside: out of the nearest side
+    if(ea<el){const q=(a<0?-1:1)*(ea+PR+1e-3);x+=q*b.u[0];z+=q*b.u[1]}else{const q=(l<0?-1:1)*(el+PR+1e-3);x+=q*b.u[1];z-=q*b.u[0]}}}
   [x,z]=walkClamp(x,z); // nearest walkable spot (whbuild.js): slides along the walls and into the warehouse doorway
   if(!hit)break}
  return [x,z]}
+// Landing right beside a belt (after a hop) can leave the lead overlapping its edge by more than one step's push, or in a
+// gap narrower than he is: every normal move is refused there and he used to stand frozen until Space (Dec 22 2026 audit).
+// overlap: how deep the round body is in the worst of these boxes (0 = clear, PR = his middle is at a box's edge).
+function overlap(x,z,cs){let m=0;for(const c of cs){if(c.u){const o=boxOff(c,x,z),d=PR-Math.hypot(o[0],o[1]);if(d>m)m=d;continue} /* (a forklift) */const dx=x-Math.max(c.minx,Math.min(x,c.maxx)),dz=z-Math.max(c.minz,Math.min(z,c.maxz)),d=PR-Math.sqrt(dx*dx+dz*dz);if(d>m)m=d}return m}
+// Only for a lead who is already overlapping and whose normal move was refused: his own step toward (nx,nz) (or its x / z
+// part) if that takes him no deeper, plus a gentle slide (OUT_V m/s) toward the nearest clear floor. Every bit of it only
+// ever lessens the overlap, so his middle never enters a belt, machine or wall. Returns the new spot, or null (not stuck).
+const OUT_V=3,OUT_R=1.2;
+function unstick(x,z,nx,nz,y,dt){
+ const M=OUT_R+PR+.6,near=c=>x+M>c.minx&&x-M<c.maxx&&z+M>c.minz&&z-M<c.maxz; // only the boxes round him: this can run every frame he pushes into a corner
+ const cs=colliders.filter(c=>solidFor(c,y)&&near(c));if(y<.9)cs.push(...conveyors.filter(near));cs.push(...TKB);
+ let m=overlap(x,z,cs);if(m<=0||!walkIn(x,z))return null;
+ const ok=(a,b)=>walkIn(a,b)&&overlap(a,b,cs)<=m+1e-6;
+ for(const [a,b] of[[nx,nz],[nx,z],[x,nz]])if((a!==x||b!==z)&&ok(a,b)&&overlap((x+a)/2,(z+b)/2,cs)<PR){x=a;z=b;m=overlap(x,z,cs);break}
+ if(m<=0)return [x,z];
+ for(let r=.05;r<=OUT_R;r+=.05)for(let k=0;k<24;k++){const ux=Math.cos(k*Math.PI/12),uz=Math.sin(k*Math.PI/12),a=x+ux*r,b=z+uz*r;
+  if(overlap(a,b,cs)>0||!walkIn(a,b))continue;const s=Math.min(r,OUT_V*dt); // nearest clear floor that way: one small step, if it's a way out
+  if(ok(x+ux*s,z+uz*s))return [x+ux*s,z+uz*s]}
+ return [x,z]}
+// Never penned in by forklifts: they stop for him (warehouse.js whLeadAhead / whTouch) and wait until he moves, so if he's
+// ever boxed in between them and a wall or shelf with no way out, he may walk through them until he's clear (P.tkOff).
+// penned: no walkable way from (x,z) to PEN_R m away; a .1 m flood, run only once he's pushed against something for PEN_T s.
+const PEN_R=2.4,PEN_T=.6,PEN_OFF=.6;
+function penned(x,z,y){const M=PEN_R+PR+.2,near=c=>x+M>c.minx&&x-M<c.maxx&&z+M>c.minz&&z-M<c.maxz,cs=colliders.filter(c=>solidFor(c,y)&&near(c));
+ if(y<.9)cs.push(...conveyors.filter(near));
+ const N=Math.ceil(PEN_R/.1),W=2*N+1,shut=list=>{const seen=new Uint8Array(W*W),q=[[0,0]];seen[N*W+N]=1;
+  while(q.length){const [i,j]=q.pop();if(Math.hypot(i,j)*.1>=PEN_R-.1)return false;
+   for(const [a,b] of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(Math.abs(a)>N||Math.abs(b)>N)continue;const k=(a+N)*W+b+N;if(seen[k])continue;seen[k]=1;
+    const X=x+a*.1,Z=z+b*.1;if(walkIn(X,Z)&&overlap(X,Z,list)<.06)q.push([a,b])}}
+  return true};
+ return shut(cs.concat(TKB))&&!shut(cs)} // (a nook that's shut without them isn't their doing)
 const onBelt=(x,z)=>conveyors.some(c=>x>c.minx&&x<c.maxx&&z>c.minz&&z<c.maxz);
 function placePlayer(x,z,keep){if(P.grab)boxEnd();P.vault=null;P.press=null;P.sj=null;if(P.climb){P.climb=null;P.y=0;keep=false} // a vault never carries over into a new layout
  if(keep&&!hits(P.x,P.z,P.y))return;
@@ -49,7 +91,7 @@ document.addEventListener('mousemove',e=>{if(C.lock&&!(typeof RW!=='undefined'&&
 const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();
  if(['w','a','s','d',' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k)&&stage.contains(document.activeElement))e.preventDefault();
- if(k==='p'&&!e.repeat&&!MG.on&&e.target.tagName!=='INPUT'){togglePanels();return} // P works even after clicking a panel button
+ if(k==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!MG.on&&!TITLE.on&&!INTRO.on&&e.target.tagName!=='INPUT'){togglePanels();return} // P works even after clicking a panel button
  if(k==='m'&&!e.repeat&&e.target.tagName!=='INPUT'){toggleMute();return}                // M: mute music and chimes (audio.js)
  if(k==='escape'&&MG.on&&!e.repeat){mgLeave();return} // Esc: leave a close-up without finishing (minigame.js)
  if(!stage.contains(document.activeElement)&&document.activeElement!==document.body)return;
@@ -136,7 +178,6 @@ const onSt=(x,z,st)=>{const [lx,lz]=stFr(x,z,st);return Math.abs(lx)<ST_LE&&Math
 const stairUnder=(x,z)=>stairsAll.find(st=>onSt(x,z,st))||null; // the staircase (x,z) is on, or null
 function onStairs(x,z){return !!stairUnder(x,z)}
 const stairGround=(x,z)=>{const st=stairUnder(x,z);return st?stairH(stFr(x,z,st)[0]):0};
-function climbStairs(){} // (E / walking in used to start a scripted climb; game.js still names it)
 // a move from (ox,oz) to (x,z) that is onto / along the stairs (from on them, or in through an end): no other collision
 function stairPass(ox,oz,x,z,st){const [lxo,lzo]=stFr(ox,oz,st),[lx,lz]=stFr(x,z,st);
  return Math.abs(lx)<ST_LE&&Math.abs(lz)<ST_BW&&((Math.abs(lxo)<ST_LE&&Math.abs(lzo)<=ST_LZ+1e-3)||(Math.abs(lxo)>=ST_LE&&Math.abs(lzo)<ST_BW))}
@@ -169,6 +210,8 @@ function movePlayer(dt){
  // the crossover stairs: their solid box (for the crew's paths) is set aside for the lead; stairPass / stairWalls do the rails
  const scs=colliders.filter(c=>c.stairs),ox=P.x,oz=P.z; // (every staircase's box: plant.js stairsAll)
  const f=[-Math.sin(C.yaw),-Math.cos(C.yaw)],r=[Math.cos(C.yaw),-Math.sin(C.yaw)];
+ TKB=typeof whNearLead==='function'?whNearLead(P.x,P.z,P.y):[]; // forklifts within reach (warehouse.js)
+ if(P.tkOff>0){P.tkOff-=dt;if(overlap(P.x,P.z,TKB)>0)P.tkOff=Math.max(P.tkOff,.05);TKB=[]} // walking out through one that had him penned in: PEN_OFF s, and on until he's clear of it
  let mx=0,mz=0;
  if(keys.w||keys.arrowup){mx+=f[0];mz+=f[1]}if(keys.s||keys.arrowdown){mx-=f[0];mz-=f[1]}
  if(keys.d||keys.arrowright){mx+=r[0];mz+=r[1]}if(keys.a||keys.arrowleft){mx-=r[0];mz-=r[1]}
@@ -180,10 +223,13 @@ function movePlayer(dt){
   else{scs.forEach(c=>c.walk=true);
    const [px,pz]=pushOut(nx,nz,P.y);
    if(!hits(px,pz,P.y)&&Math.hypot(px-P.x,pz-P.z)<speed*dt*1.5+.05){P.x=px;P.z=pz}
-   else{if(!hits(nx,P.z,P.y))P.x=nx;if(!hits(P.x,nz,P.y))P.z=nz} // wedged in a notch: the old one-axis-at-a-time step
+   else{if(!hits(nx,P.z,P.y))P.x=nx;if(!hits(P.x,nz,P.y))P.z=nz // wedged in a notch: the old one-axis-at-a-time step
+    if(P.x===ox&&P.z===oz){const q=unstick(ox,oz,nx,nz,P.y,dt);if(q){P.x=q[0];P.z=q[1]}}} // came down overlapping a belt or machine: ease out
    scs.forEach(c=>c.walk=false);for(const st of stairsAll){const p=stairWalls(ox,oz,P.x,P.z,P.y,st);P.x=p[0];P.z=p[1]}}
+  if(TKB.length&&Math.hypot(P.x-ox,P.z-oz)<speed*dt*.15){P.tkT=(P.tkT||0)+dt;if(P.tkT>PEN_T){P.tkT=0;if(penned(P.x,P.z,P.y))P.tkOff=PEN_OFF}}else P.tkT=0;
   P.walk+=dt*(run?14:10)}
  else P.walk*=.8;
+ TKB=[];
  P.face=C.yaw+Math.PI; // the lead always faces where the camera looks
  P.vy-=20*dt;P.y+=P.vy*dt;let gr=ground();
  // (on the stairs a bigger snap, so sprinting down them at a low frame rate never leaves him floating off the treads)

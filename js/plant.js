@@ -306,7 +306,7 @@ function buildTruck(kind,door,L){
 // show the racks on board
 function truckRacks(tk){const n=tk.n,r=tk.rk;r.shell.count=n;r.jugs.count=r.caps.count=n*RACK_FRONT.length}
 // clock-in: a trailer at each door, part way through (Justin: they hold 23 racks; this way you see a swap in a shift)
-function resetTruck(tk){Object.assign(tk,{ph:'docked',t:0,off:0,busy:false,n:tk.kind==='in'?4+Math.floor(Math.random()*8):9+Math.floor(Math.random()*9)});
+function resetTruck(tk){Object.assign(tk,{ph:'docked',t:0,off:0,dv:null,busy:false,n:tk.kind==='in'?4+Math.floor(Math.random()*8):9+Math.floor(Math.random()*9)});
  tk.g.visible=true;tk.cabM.color.set(rnd(TRUCK_CAB));truckRacks(tk);placeTruck(tk)}
 function placeTruck(tk){tk.g.position.set(tk.base[0]+tk.o[0]*tk.off,0,tk.base[1]+tk.o[1]*tk.off)}
 // where a forklift works rack spot k: a = lined up inside the door, t = its middle when the rack on its forks is on the spot
@@ -314,6 +314,10 @@ function truckSpot(tk,k){const [x,z]=truckLocal(k),pt=(a,b)=>[tk.base[0]+tk.lat[
  return {a:pt(x,-2.75),t:pt(x,z-1.8)}}
 // docked -> (empty / full, and no forklift inside) pulls away -> away a moment -> a new one backs in
 function updateTruck(tk,dt){
+ // its bay door's shutter (scene.js HALL.bays): starts down 1.8 s before the trailer is taken away and goes up as the next
+ // one comes, so it never vanishes in an open doorway (looks only: no timing here depends on it)
+ {const want=tk.ph==='away'||tk.ph==='leave'&&tk.t>=5.2?0:1;tk.dv=tk.dv==null?want:tk.dv+Math.max(-dt*.6,Math.min(dt*.6,want-tk.dv));
+  if(tk.dv!==tk.dvSet&&HALL.bays){const d=HALL.bays.reduce((a,b)=>Math.hypot(b.x-tk.base[0],b.z-tk.base[1])<Math.hypot(a.x-tk.base[0],a.z-tk.base[1])?b:a);tk.dvSet=tk.dv;d.set(tk.dv)}}
  if(tk.ph==='docked'){if(!tk.busy&&(tk.kind==='in'?tk.n<=0:tk.n>=TRUCK_N)){tk.ph='leave';tk.t=0;
    say(tk.kind==='in'?'Returns trailer is empty. It\'s pulling out; a full one is next.':'Outbound trailer is full (23 racks). It\'s pulling out; an empty one is next.')}return}
  tk.t+=dt;
@@ -352,20 +356,29 @@ function buildPipes(){
 // to the side wall on the filler's outside (away from the walking area, -inN), on hangers from the roof, with yellow
 // bands. They run lower than the washer's (FP_Y) so the two sets never cross; a small valve with a red handwheel on
 // each riser just above the cabinet.
-const FP_Y=[7.4,6.9];
+const FP_Y=[7.48,6.9]; // (7.48: the pipe and its hanger rings clear the catwalk's top rail, 7.3)
 function buildFillPipes(){const i=IX.fill;if(i===undefined||!pos[i])return;
  const c=[wx(pos[i][0]),wz(pos[i][1])],d=beltDir(i),out=inN(i).map(v=>-v),h=ST[i].h;
  const toWall=(p,v)=>{let t=1e9;if(v[0])t=Math.min(t,((v[0]>0?HALL.x1:HALL.x0)-p[0])/v[0]);if(v[1])t=Math.min(t,((v[1]>0?HALL.z1:HALL.z0)-p[1])/v[1]);return Math.max(0,t-.4)};
  const pipes=[{a:-.55,y:FP_Y[0],r:.13,txt:'PRODUCT WATER'},{a:.55,y:FP_Y[1],r:.11,txt:'CIP RETURN'}];
  const wheel=mat('#c0281e',{roughness:.5});
+ // a line whose run would end in one of the wall's steel columns or on a window's edge or glass slides along the filler to
+ // the nearest clear bit of wall, clear of the other line too. If there's none on the filler (a big window right behind
+ // it), it goes to the window's glass between two of its bars instead (p.win). A line already clear stays where it is.
+ const ax=out[0]?1:0,sd=out[0]+out[1]>0,wl=(HALL.walls||[]).find(w=>w.ax===!ax&&w.inn===(sd?-1:1)),cu=c[ax],du=d[ax];
+ const col=(a,p)=>wl.pil.some(q=>Math.abs(cu+du*a-q)<.375+p.r),win=(a,p,m)=>wl.holes.find(o=>p.y+p.r+.08>o.y0&&p.y-p.r-.08<o.y1&&Math.abs(cu+du*a-o.u)<o.w/2+m*(p.r+.1));
+ const bar=(a,p)=>{const o=win(a,p,-1);if(!o)return true;const g=o.w/Math.round(o.w/1.75),t=(cu+du*a-o.u+o.w/2)/g;return Math.abs(t-Math.round(t))*g<p.r+.15}; // (bars as in scene.js buildHall)
+ if(wl)pipes.forEach((p,j)=>{const q=pipes[1-j],a0=p.a;
+  for(const ok of[a=>!col(a,p)&&!win(a,p,1),a=>!col(a,p)&&!bar(a,p)])for(let k=0;k<=24;k++)for(const s of[1,-1]){const a=a0+s*k*.05;
+   if(ok(a)&&(!k||Math.abs(a-q.a)>=.6)){p.a=a;p.win=!!win(a,p,1);return}}});
  for(const p of pipes){const rx=c[0]+d[0]*p.a+out[0]*.35,rz=c[1]+d[1]*p.a+out[1]*.35,top=V(rx,p.y,rz);
   rod(world,V(rx,h-.02,rz),top,p.r,M.steel,16);{const el=new T.Mesh(new T.SphereGeometry(p.r,16,10),M.steel);el.position.copy(top);world.add(el)}
   {const fl=new T.Mesh(new T.CylinderGeometry(p.r+.05,p.r+.05,.05,16),M.steelDk);fl.position.set(rx,h+.03,rz);world.add(fl)} // flange on the cabinet top
   {const vy=h+.55,vb=new T.Mesh(new T.BoxGeometry(p.r*2.3,.22,p.r*2.3),M.steelDk);vb.position.set(rx,vy,rz);world.add(vb); // valve body + red handwheel
    const st=new T.Mesh(new T.CylinderGeometry(.015,.015,.22,6),M.galv);st.rotation.z=Math.PI/2;st.position.set(rx,vy,rz);st.rotation.y=Math.atan2(out[0],out[1])+Math.PI/2;
    const wh=new T.Mesh(new T.TorusGeometry(.11,.018,6,18),wheel),wp=V(rx+out[0]*(p.r+.14),vy,rz+out[1]*(p.r+.14));wh.position.copy(wp);wh.lookAt(wp.x+out[0],vy,wp.z+out[1]);world.add(st,wh)}
-  const L=toWall([rx,rz],out),end=V(rx+out[0]*L,p.y,rz+out[1]*L);rod(world,top,end,p.r,M.steel,16);
-  {const wf=new T.Mesh(new T.CylinderGeometry(p.r+.08,p.r+.08,.06,16),M.steelDk);wf.position.copy(end);wf.quaternion.setFromUnitVectors(_up,V(out[0],0,out[1]));world.add(wf)} // wall flange
+  const L=toWall([rx,rz],out)+(p.win?.365:.08),end=V(rx+out[0]*L,p.y,rz+out[1]*L);rod(world,top,end,p.r,M.steel,16);
+  {const wf=new T.Mesh(new T.CylinderGeometry(p.r+.08,p.r+.08,.06,16),M.steelDk);wf.position.copy(end);wf.quaternion.setFromUnitVectors(_up,V(out[0],0,out[1]));world.add(wf)} // wall flange, 1 cm into the wall's face (.3 m in from the wall line) or the glass (on the wall line)
   const bm=new T.MeshStandardMaterial({map:bandTex(p.txt),roughness:.5,side:T.DoubleSide});
   for(let s=2.2;s<L-.8;s+=5.5){const q=V(rx+out[0]*s,p.y,rz+out[1]*s),m=new T.Mesh(new T.CylinderGeometry(p.r+.012,p.r+.012,.42,20,1,true),bm);m.position.copy(q);m.quaternion.setFromUnitVectors(_up,V(out[0],0,out[1]));world.add(m)}
   {const m=new T.Mesh(new T.CylinderGeometry(p.r+.012,p.r+.012,.42,20,1,true),bm);m.position.set(rx,(h+p.y)/2+.6,rz);world.add(m)} // band on the riser
@@ -376,17 +389,17 @@ function buildFillPipes(){const i=IX.fill;if(i===undefined||!pos[i])return;
 // ---------- the dock wall: racks and cap pallets between the doors ----------
 // Along the bay-door wall, against the wall, clear of the doors, its columns and the forklifts' paths: stacks of black
 // racks full of blue jugs (2-3 high) and pallets of cap boxes. Inside the forklift lane (behind the rail), so they need
-// no colliders.
+// no colliders. (3.45 m from a shut door's middle: its striped posts reach 2.66 m out and a rack is .73 m to each side)
 function buildDockWall(){
  const L=dockInfo;if(!L)return;const {alongX,sg,wl,P,lo,hi,doors,pil}=L,rand=seeded(77);
  const racks=[],boxes=[],pallets=[],rot=(alongX?(sg>0?0:Math.PI):(sg>0?Math.PI/2:-Math.PI/2)),q=new T.Quaternion().setFromAxisAngle(_up,rot),one=V(1,1,1);
  for(let u=lo+2;u<=hi-2;u+=1.6){
   if(doors.some(d=>Math.abs(d.u-u)<(d.open?3.8:3.0))||(pil||[]).some(p=>Math.abs(p-u)<1.1))continue;
   if(typeof WH!=='undefined'&&WH&&Math.abs(u-WH.side)<4)continue; // keep the forklift drive opening into the warehouse clear (no colliders on these stacks)
-  const [x,z]=P(u,wl-sg*1.0);
-  if(rand()<.7){const n=rand()<.55?3:2;for(let k=0;k<n;k++)racks.push(new T.Matrix4().compose(V(x,k*(RACK_H+.02),z),q,one))}
-  else{pallets.push([x,z]);const lay=2+Math.floor(rand()*2);for(let l=0;l<lay;l++)for(const a of[-.3,.3])for(const b of[-.22,.22]){const [bx,bz]=alongX?[x+a,z+b]:[x+b,z+a];boxes.push(V(bx,.14+.24+l*.48,bz))}}}
- instRacks(world,racks);
+  const [x,z]=P(u,wl-sg*1.0),no=doors.some(d=>Math.abs(d.u-u)<3.45); // no: it would stand in a shut door's post, so left out (after its rand()s, so the other stacks stay as they were)
+  if(rand()<.7){const n=rand()<.55?3:2;if(!no)for(let k=0;k<n;k++)racks.push(new T.Matrix4().compose(V(x,k*(RACK_H+.02),z),q,one))}
+  else{const lay=2+Math.floor(rand()*2);if(no)continue;pallets.push([x,z]);for(let l=0;l<lay;l++)for(const a of[-.3,.3])for(const b of[-.22,.22]){const [bx,bz]=alongX?[x+a,z+b]:[x+b,z+a];boxes.push(V(bx,.14+.24+l*.48,bz))}}}
+ instRacksCull(world,racks);
  if(boxes.length){const bm=new T.InstancedMesh(new T.BoxGeometry(.58,.46,.42),mat('#b08850',{roughness:.85}),boxes.length),sm=new T.InstancedMesh(new T.BoxGeometry(.6,.1,.44),mat('#2a6fd0',{roughness:.6}),boxes.length),m4=new T.Matrix4();
   boxes.forEach((p,k)=>{bm.setMatrixAt(k,m4.makeTranslation(p.x,p.y,p.z));sm.setMatrixAt(k,m4.makeTranslation(p.x,p.y+.08,p.z))});bm.castShadow=true;world.add(bm,sm)}
  const pg=new T.BoxGeometry(alongX?1.25:1.0,.14,alongX?1.0:1.25),pm=mat('#a2783f',{roughness:.9});

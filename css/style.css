@@ -112,6 +112,7 @@ body.inMG .tl .box{border-color:transparent}
 .rep span{color:var(--dim)}.rep b{text-align:end}
 .shop{display:grid;gap:8px;margin-bottom:14px}
 .shop button{display:flex;justify-content:space-between;text-align:start;gap:8px}
+.shop span{flex:1;min-width:0}.shop b{flex:none}
 .shop small{display:block;color:var(--dim);font-weight:400}
 .go{width:100%;background:var(--yel);color:#111;border-color:var(--yel);font-size:18px}
 .ghost{width:100%;margin-top:8px;background:none}

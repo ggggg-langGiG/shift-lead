@@ -144,7 +144,7 @@ function peoplePose(r,dt){const u=r.userData;
  // (a loaded sprint clip leans on its own: no extra run lean then)
  const want=(u.bend||0)+(u.glb&&u.glb.A&&u.glb.A.run?0:Math.min(.16,Math.max(0,u.spd-2)*.03))+(u.spd<.3?Math.sin(tm*1.7+r.id)*.008:0);
  u.spine.rotation.x+=(want-u.spine.rotation.x)*Math.min(1,dt*8||1);
- if(u.glb)glbPose(r,dt);
+ if(u.glb){drvRest(u.glb);glbPose(r,dt);if(u.grips)jackHands(r,u.grips)}u.grips=null; // (hands on the pallet jack's grips: crew.js)
  u.bend=0;u.ikL=0;u.ikR=0;u.ikLeg=0;u.clip=null;u.clipT=undefined;u.run=undefined}
 // a loaded model with this one-off clip (jump / smoke / push)?
 const hasClip=(r,k)=>{const G=r.userData.glb;return !!(G&&G.mixer&&G.A[k])};

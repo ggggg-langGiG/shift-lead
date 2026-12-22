@@ -15,7 +15,7 @@
 //    the way (fkplay.js fkUnjam backs it off). FKH.up: the carriage height it's asking for (tests drive by it).
 // FKH.look (the point 2.5 m ahead on the route) and FKH.rev (it's behind: back up) are what the arrows say (tests drive by them).
 const FKH={pts:null,key:'',rT:0,cmd:'',icon:'',look:null,rev:false,g:null,fin:false};
-const FKH_RT=.5,FKH_GAP=1.6,FKH_MAX=40,FKH_LOOK=2.5,FKH_UP=6;
+const FKH_RT=.5,FKH_GAP=1.6,FKH_MAX=40,FKH_LOOK=2.5,FKH_UP=6,FKH_ROAD=14;
 // ---------- route ----------
 // can the truck drive straight from p to q? (its body swept along, against the fixed things, racks and trailers, and
 // staying on the floor it may drive on)
@@ -63,17 +63,48 @@ function fkhAlong(pts,s){let acc=0;for(let i=0;i<pts.length-1;i++){const p=pts[i
  const q=pts[pts.length-1],p=pts[pts.length-2]||q,L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return {p:q,u:[(q[0]-p[0])/L,(q[1]-p[1])/L],i:pts.length-2}}
 const fkhLen=pts=>{let s=0;for(let i=1;i<pts.length;i++)s+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return s};
 // ---------- the HUD line ----------
+// would the truck (at x,z; .35 m to spare) be in the way of the next FKH_ROAD m of road AI forklift o is driving?
+function fkhInWay(f,o,x,z){const mine=fkShapes(f,x,z,f.hd).map(s=>Object.assign({},s,{hl:s.hl+.35,hw:s.hw+.35})),cur=o.steps&&o.steps[o.k],on=cur&&cur.go&&o.gk===o.k; // (on: driving this step already, so only what's left of it)
+ let kx=o.k,L=0,p=[o.x,o.z];for(;o.steps&&kx<o.steps.length&&L<FKH_ROAD;kx++){const g=o.steps[kx].go;if(g){L+=Math.hypot(g[0]-p[0],g[1]-p[1]);p=g}}
+ const road=(o.hold||[]).filter(h=>h.k>=0&&h.k<kx&&(on?h.k>o.k:h.k>=o.k)).map(h=>h.s);if(on)road.push(whSweep([o.x,o.z],cur.go,!!cur.rev));
+ return road.some(s=>mine.some(m=>whHit(s,m)))}
+// fkFree without touching what fkplay.js noted about the last real move (FK.why / whyF)
+function fkhFree(f,x,z,hd){const w=FK.why,o=FK.whyF,r=fkFree(f,x,z,hd);FK.why=w;FK.whyF=o;return r}
+// which way to let o by: -1 back up, 1 pull ahead, 0 neither. The shorter way to a spot clear of its road; none within
+// 14 m: away from it, if there's any room that way. In a dead end (a lane, a trailer, the outfeed) only ever back out
+function fkhAway(f,o){const u=[Math.sin(f.hd),Math.cos(f.hd)],away=(o.x-f.x)*u[0]+(o.z-f.z)*u[1]>0?-1:1;let best=0,bd=1e9;const nose=(f.toks||[]).length>0;
+ for(const b of nose?[-1]:[away,-away])for(let d=.4;d<14;d+=.5){const x=f.x+u[0]*b*d,z=f.z+u[1]*b*d;if(!fkhFree(f,x,z,f.hd))break;if(!fkhInWay(f,o,x,z)){if(d<bd-1){bd=d;best=b}break}}
+ const a=nose?-1:away;return best||(fkhFree(f,f.x+u[0]*a*.4,f.z+u[1]*a*.4,f.hd)?a:0)}
+// the AI forklift to let by, FKH.yl {o, dir (fkhAway), mark: last stopped by the truck, clr: truck last in its way, dT / sw:
+// dir last checked / changed}: from when it has waited on the truck .8 s until the truck has been clear of its road for 1 s,
+// so the line doesn't flip each time it creeps on a step. Dropped too if it's gone off, or the truck hasn't stopped it for
+// 8 s (something else is holding it up)
+// (WHJ.t starts again each shift, the stamps on the AI trucks don't: one from last shift is "in the future", not a wait.
+// So how long it has waited is counted here, o.fkhW, not from o.fkW0)
+function fkhYield(f){const t=WHJ.t,live=o=>o.fkW1!=null&&o.fkWP&&o.fkW1<=t&&t-o.fkW1<1.5,waits=o=>o.wh&&o!==f&&o.ctl==='ai'&&live(o)&&o.fkhW!=null&&o.fkW1-o.fkhW>.8&&Math.hypot(o.x-f.x,o.z-f.z)<9;
+ for(const o of forks)if(!live(o))o.fkhW=null;else if(o.fkhW==null||o.fkhW>t)o.fkhW=o.fkW1;
+ let y=FKH.yl;if(y&&(!forks.includes(y.o)||y.t0>t))y=null;
+ if(y){const o=y.o;if(live(o))y.mark=o.fkW1;if(fkhInWay(f,o,f.x,f.z)||t-y.mark<.4)y.clr=t;
+  if(t-y.clr>1||t-y.mark>8||t-y.mark>1.5&&Math.hypot(o.x-f.x,o.z-f.z)>14)y=null}
+ if(!y){const o=forks.find(waits);if(o)y={o,dir:fkhAway(f,o),mark:o.fkW1,clr:t,dT:t,t0:t,sw:t}}
+ else if(t-y.dT>.5&&y.clr>=t-.05){y.dT=t;const u=[Math.sin(f.hd),Math.cos(f.hd)];if(!y.dir||!fkhFree(f,f.x+u[0]*y.dir*.4,f.z+u[1]*y.dir*.4,f.hd)){const b=fkhAway(f,y.o);if(b!==y.dir&&t-y.sw>2){y.dir=b;y.sw=t}}}
+ return FKH.yl=y}
+// nose up against something (not a forklift: that has its own line), no room to swing round to the right (sg 1) / left (-1)
+// from here either, and free behind
+function fkhNosed(f,sg){const u=[Math.sin(f.hd),Math.cos(f.hd)],w=FK.why,o=FK.whyF,h=f.hd-sg*.06;
+ const r=!fkFree(f,f.x+u[0]*.25,f.z+u[1]*.25,f.hd)&&FK.why!=='forklift'&&FK.why!=='tok'&&!fkFree(f,f.x+(u[0]-Math.sin(h))*FK_PIV,f.z+(u[1]-Math.cos(h))*FK_PIV,h)&&FK.why!=='forklift'&&fkFree(f,f.x-u[0]*.6,f.z-u[1]*.6,f.hd);
+ FK.why=w;FK.whyF=o;return r}
 function fkhSay(f,st){const pts=FKH.pts;FKH.rev=false;FKH.look=null;
  if(FK.act){FKH.cmd='';return}
- // a forklift in the way (fkplay.js: FK.blkF stopped us; or an AI is waiting on us)
- const waiting=forks.find(o=>o.wh&&o!==f&&o.ctl==='ai'&&o.fkW1!=null&&o.fkWP&&WHJ.t-o.fkW1<1.5&&o.fkW1-o.fkW0>.8&&Math.hypot(o.x-f.x,o.z-f.z)<9);
+ // a forklift in the way (fkplay.js: FK.blkF stopped us; or an AI is waiting on us; not in the middle of a pick-up / set-down)
+ const tip=fkForkTip(f),yl=fkhYield(f);
  if(FK.blkT>.8&&FK.blkF){const u=[Math.sin(f.hd),Math.cos(f.hd)],b=FK.hitDir>0?-1:1;FKH.icon='⛔';FKH.cmd=`Forklift In The Way: It Will Back Off · Or ${b<0?'Back Up':'Pull Ahead'}`;FKH.rev=b<0;FKH.look=[f.x+u[0]*b*FKH_LOOK,f.z+u[1]*b*FKH_LOOK];return}
- if(waiting){const u=[Math.sin(f.hd),Math.cos(f.hd)],can=b=>fkFree(f,f.x+u[0]*b*.4,f.z+u[1]*b*.4,f.hd);let ahead=(waiting.x-f.x)*u[0]+(waiting.z-f.z)*u[1]>0;if(!can(ahead?-1:1)&&can(ahead?1:-1))ahead=!ahead;FKH.icon=ahead?'⬇':'⬆';FKH.cmd=ahead?'Back Up: Let The Other Forklift By':'Pull Ahead: Let The Other Forklift By';FKH.rev=ahead;FKH.look=ahead?[f.x-u[0]*FKH_LOOK,f.z-u[1]*FKH_LOOK]:[f.x+u[0]*FKH_LOOK,f.z+u[1]*FKH_LOOK];return}
+ if(yl&&!tip){const u=[Math.sin(f.hd),Math.cos(f.hd)],b=yl.dir;FKH.un=null;FKH.icon=b<0?'⬇':b?'⬆':'✋';FKH.cmd=(b<0?'Back Up':b?'Pull Ahead':'Steer Out Of The Way')+': Let The Other Forklift By';FKH.rev=b<0;if(b)FKH.look=[f.x+u[0]*b*FKH_LOOK,f.z+u[1]*b*FKH_LOOK];return}
  // the forks are in a rack / carrying one over its spot / just picked one up: what the forks need (fkplay.js fkForkTip)
- const tip=fkForkTip(f);if(tip){FKH.icon=tip.icon;FKH.cmd=tip.cmd;FKH.up=tip.up!=null?tip.up:null;FKH.un=null;
+ if(tip){FKH.icon=tip.icon;FKH.cmd=tip.cmd;FKH.up=tip.up!=null?tip.up:null;FKH.un=null;
   const u=[Math.sin(f.hd),Math.cos(f.hd)];if(/Back/.test(tip.cmd)&&!/Lift|Lower/.test(tip.cmd)){FKH.rev=true;FKH.look=[f.x-u[0]*FKH_LOOK,f.z-u[1]*FKH_LOOK]}else if(/Drive/.test(tip.cmd))FKH.look=[f.x+u[0]*FKH_LOOK,f.z+u[1]*FKH_LOOK];return}
  if(FKH.un){const d=Math.hypot(f.x-FKH.un.x,f.z-FKH.un.z);if(d<1.1&&FKH.un.t>0){const u=[Math.sin(f.hd),Math.cos(f.hd)],b=FKH.un.dir;
-  FKH.rev=b<0;FKH.look=[f.x+u[0]*b*FKH_LOOK,f.z+u[1]*b*FKH_LOOK];FKH.icon=b<0?'⬇':'⬆';FKH.cmd=b<0?'Stuck: Back Up A Bit, Then Straighten Up':'Stuck: Pull Ahead A Bit, Then Straighten Up';return}FKH.un=null}
+  FKH.rev=b<0;FKH.look=[f.x+u[0]*b*FKH_LOOK,f.z+u[1]*b*FKH_LOOK];FKH.icon=b<0?'⬇':'⬆';FKH.cmd=FKH.un.nose?'Back Up A Bit, Then Turn':b<0?'Stuck: Back Up A Bit, Then Straighten Up':'Stuck: Pull Ahead A Bit, Then Straighten Up';return}FKH.un=null}
  if(!st||!pts){FKH.cmd='';return}
  // the dead end it's going into is another forklift's right now (a trailer it's loading, a lane): wait short of it
  const tok=st.kind==='out'||st.kind==='tr'||st.kind==='front'||st.kind==='back'?whTok(st):null;
@@ -169,4 +200,8 @@ function fkhDraw(f,st){const H=fkhMake(),pts=FKH.pts,show=!!(FK.on&&st&&pts&&!IN
  if(!st){FKH.pts=null;FKH.key=''}
  if(FKH.pts)FKH.pts[0]=[f.x,f.z];
  if(FK.hitT>.7&&!FKH.un&&FK.why!=='forklift'&&!FKH.fin&&!fkInPocket(f)){FKH.un={x:f.x,z:f.z,dir:-(FK.hitDir||1),t:4};FK.hitT=0}if(FKH.un)FKH.un.t-=dt;
- FKH.up=null;fkhSay(f,st);fkhDraw(f,st);return r}}
+ FKH.up=null;fkhSay(f,st);
+ // told to turn / line up / drive on, but the nose is against something: back up a bit first (fkhNosed)
+ if(!FKH.un&&FKH.look&&!FKH.rev&&/^(Turn|Straight Ahead|Line Up)/.test(FKH.cmd)){const u=[Math.sin(f.hd),Math.cos(f.hd)],l=[FKH.look[0]-f.x,FKH.look[1]-f.z];
+  if(fkhNosed(f,u[0]*l[1]-u[1]*l[0]>0?1:-1)){FKH.un={x:f.x,z:f.z,dir:-1,t:6,nose:true};fkhSay(f,st)}}
+ fkhDraw(f,st);return r}}

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Shift Lead is a 3D factory game where you walk a returnable-bottle line with WASD as the team lead. Bottles loop from the unload robot through decapper, sniffer, leak tester, visual window, four washer stages, filler and capper back to the racks. Walk up to machines and press E to fix jams, recalibrate sensors, inspect bottles at the visual window, dose the washer's chemical tanks and haul caps. Drag stations to redesign the layout; a chat chaos panel lets stream viewers cause breakdowns.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
 <div id="boot"><div class="bootIn"><div class="bootT">Loading</div><div class="bootDots"><i></i><i></i><i></i></div></div></div>
 <canvas id="cv"></canvas>
 <div class="hud tl">
-<div class="box m"><span>Quota: good bottles racked <b id="qTxt">0 / 50</b></span><div class="track"><div class="fill" id="qFill"></div></div></div>
+<div class="box m"><span>Quota: good bottles racked <b id="qTxt">0 / 185</b></span><div class="track"><div class="fill" id="qFill"></div></div></div>
 <div class="box m"><span>Write-ups <b id="wTxt">0 / 3</b></span></div>
 <div class="eyeOn" id="eyeOn"></div>
 <div class="box m"><span>Crew morale <b id="mTxt">80%</b></span><div class="track"><div class="fill" id="mFill"></div></div></div>
@@ -102,44 +102,45 @@
 <script src="models/car.glb.js"></script>
 <script src="models/cars.glb.js"></script>
 <!-- Game scripts: plain scripts (not ES modules) so double-clicking index.html still works. Order matters. -->
-<script src="js/config.js?v=16"></script>
-<script src="js/layout.js?v=16"></script>
-<script src="js/whlayout.js?v=16"></script>
-<script src="js/scene.js?v=16"></script>
-<script src="js/parts.js?v=16"></script>
-<script src="js/machines.js?v=16"></script>
-<script src="js/plant.js?v=16"></script>
-<script src="js/decor.js?v=16"></script>
-<script src="js/baler.js?v=16"></script>
-<script src="js/hopdecor.js?v=16"></script>
-<script src="js/whbuild.js?v=16"></script>
-<script src="js/warehouse.js?v=16"></script>
-<script src="js/fkplay.js?v=16"></script>
-<script src="js/fkcam.js?v=16"></script>
-<script src="js/fkwheel.js?v=16"></script>
-<script src="js/fkhorn.js?v=16"></script>
-<script src="js/fkhelp.js?v=16"></script>
-<script src="js/game.js?v=16"></script>
-<script src="js/people.js?v=16"></script>
-<script src="js/player.js?v=16"></script>
-<script src="js/render.js?v=16"></script>
-<script src="js/minigame.js?v=16"></script>
-<script src="js/mg-visual.js?v=16"></script>
-<script src="js/mg-slots.js?v=16"></script>
-<script src="js/mg-decap.js?v=16"></script>
-<script src="js/mg-reject.js?v=16"></script>
-<script src="js/mg-robot.js?v=16"></script>
-<script src="js/mg-dose.js?v=16"></script>
-<script src="js/mg-baler.js?v=16"></script>
-<script src="js/mg-motor.js?v=16"></script>
-<script src="js/audio.js?v=16"></script>
-<script src="js/radio.js?v=16"></script>
-<script src="js/tutorial.js?v=16"></script>
-<script src="js/crew.js?v=16"></script>
-<script src="js/pause.js?v=16"></script>
-<script src="js/intro.js?v=16"></script>
-<script src="js/entrance.js?v=16"></script>
-<script src="js/main.js?v=16"></script>
-<script src="js/touch.js?v=16"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/layout.js?v=17"></script>
+<script src="js/whlayout.js?v=17"></script>
+<script src="js/scene.js?v=17"></script>
+<script src="js/parts.js?v=17"></script>
+<script src="js/machines.js?v=17"></script>
+<script src="js/plant.js?v=17"></script>
+<script src="js/decor.js?v=17"></script>
+<script src="js/baler.js?v=17"></script>
+<script src="js/hopdecor.js?v=17"></script>
+<script src="js/whbuild.js?v=17"></script>
+<script src="js/warehouse.js?v=17"></script>
+<script src="js/fkplay.js?v=17"></script>
+<script src="js/fkcam.js?v=17"></script>
+<script src="js/fkwheel.js?v=17"></script>
+<script src="js/fkhorn.js?v=17"></script>
+<script src="js/fkhelp.js?v=17"></script>
+<script src="js/merge.js?v=17"></script>
+<script src="js/game.js?v=17"></script>
+<script src="js/people.js?v=17"></script>
+<script src="js/player.js?v=17"></script>
+<script src="js/render.js?v=17"></script>
+<script src="js/minigame.js?v=17"></script>
+<script src="js/mg-visual.js?v=17"></script>
+<script src="js/mg-slots.js?v=17"></script>
+<script src="js/mg-decap.js?v=17"></script>
+<script src="js/mg-reject.js?v=17"></script>
+<script src="js/mg-robot.js?v=17"></script>
+<script src="js/mg-dose.js?v=17"></script>
+<script src="js/mg-baler.js?v=17"></script>
+<script src="js/mg-motor.js?v=17"></script>
+<script src="js/audio.js?v=17"></script>
+<script src="js/radio.js?v=17"></script>
+<script src="js/tutorial.js?v=17"></script>
+<script src="js/crew.js?v=17"></script>
+<script src="js/pause.js?v=17"></script>
+<script src="js/intro.js?v=17"></script>
+<script src="js/entrance.js?v=17"></script>
+<script src="js/main.js?v=17"></script>
+<script src="js/touch.js?v=17"></script>
 </body>
 </html>

@@ -259,9 +259,12 @@ function walkClamp(x,z){let best=null,bd=1e9;
  return best}
 const inWH=(x,z,m=0)=>!!WH&&x>WH.box.x0+m&&x<WH.box.x1-m&&z>WH.box.z0+m&&z<WH.box.z1-m;
 // is a camera point outside the factory's own box still open air? (inside the warehouse, or in one of the two openings)
+// (WH_CAMD: farther off the two dock walls, so it never sits in the doors' striped posts or rolled-up shutters)
+const WH_CAMD=1;
 function whCamOK(x,z,y){if(!WH)return false;
- if(inWH(x,z,.6)&&y<WH_H-.3)return true;
- const [a,d]=WH.ad(x,z);if(Math.abs(a)>.95||y<.1)return false;
+ const [a,d]=WH.ad(x,z);
+ if(inWH(x,z,.6)&&d>WH_CAMD&&d<WH_D-WH_CAMD&&y<WH_H-.3)return true;
+ if(Math.abs(a)>.95||y<.1)return false;
  if(d>WH_DRIVE.d0+.12&&d<WH_DRIVE.d1-.12&&y<WH_DRIVE.h-.08)return true;
  return Math.abs(d-WH_WALK.d)<WH_WALK.w/2-.12&&y<WH_WALK.h-.08}
 

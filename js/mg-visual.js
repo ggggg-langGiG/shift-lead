@@ -136,7 +136,7 @@ MINI.vis={
    else lines.push({ok:true,text:`${name} was clean. Passed.`});
   });
   R.b.forEach(b=>{b.hold=0});
-  R.st[IX.vis].state='ok';
+  R.st[IX.vis].state='ok';R.fixed++;
   const title=!ok?'Line released, with mistakes':bad?'Good call! Line released.':'False trip. Nothing wrong, line released.';
   say(`Visual window: ${title}`);
   return {title,good:ok,lines}}

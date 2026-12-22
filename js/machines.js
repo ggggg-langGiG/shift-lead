@@ -74,7 +74,7 @@ function touchPanel(K,sx,hw,z){K.box(.3,.05,.05,M.steel,sx*(hw+.15),1.62,z);K.bo
 // a two-link arm solved every frame (armIK in render.js) so its joints stay together wherever the wrist goes.
 // The cell is fenced with black mesh (openings where the bottle belt runs through, with yellow light-curtain posts,
 // and curtain posts at both ends of the rack side, where the arm reaches into the racks).
-const PZ=1.95,SH_Y=.82,L1=1.25,L2=1.45,HEAD_DROP=.55,LW=.35,CELL=[-3.2,3.2,-1.75,3.0];
+const PZ=1.95,SH_Y=.82,L1=1.25,L2=1.45,HEAD_DROP=.55,LW=.35,CELL=[-3.2,3.2,-1.75,2.9]; // (the sides end at 2.9: the rack conveyor's corner table and its bumper start at 2.97)
 function mRobot(g,s,i,o){
  const rp=rackPath(),r=Math.atan2(rp.n[0],rp.n[1]);g.rotation.y=r;const K=kit(g),load=s.k==='load';
  K.box(1.5,.05,1.5,M.galv,0,.025,PZ);K.box(1,.93,1,M.grey,0,.515,PZ);K.box(1.2,.07,1.2,M.grey,0,1.015,PZ);
@@ -156,6 +156,7 @@ function mRobot(g,s,i,o){
  const [cx0,cx1,cz0,cz1]=CELL,edges=[{a:[cx0,cz0],b:[cx1,cz0]},{a:[cx0,cz0],b:[cx0,cz1]},{a:[cx1,cz0],b:[cx1,cz1]}];
  // Justin (Dec 2026): thin, light mesh you can see the robot through; the side facing the walkway (local -z, toward the
  // bottle belt and the loop) is a low 1.1 m panel with a yellow top rail, so the robot is in plain view from the floor
+ const cor=[false,false];
  for(const e of edges){const horiz=e.a[1]===e.b[1],gaps=[],fo=horiz?{h:1.1,yellow:true}:{};
   for(const q of segs){const A=loc(q.a),B=loc(q.b),c=horiz?e.a[1]:e.a[0],pa=horiz?A.z:A.x,pb=horiz?B.z:B.x;
    if((pa-c)*(pb-c)>0||pa===pb)continue;const f=(c-pa)/(pb-pa),u=horiz?A.x+f*(B.x-A.x):A.z+f*(B.z-A.z),lo=horiz?e.a[0]:e.a[1],hi=horiz?e.b[0]:e.b[1];
@@ -163,15 +164,17 @@ function mRobot(g,s,i,o){
   const lo=horiz?e.a[0]:e.a[1],hi=horiz?e.b[0]:e.b[1],pt=u=>horiz?[u,e.a[1]]:[e.a[0],u];let cur=lo;
   // a belt crossing the fence line gets an opening at least .65 m each side of it (it may cross at an angle), with a
   // light-curtain post either side; openings that overlap merge into one
+  // a side run starts on the low front panel's yellow corner post (cor: it has one there), so its own post only goes on top
+  const f0=!horiz&&cor[e.a[0]===cx0?0:1]?{p0:1.1}:fo;
   const ops=[];for(const u of gaps.sort((p,q)=>p-q)){const g0=u-.65,g1=u+.65;if(ops.length&&g0<=ops[ops.length-1][1])ops[ops.length-1][1]=g1;else ops.push([g0,g1])}
-  for(const [g0,g1] of ops){if(g0>cur)fence(g,...pt(cur),...pt(g0),fo);
+  for(const [g0,g1] of ops){if(g0>cur)fence(g,...pt(cur),...pt(g0),cur===lo?f0:fo);
    for(const [v,sg] of[[g0,1],[g1,-1]]){if(v<=lo||v>=hi)continue;const [x,z]=pt(v);curtainPost(g,x,z,horiz?(sg>0?0:Math.PI):(sg>0?-Math.PI/2:Math.PI/2),horiz?1.1:1.9)}cur=g1}
-  if(hi>cur)fence(g,...pt(cur),...pt(hi),fo)}
+  if(hi>cur)fence(g,...pt(cur),...pt(hi),cur===lo?f0:fo);if(horiz){cor[0]=!ops.length||ops[0][0]-lo>=.15;cor[1]=!ops.length||hi-ops[ops.length-1][1]>=.15}}
  curtainPost(g,cx0,cz1-.05,0);curtainPost(g,cx1,cz1-.05,Math.PI);
  // a small stack light on the cell's front corner post, and a little control box on a post outside the low panel
  K.cyl(.03,2.05,M.dark,cx1-.12,1.025,cz0+.12);o.lampAt=[cx1-.12,2.25,cz0+.12];
  K.box(.05,1.3,.05,M.grey,cx1-.7,.65,cz0-.22);K.box(.32,.42,.14,M.grey,cx1-.7,1.45,cz0-.22);K.box(.24,.14,.01,M.screen,cx1-.7,1.4,cz0-.296);
- o.panelAt=[cx1-.7,1.62,cz0-.3];o.rect=[cx0,cx1,cz0-.32,cz1];
+ o.panelAt=[cx1-.7,1.62,cz0-.3];o.rect=[cx0,cx1,cz0-.32,cz1+.1];
 }
 
 // ---------- reject lane: kicker on the belt, a gravity roller lane with a glass guard into the loop ----------

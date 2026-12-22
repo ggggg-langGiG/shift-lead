@@ -148,7 +148,7 @@ function render(dt){
   f.caps.forEach((c,k)=>{const t=(k/f.caps.length+f.ph)%1;c.visible=!R||R.caps>k*8;c.position.set(f.ax+(f.bx-f.ax)*t,f.y,f.az+(f.bz-f.az)*t)})}
  const hop=props.find(p=>p.kind==='hopper');
  if(hop&&R){const lv=R.caps/100;hop.g.userData.fill.scale.set(.3+.7*lv,Math.max(.02,lv),.3+.7*lv);hop.g.userData.fill.position.y=1.95+.6*lv;
-  setLabel(hop.g.userData.lab,'Bulk cap hopper',`${Math.round(R.caps)}% · load caps here`,R.caps<25?'#ffc21a':'#c9a16a')}
+  setLabel(hop.g.userData.lab,'Bulk cap hopper',`${Math.round(R.caps)}% · load caps here`,R.caps<DOSE_LOW?'#ffc21a':'#c9a16a')}
  // hopper indicator light: green when full enough, amber when getting low (under 35%, when the prompts say "low"), red
  // (blinking) when empty
  if(hop){const cp=R?R.caps:100;setStack(hop.g.userData.stack,cp<=0?'r':cp<35?'a':'g',cp<=0&&Math.floor(tm*3)%2)}
@@ -400,9 +400,9 @@ function hud(){
  if(R.sbin>=SBIN/2)al.push(`<div class="al ${R.sbin>SBIN?'':'w'}">Sniffer reject bin ${binPct('sniff')}%${R.sbin>SBIN?': OVERFLOWING':''}</div>`);
  if(R.caps<=0)al.push('<div class="al">Cap hopper EMPTY: bottles going to reject</div>');
  if(R.scrap>=60)al.push(`<div class="al ${R.scrap>100?'':'w'}">Decapper scrap bin ${Math.round(R.scrap)}%${R.scrap>100?': OVERFLOWING':''}</div>`);
- al.push(`<div class="al ${R.chemW<25?'w':'g'}">Chemical wash tank ${Math.round(R.chemW)}%</div>`);
- al.push(`<div class="al ${R.chemR<25?'w':'g'}">Chemical rinse tank ${Math.round(R.chemR)}%</div>`);
- al.push(`<div class="al ${R.caps<25?'w':'g'}">Cap hopper ${Math.round(R.caps)}%</div>`);
+ al.push(`<div class="al ${R.chemW<DOSE_LOW?'w':'g'}">Chemical wash tank ${Math.round(R.chemW)}%</div>`);
+ al.push(`<div class="al ${R.chemR<DOSE_LOW?'w':'g'}">Chemical rinse tank ${Math.round(R.chemR)}%</div>`);
+ al.push(`<div class="al ${R.caps<DOSE_LOW?'w':'g'}">Cap hopper ${Math.round(R.caps)}%</div>`);
  if(R.ot)al.push('<div class="al w">Overtime</div>');
  const a=al.join('');if(a!==sigA){$('alerts').innerHTML=a;sigA=a}
  let sl='';if(selected>=0){const s=ST[selected],st=R.st[selected];sl=`<b>${nm(selected)}</b> ·${st.state==='trip'?(st.leak?TRIP.leakL[1]:TRIP[s.k]?TRIP[s.k][1]:'tripped'):st.state==='jam'?`down, ${st.need-st.fix} presses to fix`:st.state==='drift'?'out of calibration':'running'} · walk up and press E`}

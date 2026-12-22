@@ -31,9 +31,8 @@ const EYE_GAP=[0,100],EYE_LIVE=[30,60];
 // is luckier for LUCK_T real seconds: random breakdowns, bad / leaking / dirty returns and capper misses are all
 // multiplied by LUCK_K (.6 = 40% fewer).
 const SMOKE_T=14,SMOKE_CD=LEN/12,LUCK_T=45,LUCK_K=.6;
-// Hired helper (shop upgrade): empties the decapper's scrap bins once they reach HELP_SCRAP %, the sniffer reject bin at
-// HELP_SBIN jugs, and picks up spilled reject jugs. HELP_V: walking speed, m/s.
-const HELP_SCRAP=75,HELP_SBIN=6,HELP_V=3.4;
+// Hired helper (shop upgrade; what they do and when: crew.js HELP_BIN, HELP_CAPS). HELP_V: walking speed, m/s.
+const HELP_V=3.4;
 const ST=[
  // two robots on the rack conveyor (rackPath in layout.js): UNLOAD takes empty returns out of the racks (start of the line),
  // LOAD puts full bottles back into the racks (end of the line, last entry). Each head grabs 8 bottles (4x2). Mini-game: mg-robot.js
@@ -68,7 +67,7 @@ const SHOP=[
  {k:'coffee',t:'Real coffee',d:'Morale drains slower',max:3},
  // c: base price (default 120); the price is c × the next level
  {k:'hopper',t:'Bigger cap hopper',d:'One fill lasts the whole shift (was about half)',max:1,c:350},
- {k:'helper',t:'Hire a helper',d:'A second worker empties the bins and picks up spilled jugs on their own',max:1,c:1500}
+ {k:'helper',t:'Hire a helper',d:'A second worker empties the bins, picks up spilled jugs, refills the cap hopper and brings in new cap pallets',max:1,c:1500}
 ];
 const upgCost=u=>(u.c||120)*(S.upg[u.k]+1);
 const CHAOS=[
@@ -79,8 +78,11 @@ const CHAOS=[
 const SPEEDS=[1,1.3,1.6];
 const SAVE='shiftlead.v2',LSAVE='shiftlead.layout';
 const fresh=()=>({shift:1,cash:0,upg:{pm:0,belt:0,tank:0,feeder:0,boots:0,coffee:0,hopper:0,helper:0}});
+// a saved career (or save slot) with anything broken in it put right: whole shift from 1, cash and upgrade levels real numbers
+const cleanS=v=>{const f=fresh(),n=(x,lo,hi)=>Math.max(lo,Math.min(hi,Math.floor(Number.isFinite(+x)?+x:lo))),s=Object.assign(f,v,{upg:Object.assign(fresh().upg,v.upg)});
+ s.shift=n(s.shift,1,9999);s.cash=n(s.cash,0,1e12);for(const u of SHOP)s.upg[u.k]=n(s.upg[u.k],0,u.max);return s};
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.upg)S=Object.assign(fresh(),s,{upg:Object.assign(fresh().upg,s.upg)})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.upg)S=cleanS(s)}catch(e){}
 // Creator mode (Justin's testing switch, hidden: Ctrl+Alt+C toggles it, tutorial.js). Everything runs the same, but no
 // write-ups, no firing, and unlimited cash: every upgrade is free in the shop. It's a sandbox on top of the real career:
 // while it's on nothing is saved to shiftlead.v2, and turning it off puts the career back the way it was saved.
@@ -88,7 +90,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.upg)S=Object.assign(f
 const CKEY='shiftlead.creator';
 let creator=false;try{creator=localStorage.getItem(CKEY)==='1'}catch(e){}
 const save=()=>{if(creator)return;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
-const loadCareer=()=>{let s=fresh();try{const v=JSON.parse(localStorage.getItem(SAVE));if(v&&v.upg)s=Object.assign(fresh(),v,{upg:Object.assign(fresh().upg,v.upg)})}catch(e){}return s};
+const loadCareer=()=>{let s=fresh();try{const v=JSON.parse(localStorage.getItem(SAVE));if(v&&v.upg)s=cleanS(v)}catch(e){}return s};
 // Settings from the pause menu (Justin, Dec 18 2026; pause.js), saved under shiftlead.settings:
 // sens = mouse sensitivity (multiplier, .05-2; shown as 0.00-1.00), gfx = graphics quality ('auto' / 'low' / 'med' / 'high').
 // gfx 'auto' is the default (Dec 20 2026, permanent FPS boost; pause.js gfxAutoTick). gv:1 marks settings saved since then: an

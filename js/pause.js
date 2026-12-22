@@ -86,9 +86,9 @@ function pauseClose(){if(!PAUSE.on)return;PAUSE.on=false;PAUSE.from='';$('pause'
 // ---------- controls (Justin, Dec 19 2026: the key list lives here, in sections, instead of on the clock-in card
 // and the bottom-right hint line). Also shown on the clock-in card behind a Controls button (main.js intro). ----------
 const CONTROLS=[
- ['Moving',[['W A S D','Walk'],['Shift','Sprint (hold)'],['Space','Jump, or vault a belt you walk at'],['Mouse','Look around (click the floor to grab the mouse)'],['Scroll','Zoom the camera'],['V','First / third person']]],
+ ['Moving',[['W A S D','Walk'],['Shift','Sprint (hold)'],['Space','Jump, or vault a belt you sprint at (empty hands)'],['Mouse','Look around (click the floor to grab the mouse)'],['Scroll','Zoom the camera'],['V','First / third person']]],
  ['Working',[['E','Use the machine you stand next to'],['Click','Inspect a machine'],['B','Smoke break: a coworker covers the line'],['Walk','Up the yellow stairs: over the belt (they walk like the floor)'],['Space','On the stairs: jump (off over a rail if you jump high enough)'],['E','Reject bucket: pick up the jugs; at the baler: crush them'],['E','At a stopped conveyor motor (red lamp): fix it']]],
- ['Forklift Driver',[['W / S','Drive forward / reverse'],['A / D','Steer'],['Mouse wheel (or ↑ / ↓)','Forks up / down'],['Mouse','Look a little left / right'],['Left click','Horn'],['E','Pick up / set down (the truck lines itself up)'],['Start card','Pick Line Lead or Forklift Driver before you clock in']]],
+ ['Forklift Driver',[['W / S','Drive forward / reverse'],['A / D','Steer'],['Mouse wheel (or ↑ / ↓)','Forks up / down'],['Mouse','Look a little left / right'],['Left click','Horn'],['Drive in + lift','Forks into a rack, then up: it comes up with them. Lower it over a free spot to set it down'],['E','Or let the truck line itself up: pick up / set down'],['Start card','Pick Line Lead or Forklift Driver before you clock in']]],
  ['In a close-up',[['Click','Fix what\'s wrong'],['Drag / Arrows','Turn the view (robots)'],['Space (hold)','Baler: press, let go in the green'],['1–4 / 5','Conveyor motor: bolts / cover'],['Esc / W A S D','Leave (the machine stays down)']]],
  ['Menus & sound',[['Esc','Pause menu'],['P','Panels (layout, line speed, chat chaos)'],['M','Mute'],['F','Show / hide the FPS counter'],['H','Show / hide the HUD boxes'],['Q (hold)','Radio station wheel: point the mouse (or press 1-4), let go to tune']]],
  ['On a phone / tablet',[['Left thumb','Joystick: walk (push to the edge to sprint)'],['Right side','Drag to look, tap to inspect'],['Buttons','Use (E), Jump, Smoke, View, HUD, Pause; Leave in a close-up']]],
@@ -99,16 +99,19 @@ const controlsHTML=()=>`<div class="ctl">${CONTROLS.map(([h,rows])=>`<section><h
 // as it stands (the shift you're on, cash and upgrades; progress inside the current shift isn't kept). Loading a slot
 // makes it the career (shiftlead.v2) and clocks in to the start of that shift.
 const SLKEY='shiftlead.slots',SLOTS_N=3;
-const slotsGet=()=>{try{const a=JSON.parse(localStorage.getItem(SLKEY));if(Array.isArray(a))return a}catch(e){}return []};
-const slotTxt=s=>s?`Shift ${s.shift} · $${(s.cash||0).toLocaleString()} · ${new Date(s.when).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'Empty';
-function slotSave(k){const a=slotsGet();a[k]={shift:S.shift,cash:S.cash,upg:Object.assign({},S.upg),when:Date.now()};
+const slotsGet=()=>{try{const a=JSON.parse(localStorage.getItem(SLKEY));if(Array.isArray(a))return a.map(s=>s&&typeof s==='object'&&!Array.isArray(s)?Object.assign(cleanS(s),{when:Number.isFinite(+s.when)?+s.when:0}):null)}catch(e){}return []};
+const slotTxt=s=>s?`Shift ${s.shift} · $${(s.cash||0).toLocaleString()}${s.when?` · ${new Date(s.when).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}`:'Empty';
+// Creator mode: no saving to a slot (its free upgrades would get into the real career when that slot is loaded). Loading
+// still works: a slot only ever holds a real career.
+function slotSave(k){if(creator){pauseDraw();return}const a=slotsGet();a[k]={shift:S.shift,cash:S.cash,upg:Object.assign({},S.upg),when:Date.now()};
  try{localStorage.setItem(SLKEY,JSON.stringify(a))}catch(e){}pauseDraw();say(`Game saved to slot ${k+1} (shift ${S.shift}).`)}
 function slotLoad(k){const s=slotsGet()[k];if(!s)return;
  if(MG.on)mgClose();if(R&&R.smk)smokeAbort();
  if(TUT.on){TUT.on=false;TUT.el.hidden=true;tutShow(false)}
- S=Object.assign(fresh(),s,{upg:Object.assign(fresh().upg,s.upg)});delete S.when;
+ S=cleanS(s);delete S.when;
  try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){} // straight to storage, like New Game
- PAUSE.on=false;$('pause').hidden=true;stage.focus();
+ PAUSE.on=false;PAUSE.from='';$('pause').hidden=true;stage.focus();
+ spd=0;markSpeed(); // a loaded career starts at normal line speed (an ordinary next shift keeps the speed you set)
  running=false;clockIn();say(`Loaded slot ${k+1}: back on shift ${S.shift}.`)}
 // ---------- credits (pause menu → Credits). Anything made by someone else that the game uses goes here, with its licence. ----------
 const CREDITS=[
@@ -129,13 +132,14 @@ function pauseDraw(){const c=$('pcard'),p=PAUSE.page;c.classList.toggle('wide',p
   <p class="tip">Esc to resume</p>`;
  else if(p==='saves'){const a=slotsGet();c.innerHTML=`<h2>Save / Load</h2>
   <p>You're on shift ${S.shift} with $${S.cash.toLocaleString()}. Loading a save starts you at the beginning of its shift.</p>
+  ${creator?'<p style="color:var(--yel);font-weight:700">Saving Is Off In Creator Mode. Loading A Save Still Replaces Your Real Career.</p>':''}
   ${[...Array(SLOTS_N)].map((_,k)=>`<div class="slot"><div><b>Slot ${k+1}</b><span>${slotTxt(a[k])}</span></div>
-   <button data-sv="${k}">Save</button><button data-ld="${k}" ${a[k]?'':'disabled'}>Load</button></div>`).join('')}
+   <button data-sv="${k}" ${creator?'disabled':''}>Save</button><button data-ld="${k}" ${a[k]?'':'disabled'}>Load</button></div>`).join('')}
   <button class="go" data-pa="back">Back</button>`}
  else if(p==='credits')c.innerHTML=`<h2>Credits</h2><div class="cred">${CREDITS.map(([w,t,l])=>`<p><b>${w}</b><br>${t}${l?`<br><code>${l}</code>`:''}</p>`).join('')}</div><button class="go" data-pa="back">Back</button>`;
  else if(p==='controls')c.innerHTML=`<h2>Controls</h2>${controlsHTML()}<button class="go" data-pa="back">Back</button>`;
  else if(p==='new')c.innerHTML=`<h2>New game?</h2>
-  <p>Are you sure? This wipes your saved career (shift ${S.shift}, $${S.cash.toLocaleString()} and your upgrades) and starts shift 1 with the tutorial again. Your layout and settings stay.</p>
+  <p>Are you sure? This wipes your saved career (shift ${S.shift}, $${S.cash.toLocaleString()} and your upgrades) and starts shift 1 ${role==='fork'?'over as the Forklift Driver':'with the tutorial again'}. Your layout and settings stay.</p>
   <button class="go warn" data-pa="wipe">Yes, wipe it and start over</button>
   <button data-pa="back">Cancel</button>`;
  else{
@@ -177,8 +181,9 @@ function newGame(){
  if(MG.on)mgClose();if(R&&R.smk)smokeAbort();
  if(TUT.on){TUT.on=false;TUT.el.hidden=true;tutShow(false)}
  S=fresh();try{localStorage.setItem(SAVE,JSON.stringify(S));localStorage.removeItem(TKEY)}catch(e){} // straight to storage, so it wipes even in creator mode
- PAUSE.on=false;$('pause').hidden=true;stage.focus();
- running=false;clockIn();say('New game: shift 1, fresh career. The tutorial walks you round the line.')}
+ PAUSE.on=false;PAUSE.from='';$('pause').hidden=true;stage.focus();
+ spd=0;markSpeed(); // back to normal line speed, like slotLoad
+ running=false;clockIn();say('New game: shift 1, fresh career.'+(role==='fork'?' You clock in as the Forklift Driver.':' The tutorial walks you round the line.'))}
 
 // ---------- keys and the mouse grab ----------
 // capture phase on window, so it runs before every other key handler; while paused, keys go nowhere else

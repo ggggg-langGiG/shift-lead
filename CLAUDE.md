@@ -585,3 +585,22 @@ These override the E-pickup parts of the forklift notes above:
 - The nearest free AI forklift by road takes the outfeed (`whOutNearest`). An empty leg to the outfeed, or a loaded leg out of it, goes ahead of AI legs that haven't moved yet (`whTry`; where they stand still counts).
 - Measured, 270 s: steady running max outfeed wait 1–6 s (was 33–42); after a 70 s filler stop 11–19 s (was 24–32: all forklifts are mid-pull on the single front road; a second road or a holding bay would fix that). Fewer pulls (more live loads), same short trailers, 0 overlaps / collider hits. A normal 270 s shift with trips and motors fixed makes ~330; worker-2's "238" was test_wh2's scenario with the filler held 100–170 s.
 - Headless throughput tests must also fix the conveyor motor (`motorFixed()`), not only station trips, or the unload side starves mid-shift.
+
+### Audit fixes (Dec 22 2026, waiting on Justin's play-test)
+Justin asked for a full audit and "just fix things, don't really change the game". What changed and what to know:
+- **Speed:** `js/merge.js` (loads after fkhelp.js, before game.js; `mergeWorld()` is the LAST line of `buildWorld`, keep it there) joins scenery that never moves into big meshes (same material, shadow flags, 16 m square). Anything the game holds a reference to, see-through, hidden or instanced is left alone, and a joined part that code later moves, hides or re-colours becomes its own mesh again before it's drawn. While the Panels drawer is open a layout change shows unmerged and merges .7 s after the last change. `MERGE.on=false` before a build switches it off. Wall and warehouse racks behind the camera aren't drawn (parts.js, plant.js, warehouse.js). `buildWorld` also disposes instanced meshes now (each rebuild leaked ~2 MB).
+- **The lead:** `unstick` gets him out of anything he ends up inside (player.js). Parked and moving forklifts are solid; the AI ones stop ~6 cm from him; `penned()` lets him walk out if trucks box him in completely.
+- **Crew** walk round the lead and each other (`npcWalk`, `avSpot`). The helper finishes what he's carrying before the pallet jack; after `JACK_LATE` (90 s) the pallet comes in without him.
+- **Hands:** `gripHand` (scene.js) puts the forklift driver's hands on the wheel and the pallet jack driver's on the tiller.
+- **Forklift Driver:** raised forks or loads stop at a trailer's roof (`fkRoofHit`); `fkBegin` resets every AI truck's yield timers; the yield message no longer flickers (fkhelp.js). The old chase camera is gone: the seat view (fkcam.js) is the only one.
+- **Doors:** the returns bay has a roll-up shutter like the others. Every shutter closes before its trailer leaves.
+- **Small 3D fixes:** warehouse camera stays `WH_CAMD` (1 m) off the dock walls; filler pipes at 7.48 / 6.9; things along the dock wall stay 3.45 m from a door's middle; the cap feeder has a post; fence corners meet.
+- **Visual window:** the washer never takes a jug the window is holding (`!b.hold` in `wQueue`, game.js). Before, that jug could block the washer's exit and stop the line.
+- **Layout changes mid-shift** keep every jug on its own stretch of the line (`lineCuts` / `lineRemap` / `lineFeed`, main.js). Anything that calls `sim()` directly must call `lineFeed(dt)` first when `R.stash` is set. If a station is added or reordered, update `lineCuts`.
+- **Menus:** both roles on every end card (`roles()`); speed goes back to 1x on load and New Game; saving is off in creator mode; shop prices fit; close-ups fit phones (`MGFIT` / `mgFit`).
+- **Removed:** the "Two rows" and "Snake" layouts (Justin). The layouts are Real line, Real line (wide) and Loop; an old save with a removed one loads as Real line.
+- **Cache tag** is `?v=17` on every local css/js link in index.html: raise all of them together whenever files change.
+- **Headless tests:** drawing pages take 2-6 GB each here, so run logic with drawing off, one drawing browser at a time.
+
+### Blender models (Dec 22 2026)
+- `blender/` holds new models of everything in the game except people and cars, made for a later Unreal Engine version (Justin's goal) and maybe this game. **None are in the game.** Start with `blender/README.md`; `blender/plan/` has the layout data and the full rules of the game.

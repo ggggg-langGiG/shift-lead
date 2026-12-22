@@ -1,8 +1,8 @@
 // fkcam.js: forklift driver add-on (loads after fkplay.js; later definitions of fkplay.js globals replace them)
 // ---------- Forklift Driver: seated first-person camera (Justin, Dec 21 2026: "the camera's shaking around a lot when
 // I'm driving the forklift. So maybe forklift is only first person view", "a little bit of camera turn left and right") ----------
-// fkplay.js wraps drawMain and calls fkCam() just before each frame is drawn while FK.on; this fkCam replaces its chase
-// camera. The camera is bolted to the truck: its position and heading come straight from the drawn truck group (f.g),
+// fkplay.js wraps drawMain and calls fkCam() just before each frame is drawn while FK.on; this is that fkCam (it took over from a chase
+// camera). The camera is bolted to the truck: its position and heading come straight from the drawn truck group (f.g),
 // with no easing, no collision pull-in and no swing, so it can't wobble. The seat eye comes from FK_SEAT.eyeLocal
 // (people.js / scene.js, worker-1: the lead seated in the truck) when it's there, else FKC_EYE (truck-local metres:
 // forks point +z, seat top 1.12 at z -.45, steering wheel at z .12). Head bone positions (FK_SEAT.eye()) are NOT used:

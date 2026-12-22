@@ -58,14 +58,16 @@ body.touchUI .hud.hint{display:none}
  body.touchUI .bar .stat,body.touchUI .bar button{font-size:11px}
  body.touchUI .bar .stat b{font-size:15px}
  body.touchUI .bar .snd input{width:70px}
- body.touchUI .mgp{font-size:11px;width:min(520px,62%);bottom:6px;max-height:46vh;overflow:auto;padding:6px 10px}
+ body.touchUI .mgp{font-size:11px;width:min(660px,calc(100% - 200px));bottom:6px;max-height:46vh;overflow:auto;padding:6px 10px}
  body.touchUI .mgp h3{font-size:13px;margin-bottom:2px}
  body.touchUI .mgp p{margin:0 0 4px}
  body.touchUI .mgp .row{gap:4px;margin-bottom:4px}
- body.touchUI .mgp button{padding:5px 8px;font-size:12px;min-height:0}
+ body.touchUI .mgp button{padding:8px 8px;font-size:12px;min-height:0}
  body.touchUI .mgp .go{min-height:36px;padding:6px}
  body.touchUI .mgp kbd{font-size:10px}
  body.touchUI .mgGo{font-size:20px;padding:6px 18px}
+ body.touchUI .mgp .note,body.touchUI .mgp .mgEsc{display:none} /* keyboard hints: the Leave button does it here, and the room goes to the picture */
+ body.touchUI.inMG .hud.bl,body.touchUI.inMG .carry{display:none!important} /* the map and the carry line sat behind the panel */
  #touch .tb button{width:56px;height:56px;font-size:11px}#touch .tb button b{font-size:16px}
  #touch .tb button.big{width:70px;height:70px}
  #touch .tl2{width:76px;height:76px;font-size:13px}

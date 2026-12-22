@@ -9,9 +9,7 @@
 // robot. Its belt bends come from PRESET_WAYS below. The other presets are the older made-up layouts.
 const PRESETS={
  'Real line':[[520,550],[265,430],[250,310],[100,180],[230,60],[410,60],[510,60],[610,60],[710,60],[800,150],[800,240],[800,320],[750,550]],
- 'Loop':[[80,530],[80,320],[80,110],[220,110],[360,110],[500,110],[600,110],[700,110],[800,110],[920,110],[920,290],[920,420],[340,530]],
- 'Snake':[[80,90],[240,90],[400,90],[560,90],[720,90],[900,160],[900,260],[900,360],[900,460],[900,560],[700,560],[500,560],[80,310]],
- 'Two rows':[[120,150],[290,150],[460,150],[630,150],[800,150],[700,450],[600,450],[500,450],[400,450],[270,450],[270,560],[190,560],[120,450]]
+ 'Loop':[[80,530],[80,320],[80,110],[220,110],[360,110],[500,110],[600,110],[700,110],[800,110],[920,110],[920,290],[920,420],[340,530]]
 };
 // the Real line from before the visual window was turned to face the same way as the washer (Dec 2026): a saved copy
 // is swapped for the new version
@@ -125,7 +123,7 @@ function addLoad(p){const A=p[IX.rej],B=p[0],C=[B[0],A[1]],sn=v=>Math.round(v/10
 // load a saved layout; old saves are migrated (old preset -> new preset, otherwise the washer is straightened
 // and a missing reject lane / load robot is added)
 function migrateL(l){const same=o=>Object.keys(o).find(k=>JSON.stringify(o[k])===JSON.stringify(l));
- const old=same(OLD_PRESETS)||same(PREREJ_PRESETS)||same(PREROBOT_PRESETS)||same(PREFILL_PRESETS)||same(PREVIS_PRESETS);if(old)return PRESETS[old].map(p=>[...p]);
+ const old=same(OLD_PRESETS)||same(PREREJ_PRESETS)||same(PREROBOT_PRESETS)||same(PREFILL_PRESETS)||same(PREVIS_PRESETS);if(old)return (PRESETS[old]||PRESETS['Real line']).map(p=>[...p]); /* Snake and Two rows were taken out (Justin, Dec 22 2026): their oldest saves start on the Real line */
  l=l.map(p=>[...p]);if(l.length===ST.length-2)addRej(l);if(l.length===ST.length-1)addLoad(l);
  return fixWasher(l)}
 // A layout code / save is either the plain station list (older saves, layouts with no bends) or {p: stations, w: ways,

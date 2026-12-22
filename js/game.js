@@ -211,7 +211,6 @@ function nearest(){
 }
 function promptFor(n){
  if(!n||!R)return null;
- if(n.t==='stairs')return '<kbd>E</kbd>Climb the stairs over the belt';
  if(n.t==='spill')return `<kbd>E</kbd>Pick up the ${R.spill.length} spilled reject jug${R.spill.length>1?'s':''}`;
  if(n.t==='baler')return balerPrompt();
  if(n.t==='rbin'&&typeof balerBucketPrompt==='function')return balerBucketPrompt(); // pick the jugs up and take them to the baler (baler.js)
@@ -243,7 +242,6 @@ function promptFor(n){
 function interact(){
  if(!R||!running||editing||R.smk||P.grab)return; // (mid cap-box grab / load: player.js P.grab) (on a smoke break the lead is outside: crew.js)
  const n=nearest();if(!n)return;
- if(n.t==='stairs'){climbStairs(n.k);return} // player.js: climb up, over the belt and down the other side
  if(n.t==='spill'){clearSpill('');return}
  if(n.t==='baler'){balerE();return} // baler.js: the baler mini-game with jugs in your arms
  if(n.t==='rbin'&&typeof balerBucketE==='function'){balerBucketE();return} // baler.js: lift the jugs out as one armful
@@ -298,7 +296,7 @@ function chaos(k){
   else{fault(i);R.st[i].state='jam';R.st[i].need=12;say(`📣 Chat broke the ${nm(i)}. 12 presses to fix.`)}}}
  if(k==='rush'){if(R.rush)return;const need=8+S.shift*2;R.rush={need,start:R.made,left:30};say(`Rush order! ${need} extra good bottles in 30 seconds.`)}
  if(k==='batch'){R.batch=15;say('Nasty return batch coming. Watch the sniffer and the window.')}
- if(k==='inspect'){const n=R.recent.filter(x=>x).length;if(n){R.made=Math.max(0,R.made-n*3);R.morale=Math.max(0,R.morale-10);say(`Inspector found ${n} bad bottles in the last racks. −${n*3} credit, morale −10.`)}else{R.morale=Math.min(100,R.morale+5);say('Inspector checked the last racks. Clean. Morale +5.')}}
+ if(k==='inspect'){const n=R.recent.filter(x=>x).length;if(n){const m0=R.made;R.made=Math.max(0,m0-n*3);if(R.rush)R.rush.start-=m0-R.made; /* a rush order counts from there, so it keeps its progress */R.morale=Math.max(0,R.morale-10);say(`Inspector found ${n} bad bottles in the last racks. −${n*3} credit, morale −10.`)}else{R.morale=Math.min(100,R.morale+5);say('Inspector checked the last racks. Clean. Morale +5.')}}
  if(k==='pizza'){R.morale=Math.min(100,R.morale+20);say('Free pizza in the break room. Morale +20.')}
 }
 // ---------- decapper claw cycle (Justin, Dec 2026) ----------
@@ -369,7 +367,7 @@ function slotSim(mi,dt,vm,sp){const m=R.mc[mi];if(!m)return;m.inMv=m.outMv=false
 // discharge table). Bottles inside carry washer-local metres b.wx (along, from the infeed face) / b.wz (across) and
 // their column b.wj; render.js draws them through the washer window.
 const wLocal=s=>{const o=at(wIn()),p=at(s),a=washerAxis(pos);return [((p[0]-o[0])*a[0]+(p[1]-o[1])*a[1])/20,((p[0]-o[0])*-a[1]+(p[1]-o[1])*a[0])/20]};
-const wQueue=()=>{const sS=wStop();return R.b.filter(b=>b.s>=sS-(WCOLS-.5)*TP&&b.s<=sS+.01&&!(b.mv>1e-4)).sort((a,b)=>b.s-a.s)};
+const wQueue=()=>{const sS=wStop();return R.b.filter(b=>b.s>=sS-(WCOLS-.5)*TP&&b.s<=sS+.01&&!b.hold&&!(b.mv>1e-4)).sort((a,b)=>b.s-a.s)}; // a jug held for the visual window stays on the belt until that's cleared
 const wEye=()=>{const e=wStop()-W_EYE*TP;return R.b.some(b=>Math.abs(b.s-e)<TP*.55&&!(b.mv>1e-4))}; // a bottle standing in the infeed eye's beam
 function washSim(dt,sp){const w=R.wsh,L=wLen(),sm=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
  // stopped on an empty chemical tank (washTrip): nothing inside moves (no index, no discharge) until both tanks have

@@ -90,10 +90,13 @@ function whSetup(L){
  const LF=Object.assign({},L,{sg:-L.sg,wl:L.wl-L.sg*WH_D});
  [[WH_DOCKS,0,L,false],[WH_FAR,WH_D,LF,true]].forEach(([ds,d,LL,far])=>ds.forEach(a=>{const p=WH.P(a,d),tk=buildTruck('out',L.alongX?p[0]:p[1],LL);
   tk.dock=WHJ.trs.length;tk.far=far;tk.g.visible=false;tk.ph='off';tk.n=0;truckRacks(tk);WHJ.trs.push(tk)}));  // (WH.dockDoors: near ones first, then far, same order)
- // stored racks: instanced (shell, front jugs, caps), up to every storage spot
- const cap=WH_CAP;
- const shell=new T.InstancedMesh(rackShellG,rackFrameM,cap),jugs=new T.InstancedMesh(stackJugG,stackJugM,cap*RACK_FRONT.length),caps=new T.InstancedMesh(capLieG,bMat.cap,cap*RACK_FRONT.length);
- shell.castShadow=shell.receiveShadow=true;shell.count=jugs.count=caps.count=0;world.add(shell,jugs,caps);WHJ.im={shell,jugs,caps};WHJ.dirty=true;
+ // stored racks: instanced (shell, front jugs, caps), up to every storage spot, in blocks of WH_BLK lanes so the blocks
+ // out of view aren't drawn (parts.js instCull)
+ WHJ.im=[];for(let k0=0;k0<WH_LN.n;k0+=WH_BLK){const k1=Math.min(WH_LN.n,k0+WH_BLK)-1,cap=(k1-k0+1)*WH_LN.slots*WH_LN.hi,q=cap*RACK_FRONT.length;
+  const shell=new T.InstancedMesh(rackShellG,rackFrameM,cap),jugs=new T.InstancedMesh(stackJugG,stackJugM,q),caps=new T.InstancedMesh(capLieG,bMat.cap,q);
+  const b=new T.Box3();for(const k of[k0,k1])for(const j of[0,WH_LN.slots-1])for(const l of[0,WH_LN.hi-1]){const p=WH.slot(k,j,l);b.expandByPoint(new T.Vector3(p.x,p.y,p.z))}
+  instCull([shell,jugs,caps],b);shell.castShadow=shell.receiveShadow=true;shell.count=jugs.count=caps.count=0;world.add(shell,jugs,caps);WHJ.im.push({shell,jugs,caps})}
+ WHJ.dirty=true;
  whGraph();
  WHJ.R=null}
 
@@ -177,11 +180,22 @@ function whStockReset(){WHJ.stock=[...Array(WH_LN.n)].map(whEmptyLane);
   ln.cells[s.j][0]={t:ts[i],nFull:RACK_N};if(i+1<ts.length)ln.cells[s.j][1]={t:ts[i+1],nFull:RACK_N};break}}
  WHJ.dirty=true}
 const _whM=new T.Matrix4(),_whQ=new T.Quaternion(),_whV=new T.Vector3(),_whO=new T.Vector3(1,1,1),_whY=new T.Vector3(0,1,0);
-function whDraw(){if(!WHJ.dirty||!WHJ.im)return;WHJ.dirty=false;const {shell,jugs,caps}=WHJ.im,F=RACK_FRONT,m2=new T.Matrix4();let n=0,q=0;
+const WH_BLK=4; // lanes per instanced block of stored racks
+function whDraw(){if(!WHJ.dirty||!WHJ.im)return;WHJ.dirty=false;const F=RACK_FRONT,m2=new T.Matrix4();
  _whQ.setFromAxisAngle(_whY,WH.yaw(WH.ed));
- WHJ.stock.forEach((ln,k)=>ln.cells.forEach((c,j)=>c.forEach((r,l)=>{if(!r)return;const s=WH.slot(k,j,l);_whM.compose(_whV.set(s.x,s.y,s.z),_whQ,_whO);shell.setMatrixAt(n++,_whM);
-  for(const f of F){m2.multiplyMatrices(_whM,f);jugs.setMatrixAt(q,m2);caps.setMatrixAt(q,m2);q++}})));
- shell.count=n;jugs.count=caps.count=q;shell.instanceMatrix.needsUpdate=jugs.instanceMatrix.needsUpdate=caps.instanceMatrix.needsUpdate=true}
+ WHJ.im.forEach(({shell,jugs,caps},bi)=>{let n=0,q=0;
+  for(let k=bi*WH_BLK;k<Math.min(WH_LN.n,(bi+1)*WH_BLK);k++)WHJ.stock[k].cells.forEach((c,j)=>c.forEach((r,l)=>{if(!r)return;const s=WH.slot(k,j,l);_whM.compose(_whV.set(s.x,s.y,s.z),_whQ,_whO);shell.setMatrixAt(n++,_whM);
+   for(const f of F){m2.multiplyMatrices(_whM,f);jugs.setMatrixAt(q,m2);caps.setMatrixAt(q,m2);q++}}));
+  shell.count=n;jugs.count=caps.count=q;shell.instanceMatrix.needsUpdate=jugs.instanceMatrix.needsUpdate=caps.instanceMatrix.needsUpdate=true})}
+// Seen from inside the factory, the stored racks only show through the shared wall's two openings (the forklift drive
+// opening and the walk-through doorway): with neither in view they aren't drawn. Called by drawMain (parts.js).
+const _whF=new T.Frustum(),_whPV=new T.Matrix4(),_whB=new T.Box3();
+function whCull(){if(!WH||!WHJ.im)return;const c=cam.position;let on=true;
+ if(HALL&&c.x>HALL.x0&&c.x<HALL.x1&&c.z>HALL.z0&&c.z<HALL.z1&&!inWH(c.x,c.z,.3)){
+  cam.updateMatrixWorld();_whPV.multiplyMatrices(cam.projectionMatrix,_whPV.copy(cam.matrixWorld).invert());_whF.setFromProjectionMatrix(_whPV);
+  on=[[WH_DRIVE.d0,WH_DRIVE.d1],[WH_WALK.d-WH_WALK.w/2,WH_WALK.d+WH_WALK.w/2]].some(([a,b])=>{_whB.makeEmpty();
+   for(const d of[a-.3,b+.3])for(const s of[-.8,.8]){const p=WH.P(s,d);_whB.expandByPoint(_whV.set(p[0],0,p[1]));_whB.expandByPoint(_whV.set(p[0],6,p[1]))}return _whF.intersectsBox(_whB)})}
+ for(const o of WHJ.im)o.shell.visible=o.jugs.visible=o.caps.visible=on}
 
 // ---------- trailers ----------
 const whDocked=()=>WHJ.trs.filter(tk=>tk.ph==='docked');
@@ -197,8 +211,9 @@ function whTrucks(dt){
    const side=fs.length<2?fs[0]:on(false)!==on(true)?on(true)<on(false):!WHJ.lastFar,tk=rnd(free.filter(tk=>!!tk.far===side));WHJ.lastFar=side;Object.assign(tk,{ph:'arrive',t:0,n:0,res:0,closing:false,short:0,off:TDIST,fifo:0,livn:0});tk.cabM.color.set(rnd(TRUCK_CAB));truckRacks(tk);tk.g.visible=true;
    WHJ.nextT=WHJ.t+whRand(WH_TR_GAP);whLog('arrive',{dock:tk.dock+1})}
   else WHJ.nextT=WHJ.t+3}
- // the dock door's roll-up shutter (whbuild.js): up while a trailer is backing in, at the dock or pulling out
- WHJ.trs.forEach(tk=>{const d=WH.dockDoors&&WH.dockDoors[tk.dock];if(!d)return;const want=tk.ph==='off'?0:1;tk.dv=tk.dv==null?want:tk.dv+Math.max(-dt*.6,Math.min(dt*.6,want-tk.dv));if(tk.dv!==tk.dvSet){tk.dvSet=tk.dv;d.set(tk.dv)}});
+ // the dock door's roll-up shutter (whbuild.js): up while a trailer is backing in, at the dock or pulling out; it takes 1.7 s to come down, so it starts
+ // before the trailer is gone and is shut when the trailer is taken away (it used to vanish in the open doorway)
+ WHJ.trs.forEach(tk=>{const d=WH.dockDoors&&WH.dockDoors[tk.dock];if(!d)return;const want=tk.ph==='off'||tk.ph==='leave'&&tk.t>=WH_LEAVE-1.8?0:1;tk.dv=tk.dv==null?want:tk.dv+Math.max(-dt*.6,Math.min(dt*.6,want-tk.dv));if(tk.dv!==tk.dvSet){tk.dvSet=tk.dv;d.set(tk.dv)}});
  for(const tk of WHJ.trs){if(tk.ph==='off')continue;tk.t+=dt;
   if(tk.ph==='arrive'){const f=Math.min(1,tk.t/WH_ARRIVE),e=1-(1-f)*(1-f);tk.off=TDIST*(1-e);
    if(f>=1){tk.ph='docked';tk.off=0;tk.t=0;tk.due=WHJ.t+whRand(WH_TR_DWELL);say(`An empty trailer backed in at warehouse dock ${tk.dock+1}.`);whLog('docked',{dock:tk.dock+1,due:tk.due})}}
@@ -377,7 +392,8 @@ function whFork(f,dt){
  // free footprint pieces already passed
  if(f.hold.length>1){const cur=f.turning?whCirc([f.x,f.z]):whPose(f.x,f.z,f.hd);f.hold=f.hold.filter(h=>h.k>=f.k||whHit(h.s,cur))}
  if(s.waitOut){if(rackHere(rackLine.L[5]))f.k++;else f.wait+=dt}
- else if(s.lift!==undefined){const d=s.lift-f.cy,st=WHF_LIFT*dt;if(Math.abs(d)<=st){f.cy=s.lift;f.k++}else f.cy+=Math.sign(d)*st}
+ else if(s.lift!==undefined){const d=s.lift-f.cy,st=WHF_LIFT*dt;if(whTouch(f,f.x,f.z,f.hd,Math.abs(d)<=st?s.lift:f.cy+Math.sign(d)*st))f.wait+=dt; // the lead is under the forks: don't come down on him
+  else if(Math.abs(d)<=st){f.cy=s.lift;f.k++}else f.cy+=Math.sign(d)*st}
  else if(s.act){if(s.act==='pick'){if(whPick(f,f.dest)){f.job.got=1;f.k++}}else{whDrop(f,f.dest);f.k++}}
  else{const dx=s.go[0]-f.x,dz=s.go[1]-f.z,d=Math.hypot(dx,dz);
   if(d<.01){f.x=s.go[0];f.z=s.go[1];f.k++;f.turning=false}
@@ -387,7 +403,8 @@ function whFork(f,dt){
    if(!whLeadAhead(f,s.rev,f.turning)){let nh=f.hd,nx=f.x,nz=f.z;
     if(f.turning)nh+=Math.sign(da)*Math.min(Math.abs(da),WHF_TURN*dt);
     else{nh=want;const v=Math.min(d,(s.rev?WHF_VR:WHF_V)*dt);nx+=dx/d*v;nz+=dz/d*v}
-    if(typeof fkBlocks==='function'&&fkBlocks(f,nx,nz,nh))f.wait+=dt; // would touch the player's forklift (fkplay.js): wait
+    if(whTouch(f,nx,nz,nh,f.cy)||f.turning&&whTouch(f,nx,nz,nh+Math.sign(da)*Math.min(Math.abs(da),WHF_LOOK),f.cy))f.wait+=dt; // would touch the lead: wait till he moves
+    else if(typeof fkBlocks==='function'&&fkBlocks(f,nx,nz,nh))f.wait+=dt; // would touch the player's forklift (fkplay.js): wait
     else{f.hd=nh;f.x=nx;f.z=nz}}
    else f.wait+=dt}}
  if(f.srcTok&&f.k>=1){if(f.srcTok!==whTok(f.dest))f.toks=f.toks.filter(t=>t!==f.srcTok);f.srcTok=null} // backed out of where it was
@@ -399,6 +416,24 @@ function whLeadAhead(f,rev,turning){if(typeof player==='undefined'||!player||(ty
  if(turning)return Math.hypot(px,pz)<WHF_RT+.3;
  const u=[Math.sin(f.hd)*(rev?-1:1),Math.cos(f.hd)*(rev?-1:1)],al=px*u[0]+pz*u[1],lat=Math.abs(px*u[1]-pz*u[0]);
  return al>0&&al<(rev?WHF_B:WHF_F)+WHF_LEAD&&lat<WHF_HW+.45}
+// ---- forklifts are solid to the lead (Justin, Dec 22 2026) ----
+// What of forklift f is solid, standing at (x,z) turned hd with its carriage at cy: the body (counterweight to mast, driver
+// and guard), the carriage with its forks, and a rack on them. Turned boxes as whPose's, with heights y0..y1.
+const WHF_LOOK=.3,WHF_GAP=.06; // while turning it also looks this far round (rad); it stops this far (m) off the lead
+function whSolids(f,x,z,hd,cy){const u=[Math.sin(hd),Math.cos(hd)],b=(z0,z1,hw,y0,y1)=>({t:'b',c:[x+u[0]*(z0+z1)/2,z+u[1]*(z0+z1)/2],u,hl:(z1-z0)/2,hw,y0,y1});
+ const r=[b(-1.35,1,.69,0,2.55),b(.9,2.2,.47,cy,cy+.62)];if(f.load)r.push(b(1.8-RACK_D/2,1.8+RACK_D/2,RACK_W/2,cy+.06,cy+.06+RACK_H));return r}
+// is a box at the height of a lead whose feet are at y? (forks or a rack up over his head don't count)
+const whAtLead=(b,y)=>b.y0<y+GLB_H&&b.y1>y+.02;
+// the solid boxes of the forklifts near (x,z), for a lead standing at height y (player.js movePlayer). Line Lead only.
+function whNearLead(x,z,y){if(!WH||typeof FK!=='undefined'&&FK.on)return [];const r=[];
+ for(const f of forks)if(f.wh&&Math.abs(f.x-x)<4.5&&Math.abs(f.z-z)<4.5)for(const b of whSolids(f,f.x,f.z,f.hd,f.cy))if(whAtLead(b,y))r.push(b);
+ return r}
+// would forklift f at this pose touch the lead, deeper than it does where it is now? (so it can always move off him)
+function whTouch(f,x,z,hd,cy){if(typeof player==='undefined'||!player||typeof FK!=='undefined'&&FK.on)return false;
+ const p=player.position;if(Math.abs(p.x-f.x)>5||Math.abs(p.z-f.z)>5)return false;
+ const deep=L=>{let m=0;for(const b of L){if(!whAtLead(b,p.y))continue;const dx=p.x-b.c[0],dz=p.z-b.c[1],a=Math.abs(dx*b.u[0]+dz*b.u[1])-b.hl,l=Math.abs(dx*b.u[1]-dz*b.u[0])-b.hw;
+  m=Math.max(m,PR+WHF_GAP-(a>0||l>0?Math.hypot(Math.max(0,a),Math.max(0,l)):Math.max(a,l)))}return m};
+ const m=deep(whSolids(f,x,z,hd,cy));return m>0&&m>deep(whSolids(f,f.x,f.z,f.hd,f.cy))+1e-6}
 // every sim tick (scene.js updateForklifts)
 function whSim(dt){if(!WH||!WHJ.L)return;
  if(WHJ.R!==R)whReset();

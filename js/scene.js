@@ -435,6 +435,9 @@ function buildHall(rp){
     for(const s of[-1,1]){const [px,pz]=at(o.u+s*(o.w/2+.2),w.c+w.inn*.5);bx(.3,o.y1,.3,hazM,px,o.y1/2,pz);for(let y=.4;y<o.y1;y+=.9)bx(.32,.3,.32,hazK,px,y,pz)}
     if(o.door.open){const [rx,rz]=at(o.u,w.c+w.inn*.55);const r=new T.Mesh(new T.CylinderGeometry(.4,.4,o.w+.3,14),shutterM);r.rotation[w.ax?'z':'x']=Math.PI/2;r.position.set(rx,o.y1+.35,rz);world.add(r)}
     else{const sh=bx(w.ax?o.w:.1,hh,w.ax?.1:o.w,shutterM,x,yc,z);sh.material=shutterM}
+    // the open one's shutter: comes down while its trailer is away (plant.js updateTruck), like the warehouse's dock doors
+    if(o.door.open){const sh=new T.Mesh(new T.BoxGeometry(w.ax?o.w:.1,1,w.ax?.1:o.w),shutterM);sh.position.set(x,o.y1,z);sh.visible=false;world.add(sh);
+     (HALL.bays=HALL.bays||[]).push({x,z,set(f){const h=(1-Math.max(0,Math.min(1,f)))*o.y1;sh.visible=h>.02;sh.scale.y=Math.max(.01,h);sh.position.y=o.y1-h/2}})}
    }else{
     // window: glass, a sill and head, and mullions
     bx(w.ax?o.w:.05,hh,w.ax?.05:o.w,glassM,x,yc,z);
@@ -592,7 +595,7 @@ function drvMake(gl){const sc=gl.scene,c=gl.animations.find(a=>/drive/i.test(a.n
  DRV.clip=c;DRV.hipY=B.Hips?B.Hips.position.y:0; // (the lead's seated copy borrows this clip: leadDrvMake)
  const mx=new T.AnimationMixer(sc);mx.clipAction(cl).play();return {wrap,sc,B,mx,fit:false}}
 // size and seat him on this forklift (the same sizes on both, so worked out once)
-function drvAttach(f,d){f.drv=d;f.g.add(d.wrap);f.boxMan.forEach(o=>o.visible=false);
+function drvAttach(f,d){drvRest(d);f.drv=d;f.g.add(d.wrap);f.boxMan.forEach(o=>o.visible=false);
  if(!d.fit){d.fit=true;d.mx.setTime(0);const w=d.wrap,B=d.B,lp=o=>f.g.worldToLocal(o.getWorldPosition(new T.Vector3()));
   w.position.set(0,0,0);w.scale.setScalar(1);f.g.updateMatrixWorld(true);
   // seated, his hip joint ~.1 m over the seat (top 1.12) and the top of his head 8 cm under the guard (2.47): shrink if
@@ -604,6 +607,51 @@ function drvAttach(f,d){f.drv=d;f.g.add(d.wrap);f.boxMan.forEach(o=>o.visible=fa
  // the wheel goes between his hands
  d.wrap.updateMatrixWorld(true);if(d.B.LeftHand&&d.B.RightHand){const m=d.B.LeftHand.getWorldPosition(new T.Vector3()).add(d.B.RightHand.getWorldPosition(new T.Vector3())).multiplyScalar(.5);
   f.wheel.position.copy(f.g.worldToLocal(m))}}
+// Hands on the steering wheel: the Drive clip was made for a wider wheel, so both hands hung ~10 cm outside the rim. After
+// the clip each frame (updateForklifts) the arms are bent the last few cm so each palm sits on the rim at about ten and
+// two, in line with its forearm, with the fingers closed over it (elbows stay on the clip's side). The clip's small
+// steering sway turns the wheel, and the hands go with it. The clip's own arm pose is put back before the next frame
+// (drvRest: the mixer only writes bones whose value changed).
+const DRVH={R:.15,at:.35,in:.87,lift:.036,palm:.1,curl:[.75,1,.5]}; // rim radius, angle round the rim from 3 / 9 o'clock, how far the fingers point inward (rad), bones over the rim's middle, wrist to rim, finger bend per joint (only for the lead: the AI driver's clip already has his fists closed)
+const _dh=[0,1,2,3,4,5,6,7].map(()=>new T.Vector3()),_dq=[0,1,2,3].map(()=>new T.Quaternion()),_dm=new T.Matrix4();
+function drvRest(d){if(d.hk&&d.hk.on){d.hk.on=false;for(const e of d.hk.all)e.o.quaternion.copy(e.q)}}
+function drvBones(d){const b={};d.sc.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig\d*:?/,'');if(!b[n])b[n]=o}});
+ const H={on:false,all:[],s:[]};
+ const m2=b.LeftHandMiddle2,open=!!m2&&!!b.LeftHandMiddle1&&m2.position.clone().applyQuaternion(b.LeftHandMiddle1.quaternion).angleTo(b.LeftHandMiddle1.position)<.6;
+ for(const [S,sx] of[['Left',1],['Right',-1]]){const h={sx,arm:b[S+'Arm'],fore:b[S+'ForeArm'],hand:b[S+'Hand'],mid:b[S+'HandMiddle1'],ix:b[S+'HandIndex1'],pk:b[S+'HandPinky1'],fg:[]};
+  if(!h.arm||!h.fore||!h.hand||!h.mid||!h.ix||!h.pk)return {s:[],all:[]};
+  for(const F of['Index','Middle','Ring','Pinky'])for(let k=1;k<4;k++){const o=b[S+'Hand'+F+k];if(o&&open)h.fg.push([o,DRVH.curl[k-1]])}
+  for(const o of[h.arm,h.fore,h.hand,...h.fg.map(e=>e[0])])H.all.push({o,q:o.quaternion.clone()});H.s.push(h)}
+ return H}
+// turn bone o by the world turn that takes direction a to direction b
+function drvTurn(o,a,b){const q=_dq[0].setFromUnitVectors(a.normalize(),b.normalize()),p=o.parent.getWorldQuaternion(_dq[1]);
+ o.quaternion.premultiply(p).premultiply(q).premultiply(p.invert());o.updateMatrixWorld(true)}
+function drvHands(f){if((f.x-cam.position.x)**2+(f.z-cam.position.z)**2>1600)return; // over 40 m off: too small to see, keep the plain clip
+ const d=f.drv,H=d.hk||(d.hk=drvBones(d)),W=f.wheel;if(!H.s.length)return;
+ for(const e of H.all)e.q.copy(e.o.quaternion);H.on=true;
+ W.rotation.z=0;f.g.updateWorldMatrix(true,false);W.updateMatrixWorld(true);d.wrap.updateMatrixWorld(true);
+ {const [l,r]=H.s,a=W.worldToLocal(l.hand.getWorldPosition(_dh[0])),b=W.worldToLocal(r.hand.getWorldPosition(_dh[1]));W.rotation.z=Math.atan2(a.y-b.y,a.x-b.x);W.updateMatrixWorld(true)}
+ for(const h of H.s){const c=Math.cos(DRVH.at),sn=Math.sin(DRVH.at),dir=_dh[2].set(-h.sx*Math.sin(DRVH.in),-Math.cos(DRVH.in),0);
+  gripHand(h,W,W.localToWorld(_dh[3].set(h.sx*DRVH.R*c-dir.x*DRVH.palm,-DRVH.R*sn-dir.y*DRVH.palm,DRVH.lift)),dir,new T.Vector3(0,0,1))}}
+// bend one arm (h: drvBones) so its wrist is at world point w, the hand pointing along dir with its back toward up (both
+// in object F's own directions), the fingers closed. Also the pallet jack's tiller (crew.js jackHands).
+function gripHand(h,F,w,dir,up){
+ const S=h.arm.getWorldPosition(_dh[0]),E=h.fore.getWorldPosition(_dh[1]),P=h.hand.getWorldPosition(_dh[4]),L1=S.distanceTo(E),L2=E.distanceTo(P);
+  // elbow: same bend plane as the clip's
+  const n=_dh[5].subVectors(w,S),D=Math.min(n.length(),L1+L2-.004),pole=_dh[6].subVectors(E,S);n.normalize();
+  pole.addScaledVector(n,-pole.dot(n)).normalize();
+  const a=(L1*L1+D*D-L2*L2)/(2*D),E2=_dh[7].copy(S).addScaledVector(n,a).addScaledVector(pole,Math.sqrt(Math.max(0,L1*L1-a*a)));
+  drvTurn(h.arm,E.sub(S),E2.clone().sub(S));
+  h.fore.getWorldPosition(E);h.hand.getWorldPosition(P);drvTurn(h.fore,P.sub(E),w.sub(E));
+  // the hand: fingers along dir, palm down on the rim. Its own axes come from the knuckles (y: to the middle one, z: out of the back of the hand)
+  const y=h.mid.position.clone().normalize(),x=h.ix.position.clone().sub(h.pk.position),z=new T.Vector3();x.addScaledVector(y,-x.dot(y)).normalize();
+  if(h.sx<0)x.negate();z.crossVectors(x,y); // x: toward the driver's right on both hands
+  const ql=_dq[2].setFromRotationMatrix(_dm.makeBasis(x,y,z)).invert();
+  const Y=dir.clone(),Z=up.clone(),X=new T.Vector3().crossVectors(Y,Z),qw=_dq[3].setFromRotationMatrix(_dm.makeBasis(X,Y,Z)).premultiply(F.getWorldQuaternion(_dq[0]));
+  h.hand.quaternion.copy(h.hand.parent.getWorldQuaternion(_dq[1]).invert().multiply(qw).multiply(ql));
+  // fingers close over the rim (each joint bends about the knuckle line, toward the palm)
+  for(const [o,b] of h.fg){const ax=x.clone();if(o.parent!==h.hand){let q=new T.Quaternion();for(let p=o.parent;p!==h.hand;p=p.parent)q.premultiply(p.quaternion);ax.applyQuaternion(q.invert())}
+   o.quaternion.premultiply(_dq[0].setFromAxisAngle(ax,-b))}}
 // The player's own character in the seat (Justin, Dec 21 2026: "I need the character to be the same as the operator
 // character ... all the AIs can stay as the other character"): while FK.on, the forklift with ctl 'player' (fkplay.js)
 // gets a seated copy of the lead's model (models/worker.glb.js, the one people.js gives the lead), with his hi-vis vest
@@ -638,6 +686,7 @@ function leadDrvClip(sc,bones,hipY){const dd=DRV.sc.find(Boolean);if(!dd||!DRV.c
  const map=[];for(const n in bones)if(dB[n])map.push(n);
  // rest poses: both bind poses
  let sk=null;dsc.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o.skeleton});if(!sk)return null;
+ drvRest(dd);const keep=[];dsc.traverse(o=>{if(o.isBone)keep.push([o,o.quaternion.clone(),o.position.clone()])}); // (put back at the end: the mixer doesn't rewrite bones that never move, so his fists stayed open)
  const t0=dd.mx.time;sk.pose();
  const dRest={},wRest={},wLoc={};for(const n of map){dRest[n]=rootQ(dB[n],dsc).invert();wRest[n]=rootQ(bones[n],sc)}
  sc.traverse(o=>{if(o.isBone)wLoc[o.uuid]=o.quaternion.clone()});
@@ -650,7 +699,7 @@ function leadDrvClip(sc,bones,hipY){const dd=DRV.sc.find(Boolean);if(!dd||!DRV.c
   for(const c of o.children)walk(c,q,ti,D)};
  for(let i=0;i<times.length;i++){dd.mx.setTime(times[i]);const D={};for(const n of map)D[n]=rootQ(dB[n],dsc).multiply(dRest[n]);
   const hip=bones.Hips;walk(hip,rootQ(hip.parent,sc),i,D)}
- dd.mx.setTime(t0);
+ dd.mx.setTime(t0);for(const [o,q,v] of keep){o.quaternion.copy(q);o.position.copy(v)}
  const tr=map.map(n=>new T.QuaternionKeyframeTrack(bones[n].name+'.quaternion',times,out[n]));
  const hp=DRV.clip.tracks.find(t=>/Hips\.position$/.test(t.name));
  if(hp){const k=DRV.hipY?hipY/DRV.hipY:1,v=hp.values.slice(),x0=v[0]*k,z0=v[2]*k;for(let j=0;j<v.length;j+=3){v[j]=x0;v[j+1]*=k;v[j+2]=z0} // seated in place
@@ -702,7 +751,7 @@ function forkAct(f,act){const rl=rackLine,tk=f.tk;
  if(act==='tput'&&tk.n<TRUCK_N){tk.n++;f.rk.g.visible=false;truckRacks(tk)}
  if(act==='tfree')tk.busy=false}
 function updateForklifts(dt){
- const rl=rackLine;forks.forEach((f,k)=>{forkSeat(f,k);if(f.drv)f.drv.mx.update(dt);else if(window.DRIVER_GLB_B64&&!DRV.busy)forkDriver(f,k)});
+ const rl=rackLine;forks.forEach((f,k)=>{forkSeat(f,k);if(f.drv){drvRest(f.drv);f.drv.mx.update(dt);drvHands(f)}else if(window.DRIVER_GLB_B64&&!DRV.busy)forkDriver(f,k)});
  if(FK_SEAT&&!forks.includes(FK_SEAT.f)){LDRV.d.B.Head.scale.setScalar(1);FK_SEAT=null} // (the world was rebuilt)
  if(forks.R!==R){forks.R=R;forks.forEach(f=>{if(f.wh)return;f.steps=[];f.k=0;f.t=0;f.acted=false;f.rk.g.visible=f.kind==='in';f.x=f.l1[0];f.z=f.l1[1];resetTruck(f.tk)})} // a new shift
  if(typeof whSim==='function')whSim(dt); // the warehouse forklifts and trailers (warehouse.js)
@@ -792,7 +841,7 @@ function makeProp(kind,x,z){
 }
 function buildWorld(){
  // free the old world's GPU memory (a layout change rebuilds everything); shared ones re-upload when next drawn
- scene.remove(world);world.traverse(o=>{if(o.userData.shared)return; /* (the car models: one copy shared by every build, intro.js) */if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});
+ scene.remove(world);world.traverse(o=>{if(o.userData.shared)return; /* (the car models: one copy shared by every build, intro.js) */if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});
  world=new T.Group();scene.add(world);
  buildPath();stObj=[];colliders=[];conveyors=[];props=[];doses=[];anims=[];belts=[];fenceLog=[];
  buildHall(rackPath()); // floor, walls, windows, bay doors, forklift lane, forklifts (pillars become colliders)
@@ -836,6 +885,7 @@ function buildWorld(){
  buildRackStacks(); // stacks of full racks along the walls, clear of everything above (parts.js)
  drawMaps();
  placePlayer(cx,cz,false);
+ if(typeof mergeWorld==='function')mergeWorld(); // the parts that just stand there baked into a few big meshes (merge.js); keep this last
 }
 
 // ---------- reject bucket beside the kickout lane ----------
@@ -1125,7 +1175,8 @@ function buildRackLine(){
 let capFeed=null;
 function buildCapFeed(hx,hz,kx,kz,kh){
  const Y=5,dx=kx-hx,dz=kz-hz,L=Math.hypot(dx,dz),ang=Math.atan2(-dz,dx),ux=dx/L,uz=dz/L;
- const ax=hx+ux*.9,az=hz+uz*.9,bx=kx,bz=kz; // belt runs from the riser to above the capper
+ // the riser stands just outside the hopper's square bin (.75 m to a side), so it never cuts through the funnel
+ const off=.98/Math.max(Math.abs(ux),Math.abs(uz)),ax=hx+ux*off,az=hz+uz*off,bx=kx,bz=kz; // belt runs from the riser to above the capper
  const riser=new T.Mesh(new T.BoxGeometry(.4,Y+.1,.4),frameM);riser.position.set(ax,Y/2,az);riser.castShadow=true;world.add(riser);
  const bl=Math.hypot(bx-ax,bz-az);
  const belt=new T.Mesh(new T.BoxGeometry(bl+.4,.12,.5),mat('#2a2f35',{roughness:.8}));belt.position.set((ax+bx)/2,Y,(az+bz)/2);belt.rotation.y=ang;world.add(belt);
@@ -1134,7 +1185,7 @@ function buildCapFeed(hx,hz,kx,kz,kh){
  const capM=bMat.cap,caps=[];
  for(let k=0;k<12;k++){const c=new T.Mesh(capGeo,capM);c.scale.setScalar(1.6);world.add(c);caps.push(c)}
  capFeed={ax,az,bx,bz,y:Y+.1,caps,ph:0};
- colliders.push({minx:ax-.3,maxx:ax+.3,minz:az-.3,maxz:az+.3});
+ colliders.push({minx:ax-.22,maxx:ax+.22,minz:az-.22,maxz:az+.22}); // flush with the hopper's own collider (1.2): no nub to snag on
 }
 // bottles: see-through blue PET jugs (glossy, clear-coated; they reflect the hall), full ones darker blue with water,
 // white caps on full bottles (Justin's load-split photos), old blue caps on returns until the decapper pulls them

@@ -5,6 +5,7 @@ import kit, parts_robot
 ASSETS = {'robot': parts_robot.robot}
 try: import parts_line; ASSETS.update(parts_line.ASSETS)
 except ImportError: pass
+ASSETS['closeup-robot'] = parts_robot.closeup
 def web(name):
     bpy.ops.wm.read_factory_settings(use_empty=True); kit.MATS.clear(); kit.set_hi(False); ASSETS[name](); root, info = kit.finish(name)
     bpy.ops.object.select_all(action='SELECT'); f = os.path.join(kit.HERE, name + '.glb')

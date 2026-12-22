@@ -112,3 +112,57 @@ def robot(B_=dict(yaw=0, R=1.775, y=1.61, hy=math.pi)):
             lathe([(.022, .02), (.022, .045), (.012, .048), (.012, .06), (0, .06)], PST, x, 0, z, s=8)
             for t in range(3):
                 a = 2 * math.pi * t / 3 + math.pi / 6; M = Matrix.Rotation(-a, 3, 'Y'); p = V((x, -.13, z)) + M @ V((.098, 0, 0)); box(.05, .022, .03, DRK, *p, .004, M); p = V((x, -.13, z)) + M @ V((.0705, 0, 0)); box(.009, .04, .042, RUB, *p, .003, M)
+
+def closeup():
+    """The robot-head close-up of the mini-game (js/mg-robot.js), in its own scale: slots .46 x .62 apart, plate middle at y 1.75, belt top at y 0, camera on +z."""
+    PX, Z, S = .46, .62, 1.314
+    obj('Closeup_Head', (0, 1.75, 0)); w, d, s_, c = 1.07, .77, .147, .04; yp = -.05
+    extrude([(-w + c, d), (-w, d - c), (-w, -d + c), (-w + c, -d), (-s_, -d), (-s_, .13), (s_, .13), (s_, -d), (w - c, -d), (w, -d + c), (w, d - c), (w - c, d)], yp - .02, yp + .02, ALU, 'y', bev=.005)
+    box(2.14, .09, .065, DRK, 0, .015, .725, .01)
+    for s in (-1, 1):
+        box(.915, .09, .065, DRK, s * .6125, .015, -.725, .01); box(.065, .07, 1.385, DRK, s * PX, .005, 0, .01)
+        box(.072, .145, .17, DRK, s * .195, .0, 0, .01); box(.13, .026, .26, DRK, s * .217, -.017, 0, .005)
+        for z in (-.105, .105): bolt(s * .25, -.004, z, '+y', .013, .012)
+        for z in (-.66, .66): bolt(s * PX, .04, z, '+y', .013, .012)
+        for x in (.75, 1.02): bolt(s * x, .06, .725, '+y', .013, .012); bolt(s * x, .06, -.725, '+y', .013, .012)
+    rod(.022, .39, PST, 0, 0, 0, 'x', 14)
+    box(.40, .065, .09, BLK, 0, .002, .42, .008); box(.26, .06, .065, GRY, 0, .064, .42, .008)
+    for i in range(4): rod(.010, .04, PST, -.1 + i * .066, .11, .42, 'y', 8)
+    for i in range(4):                                                   # an air hose from the manifold to every gripper
+        for q in (0, 1):
+            x, z = (i - 1.5) * PX, (1 if q else -1) * Z / 2; m = .39 if q else .45; e = (.06 if abs(x) < .3 else -.06) * (1 if x > 0 else -1)
+            tube([(.12 if x > 0 else -.12, .055, m), (x + e, .055, m), (x + e, .055, z), (x, .055, z), (x, -.01, z)], .009, BLK, 6, .025)
+            lathe([(.03, -.03), (.03, -.005), (.017, 0), (.017, .014), (0, .014)], PST, x, 0, z, s=10)
+    # ---- the arm coming down from above (moves with the head)
+    obj('Closeup_ArmStub', (0, 0, 0), 'Closeup_Head'); y = .72
+    lathe([(0, .137), (.118, .137), (.118, .110), (.072, .097), (0, .097)][::-1], DRK, 0, 0, 0, s=24)
+    for s in (-1, 1): extrude([(-.046, .105)] + arc(0, 0, .045, 180, 360, 8) + [(.046, .105)], s * .082, s * .129, DRK, 'x', bev=.005)
+    lathe([(0, .137), (.112, .137), (.121, .146), (.121, .176), (.112, .189), (.079, .189)], PST, 0, 0, 0, s=24); lathe([(.079, .189), (.079, .43)], GRY, 0, 0, 0, s=24)
+    bolts_round(0, .189, 0, .100, 6, '+y', .009)
+    loft([(.405, .20, .20, .04), (.457, .41, .223, .04), (.503, .41, .223, .04), (.523, .38, .197, .04)], DRK, 'y', 3)
+    L_ = Matrix(((0, -1, 0), (1, 0, 0), (0, 0, 1)))
+    for s in (-1, 1):
+        lathe([(.171, 0), (.171, .046), (.151, .066), (0, .066)], DRK, s * .157, y, 0, s=24, rot=AX['x'] if s > 0 else L_)
+        extrude([(-.092, .497), (.092, .497)] + [(u, v + y) for u, v in arc(0, 0, .131, 0, 180, 10)], s * .159, s * .204, DRK, 'x', bev=.008)
+    rod(.150, .312, YEL, 0, y, 0, 'x', 24)
+    loft([(y + .02, .25, .25, .05), (y + .22, .25, .22, .05), (y + .32, .27, .25, .05), (1.65, .30, .30, .05)], YEL, 'y', 3)
+    tube([(.05, .30, -.079), (.05, .30, -.19), (.05, .62, -.215), (.05, 1.02, -.17), (.05, 1.65, -.185)], .022, BLK, 8, .08)
+    for v in (1.05, 1.42): box(.09, .03, .075, DRK, .05, v, -.155, .005)
+    # ---- eight grippers, each its own object: the slot numbers of the game (1-4 front row, 5-8 back row), origin = the game's cup
+    for k in range(8):
+        obj(f'Closeup_Cup_{k + 1}', ((k % 4 - 1.5) * PX, -.13, (1 if k < 4 else -1) * Z / 2), 'Closeup_Head')
+        lathe([(.040, .060), (.040, .052), (.078, .046), (.086, .036), (.086, -.004), (.078, -.008), (.069, -.004), (.066, .034), (0, .038)], RUB, 0, 0, 0, s=20)     # bell over the cap
+        torus(.118, .013, ALU, 0, -.055, 0, 'y', 28, 7)
+        for s in (-1, 1): box(.035, .113, .013, ALU, 0, .0035, s * .118, .003); box(.05, .014, .04, ALU, 0, .053, s * .118, .003); bolt(0, .046, s * .130, '-y', .007, .005)
+        for t in range(3):                                               # three soft jaws round the neck
+            M = Matrix.Rotation(-(2 * math.pi * t / 3 + math.pi / 6), 3, 'Y'); f = lambda r: M @ V((r, -.055, 0)); box(.045, .024, .034, DRK, *f(.091), .004, M); box(.010, .034, .044, RUB, *f(.066), .003, M)
+        empty(f'LIVE_Bottle_{k + 1}', ((k % 4 - 1.5) * PX, -.81, (1 if k < 4 else -1) * Z / 2), 0, 'Closeup_Head')
+    # ---- the belt under the head: top at y 0, where a dropped bottle lies
+    obj('Closeup_Belt'); n = 6; g = .012; wz = (2.12 - g * (n - 1)) / n
+    for k in range(n):
+        z = -.96 + wz / 2 + k * (wz + g); x = 2.3; V_ = [(-x, 0, z - wz / 2), (-x, 0, z + wz / 2), (x, 0, z + wz / 2), (x, 0, z - wz / 2)]
+        emit(V_, [(0, 1, 0)] * 4, [[0, 1, 2, 3]], 'ChainBelt', [(0, 0), (0, 1), (4.6 / .33, 1), (4.6 / .33, 0)])
+    box(4.596, .066, 2.12, DRK, 0, -.045, .1, 0)
+    for s in (-1, 1):
+        box(4.6, .076, .036, ST, 0, -.042, .1 + s * 1.082, .004)
+        for i in range(8): bolt(-2.1 + i * .6, -.042, .1 + s * 1.1, '+z' if s > 0 else '-z', .013, .003)

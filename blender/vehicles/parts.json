@@ -1,0 +1,195 @@
+[
+ {
+  "name": "Forklift (AI)",
+  "glb": "forklift-ai.glb",
+  "what": "Sit-down three-wheel electric forklift with twin blue forks",
+  "gameSource": "js/scene.js forkliftModel, forkDriver, updateForklifts; js/warehouse.js whForks",
+  "triangles": 14722,
+  "movingParts": [
+   {
+    "object": "Steering_Wheel",
+    "moves": "turns about its own z (rotation order: apply after the built-in tilt of -2.18 rad about x); child GRIP_LeftHand_Wheel / GRIP_RightHand_Wheel are the hand spots"
+   },
+   {
+    "object": "Horn_Button",
+    "moves": "pushes 4 mm along its own -z (left click in the game = horn)"
+   },
+   {
+    "object": "Wheel_Front_Left, Wheel_Front_Right",
+    "moves": "roll about x, radius .30 m"
+   },
+   {
+    "object": "Steer_Axle",
+    "moves": "steers about y, +-75 degrees; carries both rear wheels"
+   },
+   {
+    "object": "Wheel_Steer_Left, Wheel_Steer_Right",
+    "moves": "roll about x, radius .20 m"
+   },
+   {
+    "object": "Mast_Outer",
+    "moves": "tilts about x at its foot: -4 degrees (back) to +2 (forward); the game never tilts it"
+   },
+   {
+    "object": "Carriage",
+    "moves": "up / down. Local y = game's car.position.y - 0.30 (it hangs on Mast_Outer, whose origin is .30 up). Game range -.10 to 2.60"
+   },
+   {
+    "object": "Mast_Inner",
+    "moves": "up when the carriage nears its top: local y = -0.21 + max(0, cy - 1.72), cy = the game's carriage height"
+   },
+   {
+    "object": "Mast_FreeLiftRod",
+    "moves": "local y = 1.11 + (min(cy, 1.72) - .12) / 2"
+   },
+   {
+    "object": "Mast_Chains",
+    "moves": "origin at the pulley; scale y = (1.2 + (min(cy,1.72) - .12)/2 - min(cy,1.72) - .2) / .88"
+   },
+   {
+    "object": "SideShift",
+    "moves": "left / right +-.10 m along x, takes both fork pairs and the rack"
+   },
+   {
+    "object": "Forks_Left, Forks_Right",
+    "moves": "spread along x +-.06 m; stock spacing x +-.34 fits the rack"
+   }
+  ],
+  "placedBy": "scene.js buildForklifts (returns truck), warehouse.js whForks / whPark (4 warehouse trucks, WH_PARK bays)",
+  "notes": "Fork blades sit .10 m higher on the carriage than the old ones (blade .115 to .155 above it) so they really go into the rack's pockets (x +-.34, y .02 to .10) with the game's own pick-up heights: at cy = rack y - .06 they're at .055 to .095 in the pocket, and at the lowest setting (cy -.10) 15 mm over the floor. No game number has to change to pick up; but the game also lets the forks slide in from cy -.10 up to -.02 against a floor rack, and only -.095 to -.056 is really clear (outside that the blades cut a little into the pocket floor or roof): set FK_PKLO .095, FK_PKHI -.055. The steering wheel is modelled where the game moves it to (driver's hands, y 1.61, z -.13), centred, so the line in drvAttach that moves f.wheel should be skipped. Empties: SEAT_CushionTop, SEAT_Hip, CAM_DriverEye (the first-person camera), GRIP_*, FOOT_*, LIGHT_*, MOUNT_Rack (rack origin when carried), FORK_Tips, SOUND_Horn, LIVE_Screen, LIVE_StayBack_* (where the game puts its own 'Stay Back 10 Feet' sticker; the signs are modelled too, so it isn't needed).",
+  "origin": "floor, middle of the truck; forks point +z, driver's right is -x (same as forkliftModel)",
+  "size": [
+   1.34,
+   2.63,
+   3.53
+  ],
+  "gameStates": "forks low / raised, rack on (MOUNT_Rack) or not; beacon lit; driver shown or first-person",
+  "materials": 7
+ },
+ {
+  "name": "Forklift (player's, with cab controls)",
+  "glb": "forklift-player.glb",
+  "what": "The same truck with every lever, pedal and button as its own part for the first-person view",
+  "gameSource": "js/fkplay.js, js/fkcam.js, js/fkwheel.js, js/fkhorn.js; js/scene.js forkSeat",
+  "triangles": 15210,
+  "movingParts": [
+   {
+    "object": "Steering_Wheel",
+    "moves": "turns about its own z (rotation order: apply after the built-in tilt of -2.18 rad about x); child GRIP_LeftHand_Wheel / GRIP_RightHand_Wheel are the hand spots"
+   },
+   {
+    "object": "Horn_Button",
+    "moves": "pushes 4 mm along its own -z (left click in the game = horn)"
+   },
+   {
+    "object": "Lever_Lift, Lever_Tilt, Lever_SideShift, Lever_ForkSpread",
+    "moves": "each rocks about x, +-15 degrees (own parts in the player version only)"
+   },
+   {
+    "object": "Lever_Direction",
+    "moves": "forward / reverse: about its own y, +-10 degrees (player version only)"
+   },
+   {
+    "object": "EStop_Button",
+    "moves": "pushes down 8 mm (player version only)"
+   },
+   {
+    "object": "Pedal_Accelerator, Pedal_Brake",
+    "moves": "about x, 0 to 15 degrees (player version only)"
+   },
+   {
+    "object": "Wheel_Front_Left, Wheel_Front_Right",
+    "moves": "roll about x, radius .30 m"
+   },
+   {
+    "object": "Steer_Axle",
+    "moves": "steers about y, +-75 degrees; carries both rear wheels"
+   },
+   {
+    "object": "Wheel_Steer_Left, Wheel_Steer_Right",
+    "moves": "roll about x, radius .20 m"
+   },
+   {
+    "object": "Mast_Outer",
+    "moves": "tilts about x at its foot: -4 degrees (back) to +2 (forward); the game never tilts it"
+   },
+   {
+    "object": "Carriage",
+    "moves": "up / down. Local y = game's car.position.y - 0.30 (it hangs on Mast_Outer, whose origin is .30 up). Game range -.10 to 2.60"
+   },
+   {
+    "object": "Mast_Inner",
+    "moves": "up when the carriage nears its top: local y = -0.21 + max(0, cy - 1.72), cy = the game's carriage height"
+   },
+   {
+    "object": "Mast_FreeLiftRod",
+    "moves": "local y = 1.11 + (min(cy, 1.72) - .12) / 2"
+   },
+   {
+    "object": "Mast_Chains",
+    "moves": "origin at the pulley; scale y = (1.2 + (min(cy,1.72) - .12)/2 - min(cy,1.72) - .2) / .88"
+   },
+   {
+    "object": "SideShift",
+    "moves": "left / right +-.10 m along x, takes both fork pairs and the rack"
+   },
+   {
+    "object": "Forks_Left, Forks_Right",
+    "moves": "spread along x +-.06 m; stock spacing x +-.34 fits the rack"
+   }
+  ],
+  "placedBy": "the warehouse forklift with ctl 'player' (fkplay.js)",
+  "notes": "Fork blades sit .10 m higher on the carriage than the old ones (blade .115 to .155 above it) so they really go into the rack's pockets (x +-.34, y .02 to .10) with the game's own pick-up heights: at cy = rack y - .06 they're at .055 to .095 in the pocket, and at the lowest setting (cy -.10) 15 mm over the floor. No game number has to change to pick up; but the game also lets the forks slide in from cy -.10 up to -.02 against a floor rack, and only -.095 to -.056 is really clear (outside that the blades cut a little into the pocket floor or roof): set FK_PKLO .095, FK_PKHI -.055. The steering wheel is modelled where the game moves it to (driver's hands, y 1.61, z -.13), centred, so the line in drvAttach that moves f.wheel should be skipped. Empties: SEAT_CushionTop, SEAT_Hip, CAM_DriverEye (the first-person camera), GRIP_*, FOOT_*, LIGHT_*, MOUNT_Rack (rack origin when carried), FORK_Tips, SOUND_Horn, LIVE_Screen, LIVE_StayBack_* (where the game puts its own 'Stay Back 10 Feet' sticker; the signs are modelled too, so it isn't needed).",
+  "origin": "floor, middle of the truck; forks point +z, driver's right is -x (same as forkliftModel)",
+  "size": [
+   1.34,
+   2.63,
+   3.53
+  ],
+  "gameStates": "forks low / raised, rack on (MOUNT_Rack) or not; beacon lit; driver shown or first-person",
+  "materials": 7
+ },
+ {
+  "name": "Electric pallet jack",
+  "glb": "pallet-jack.glb",
+  "what": "Walk-behind electric pallet jack that brings the new cap pallet",
+  "gameSource": "js/crew.js jackModel, jackTick",
+  "origin": "floor, middle of the forks; forks point +z, operator walks at -z",
+  "size": [
+   0.74,
+   1.34,
+   2.06
+  ],
+  "triangles": 4152,
+  "materials": 4,
+  "movingParts": [
+   {
+    "object": "Fork_Lift",
+    "moves": "up 0 to .07 m (JACK_LIFT)"
+   },
+   {
+    "object": "Tiller",
+    "moves": "pivot at the top of the drive unit; built-in lean -.65 rad about x (0 = upright, brake on)"
+   },
+   {
+    "object": "Tiller_Throttle_Left, Tiller_Throttle_Right",
+    "moves": "about their own x, +-30 degrees"
+   },
+   {
+    "object": "Tiller_BellyButton, Horn_Button",
+    "moves": "push in 4 mm"
+   },
+   {
+    "object": "Wheel_Drive",
+    "moves": "rolls about x, radius .11; steers about y with the tiller"
+   },
+   {
+    "object": "Wheel_Load_Left, Wheel_Load_Right",
+    "moves": "roll about x, radius .035"
+   }
+  ],
+  "gameStates": "forks down / up, empty / with a pallet",
+  "placedBy": "js/crew.js jackPlan (side door to the cap pallet)",
+  "notes": "Empties: GRIP_LeftHand, GRIP_RightHand (same spots as the game's grips), STAND_Operator, MOUNT_Pallet. The forks go between the blocks of the 1.25 x 1.05 pallet."
+ }
+]

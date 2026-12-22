@@ -6,11 +6,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HI = False                                             # set by build(): True = high detail (.blend), False = browser GLB
 ST, SD, RUB = 'GalvanizedSteel', 'BoltSteel', 'BlackRubber'
 def col(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))   # the game uses its hex colours as linear numbers
+def srgb(h): return tuple(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in col(h))
+# colours the game paints into canvas pictures (signs, tags, punched steel): those pictures are marked sRGB, so decode them
+CANVAS = {'PaintedSteelSage', 'UprightInside', 'SignBlue', 'SignGreen', 'SignGreenBright', 'SignWhite', 'SignYellow', 'SignAmber', 'SignBlack'}
+def base(name): return (srgb if name in CANVAS else col)(PAINT[name][0])
 # name: colour, metallic, roughness. In the browser GLBs the plain painted ones share ONE material (PaintedParts) with vertex colours.
 PAINT = {'PaintedSteelSage': ('#8aa898', .3, .6), 'PaintedSteelOrange': ('#ee5f1c', .3, .5), 'RackFootPlate': ('#59675f', .3, .65), 'UprightInside': ('#1f2422', .1, .8),
   'GalvanizedSteel': ('#8d9398', .6, .45), 'BoltSteel': ('#9aa1a8', .7, .38), 'YellowPaint': ('#ffc21a', .1, .5), 'BlackPaint': ('#17191c', .1, .5), 'BlackRubber': ('#23282e', 0, .75),
   'SignFrame': ('#2a2f35', .4, .5), 'SignBlue': ('#1c4f8a', 0, .55), 'SignGreen': ('#14663a', 0, .55), 'SignGreenBright': ('#1aa64a', 0, .55), 'SignWhite': ('#f4f4f0', 0, .55),
-  'SignYellow': ('#f5d31c', 0, .55), 'SignBlack': ('#141414', 0, .6), 'DarkFrameSteel': ('#1b2025', .5, .4), 'RoofSteelDark': ('#1a1c1f', .4, .6),
+  'SignYellow': ('#f5d31c', 0, .55), 'SignAmber': ('#ffc21a', 0, .55), 'SignBlack': ('#141414', 0, .6), 'DarkFrameSteel': ('#1b2025', .5, .4), 'RoofSteelDark': ('#1a1c1f', .4, .6),
   'ConcreteSealant': ('#6a6d6b', 0, .9), 'ConcreteFoundation': ('#7d807e', 0, .95), 'BrushedThreshold': ('#aeb4b9', .75, .35)}
 TEXD = {'ConcreteWall': ('wall.jpg', 0, .92), 'ConcreteFloor': ('floor.jpg', 0, .6), 'PunchedUprightSage': ('upright.png', .3, .6)}
 class Buf:
@@ -29,7 +33,7 @@ def emit(vs, ns, fs, mat, uvs=None):
     b = OBJ[CUR[0]]; o = len(b.v)
     b.v += [V(p) for p in vs]; b.n += [V(n).normalized() for n in ns]
     b.uv += uvs or [tri_uv(p, n) for p, n in zip(vs, ns)]
-    b.c += [col(PAINT[mat][0]) if mat in PAINT else (1, 1, 1)] * len(vs)
+    b.c += [base(mat) if mat in PAINT else (1, 1, 1)] * len(vs)
     for f in fs:                                       # wind every face to agree with its normals
         a, d, e = (V(vs[f[k]]) for k in (0, 1, 2)); fn = (d - a).cross(e - a)
         if fn.length < 1e-10 and len(f) > 3: fn = (V(vs[f[2]]) - a).cross(V(vs[f[3]]) - a)
@@ -202,7 +206,7 @@ def material(name):
         f, I['Metallic'].default_value, I['Roughness'].default_value = TEXD[name]; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(HERE, 'textures', f), check_existing=True); t.image.pack()
         if HI: u = nt.nodes.new('ShaderNodeUVMap'); u.uv_map = 'Tiling'; nt.links.new(u.outputs[0], t.inputs[0])
         nt.links.new(t.outputs[0], I['Base Color'])
-    else: c, I['Metallic'].default_value, I['Roughness'].default_value = PAINT[name]; I['Base Color'].default_value = (*col(c), 1)
+    else: c, I['Metallic'].default_value, I['Roughness'].default_value = PAINT[name]; I['Base Color'].default_value = (*base(name), 1)
     return m
 def to_objects(coll, root=None, empties={}):
     out = []

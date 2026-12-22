@@ -193,8 +193,8 @@ def foundation():
 # ---------- signs: boards with their lettering as a separate object ----------
 SIGNS = [('ShippingDock', 3.2, .8, .06, 'SignBlue', 'SignWhite', [[f'Shipping Dock {i}'] for i in range(1, 9)]), ('Dock', 1.6, .5, .08, 'SignBlue', 'SignWhite', [[f'Dock {i}'] for i in range(1, 9)]),
   ('Lanes', 3.0, .8, .06, 'SignGreen', 'SignWhite', [['Lanes 1 - 7'], ['Lanes 8 - 14']]), ('OutboundStaging', 3.6, .8, .06, 'SignBlue', 'SignWhite', [['Outbound Staging']]),
-  ('PutAwayAisle', 3.2, .8, .06, 'SignGreen', 'SignWhite', [['Put-Away Aisle']]), ('ForkliftTraffic', 2.4, 1.0, .06, 'YellowPaint', 'SignBlack', [['Caution', 'Forklift Traffic']]),
-  ('PedestrianWalkway', 2.4, .55, .05, 'SignWhite', 'SignBlack', [['Pedestrian Walkway']]), ('ForkliftsOnly', 2.2, .5, .08, 'YellowPaint', 'SignBlack', [['Forklifts Only']]),
+  ('PutAwayAisle', 3.2, .8, .06, 'SignGreen', 'SignWhite', [['Put-Away Aisle']]), ('ForkliftTraffic', 2.4, 1.0, .06, 'SignAmber', 'SignBlack', [['Caution', 'Forklift Traffic']]),
+  ('PedestrianWalkway', 2.4, .55, .05, 'SignWhite', 'SignBlack', [['Pedestrian Walkway']]), ('ForkliftsOnly', 2.2, .5, .08, 'SignAmber', 'SignBlack', [['Forklifts Only']]),
   ('Warehouse', 1.5, .36, .05, 'SignGreenBright', 'SignWhite', [['Warehouse']]), ('ProductionFloor', 1.9, .36, .05, 'SignGreenBright', 'SignWhite', [['Production Floor']])]
 def safe(s): return ''.join(ch for ch in s.title() if ch.isalnum())
 def sign_board(w, h, t, bg, fg, flat):

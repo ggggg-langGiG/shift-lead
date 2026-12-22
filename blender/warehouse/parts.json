@@ -1151,9 +1151,9 @@
   ],
   "sourceMaterials": [
    "BoltSteel",
+   "SignAmber",
    "SignBlack",
-   "SignFrame",
-   "YellowPaint"
+   "SignFrame"
   ],
   "movingParts": [],
   "gameStates": [],
@@ -1263,9 +1263,9 @@
   "sourceMaterials": [
    "BoltSteel",
    "GalvanizedSteel",
+   "SignAmber",
    "SignBlack",
-   "SignFrame",
-   "YellowPaint"
+   "SignFrame"
   ],
   "movingParts": [],
   "gameStates": [],

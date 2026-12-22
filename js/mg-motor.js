@@ -20,7 +20,6 @@
 const MOT_K=1.6;          // fault rolls: MOT_K / LEN a second on shift 1 while it may roll (about once a shift once the cool-downs are counted)
 const MOT_FK=10;          // Forklift Driver mode: seconds before the line crew fixes it
 const MOT_REACH=.3;       // the motor's own size: E reaches REACH from about this far out of its middle
-const MOT_OVER=1.1;       // the straight's motors hang on the far (lane) side: E reaches that much farther, leaning over the rollers
 const rr=(a,b)=>a+Math.random()*(b-a);
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const have=()=>typeof RACK_MOTORS!=='undefined'&&Array.isArray(RACK_MOTORS)&&RACK_MOTORS.length>0&&typeof RACK_STOP!=='undefined';
@@ -91,12 +90,11 @@ const _render=render;
 render=function(dt){try{motVis(dt||0)}catch(e){console.warn(e)}return _render.apply(this,arguments)};
 
 // ---------- E at the motor ----------
-const motReach=m=>REACH+(m.side==='straight'?MOT_OVER:0);
+const motReach=m=>REACH; // (all three hang outside the U, where he can walk up to them)
 function motNear(){if(!motDown()||!R)return null;const m=motById(R.mot.id);if(!m)return null;
  const d=Math.max(0,Math.hypot(P.x-m.x,P.z-m.z)-MOT_REACH);return d<=motReach(m)?{t:'motor',d,sc:d-.6}:null}
 // Floor the lead can get to (bottle belts can be crossed: stairs or a vault; the rack conveyor can't): a .25 m grid over HALL.pb flooded from the middle of the
-// loop, worked out once per world build. A motor is only picked to break if someone can stand within reach of it (the
-// straight's motors beside the robot cells can't be reached across the rollers, the cells' fences are in the way).
+// loop, worked out once per world build. A motor is only picked to break if someone can stand within reach of it
 const RG=.25;let reachW=null,reachG=null;
 function reachMap(){if(reachW===world&&reachG)return reachG;reachW=world;const pb=HALL.pb,W=Math.ceil((pb.x1-pb.x0)/RG),H=Math.ceil((pb.z1-pb.z0)/RG),ok=new Uint8Array(W*H),seen=new Uint8Array(W*H);
  const X=i=>pb.x0+(i+.5)*RG,Z=j=>pb.z0+(j+.5)*RG,pass=(i,j)=>!hits(X(i),Z(j),1); // y 1: over the bottle belts (a vault or the stairs gets you over them), not through anything solid like the rack conveyor
@@ -105,7 +103,7 @@ function reachMap(){if(reachW===world&&reachG)return reachG;reachW=world;const p
   if(f&&!seen[f[1]*W+f[0]]){seen[f[1]*W+f[0]]=1;q.push(f)}}
  while(q.length){const [i,j]=q.pop();ok[j*W+i]=1;for(const [di,dj] of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=W||b>=H||seen[b*W+a])continue;seen[b*W+a]=1;if(pass(a,b))q.push([a,b])}}
  reachG={ok,W,H,X,Z};return reachG}
-// where someone stands to work on it: the nearest walkable floor within reach (the straight's motors: across the rollers)
+// where someone stands to work on it: the nearest walkable floor within reach
 function motSpot(m){const G=reachMap(),pb=HALL.pb,lim=MOT_REACH+motReach(m)-.1;let best=null,bd=1e9;
  const i0=Math.max(0,Math.floor((m.x-lim-pb.x0)/RG)),i1=Math.min(G.W-1,Math.ceil((m.x+lim-pb.x0)/RG)),j0=Math.max(0,Math.floor((m.z-lim-pb.z0)/RG)),j1=Math.min(G.H-1,Math.ceil((m.z+lim-pb.z0)/RG));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(!G.ok[j*G.W+i])continue;const d=Math.hypot(G.X(i)-m.x,G.Z(j)-m.z);if(d<=lim&&d<bd){bd=d;best=[G.X(i),G.Z(j)]}}

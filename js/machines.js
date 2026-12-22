@@ -218,8 +218,14 @@ function mRej(g,s,i,o){
 // switches and round sight glasses on the front, pipes along the walls, big blue pumps and a filter tank at the base
 // behind. Each chemical section has its dose button (press E there).
 const winGlassM=new T.MeshStandardMaterial({color:'#6fb7ff',emissive:'#1f6fd6',emissiveIntensity:.5,transparent:true,opacity:.3,roughness:.05,metalness:.1,depthWrite:false});
-const sprayM=new T.MeshBasicMaterial({color:'#dff3ff',transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
-const sprayG=new T.ConeGeometry(.1,.3,10,1,true);
+const sprayM=new T.MeshBasicMaterial({color:'#e6f5ff',transparent:true,opacity:.34,depthWrite:false,toneMapped:false}); // (not additive: a whole row seen end on used to add up to white triangles)
+// Water from a lance's tip (origin, going down, inside the jug): five thin streams that fan out a little. The old cone was
+// upside down, wide at the neck, and stuck out through the jugs' shoulders as triangles (Justin, Dec 22 2026).
+const sprayG=(()=>{const v=[],ix=[];
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2,r=i%2?.05:.028,x=Math.cos(a)*r,z=Math.sin(a)*r,b=v.length/3;
+  for(const [y,w,k] of[[-.01,.003,0],[-.16,.0035,.4],[-.36,.0045,.85],[-.49,.006,1]])for(let q=0;q<3;q++)v.push(x*k+Math.cos(q*2.094)*w,y,z*k+Math.sin(q*2.094)*w);
+  for(let j=0;j<3;j++)for(let q=0;q<3;q++){const p=b+j*3+q,n=b+j*3+(q+1)%3;ix.push(p,n,p+3,n,n+3,p+3)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);return g})();
 function mWash(g,s,i,o){
  const L=WSTEP/20,WD=3.8,F=WD/2,k=WASH.indexOf(i),n=WASH.length,h=s.h,y0=1.0,y1=1.85,K=kit(g);
  K.box(L,.15,WD-.2,M.dark,0,.075,0);                                    // inset plinth

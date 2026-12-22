@@ -163,13 +163,12 @@ function forestMats(){if(FOR.m)return FOR.m;OUT.h=null; // new outdoor materials
  return FOR.m={leaf:outM('#ffffff',{map:leafTex}),bark:outM('#ffffff',{map:barkTex}),pave:outM('#767b82',{map:paveTex}),paveC:outM('#767b82',{map:paveTex,...po(1)}),
   paveL:outM('#72777e',{map:paveTex,...po(2)}),line:outM('#c9b24a',po(4)),shadow,ring,
   cyl:new T.CylinderGeometry(.7,1,1,8),cone:new T.ConeGeometry(1,1,14),cylF:new T.CylinderGeometry(.7,1,1,6,1,true),coneF:new T.ConeGeometry(1,1,8) /* (…F: far patches, buildForest) */,blob:new T.IcosahedronGeometry(1,1),bush:new T.IcosahedronGeometry(1,1),flat:new T.PlaneGeometry(2,2).rotateX(-Math.PI/2)}}
-// the far tree line: a band of treetop silhouettes (pines and round crowns), drawn on a ring just past the last trees so
+// the far tree line: a band of treetop silhouettes (pines), drawn on a ring just past the last trees so
 // the woods read as solid all the way out instead of thinning to specks
 function treeLineTex(){const W=1024,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let s=11;const r=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
  const cols=['#2f4d31','#36583a','#2a4430','#3d6040','#31503a'];g.fillStyle='#2c4630';g.fillRect(0,H*.62,W,H*.38);
  for(let pass=0;pass<2;pass++)for(let x=-40;x<W+40;x+=pass?14:22){const h=(pass?.55:.75)+r()*.25,top=H*(1-h),cx=x+r()*10;g.fillStyle=cols[(r()*cols.length)|0];
-  if(r()<.55){const w=18+r()*16;for(const dx of[0,W,-W]){g.beginPath();g.moveTo(cx+dx,top);g.lineTo(cx+dx+w,H);g.lineTo(cx+dx-w,H);g.fill()}} // a pine
-  else{const rr=16+r()*14;for(const dx of[0,W,-W]){g.beginPath();g.arc(cx+dx,top+rr,rr,0,7);g.fill();g.fillRect(cx+dx-rr,top+rr,rr*2,H)}}} // a round crown
+  const w=(r()<.4?11:18)+r()*16;for(const dx of[0,W,-W]){g.beginPath();g.moveTo(cx+dx,top);g.lineTo(cx+dx+w,H);g.lineTo(cx+dx-w,H);g.fill()}} // pines, slim and wide
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.anisotropy=ANISO;return t}
 function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: wall line} of the warehouse's far dock wall (faces the other way), or null
  const H=HALL,fr=H.front,WB=WH&&WH.box,key=[H.x0,H.x1,H.z0,H.z1,alongX,sg,wl,fr?fr.x:0,fr?fr.z:0,...(WB?[WB.x0,WB.x1,WB.z0,WB.z1]:[]),...open,...(far?['f',far.wl,...far.open]:[])].map(v=>typeof v==='number'?v.toFixed(1):v).join();
@@ -208,44 +207,33 @@ function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: 
   if(dp.length){const dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute(dp,3));dg.setAttribute('normal',new T.Float32BufferAttribute(dn,3));
    dg.setAttribute('uv',new T.Float32BufferAttribute(du,2));dg.setIndex(di);g.add(new T.Mesh(dg,Mt.line))}}
  // lay the trees out on a jittered grid; spots in the clearing or on the road are skipped; far out the woods thin a bit
- const T_=[],TB=[],CN=[],BL=[],BS=[],SH=[]; // trunk, birch trunk, cones, blobs, bushes, ground shadows: [x,y,z,sx,sy,sz,ry,colour]
+ const T_=[],CN=[],SH=[]; // trunks, cones, ground shadows: [x,y,z,sx,sy,sz,ry,colour]
  const add=(L,x,y,z,sx,sy,sz,c)=>L.push([x,y,z,sx,sy,sz,r()*6.28,c]);
  const shade=(x,z,rad)=>add(SH,x+.25*rad,-.045,z+.15*rad,rad*1.25,1,rad*1.25,'#000'); // a soft dark patch under each crown
- const PINE=['#2d5a30','#28512c','#356638','#2f5f3a','#24492a'],SPRU=['#1f4227','#22482c','#1b3b24'],LEAF=['#4f8a3a','#5c9440','#477d35','#3f7232','#6b9a3c'],
-  FALL=['#b8a23a','#c98a2e','#9aa23a'],BIRCH=['#8fb04a','#7fa646','#a3b852'],BARK=['#5a4330','#4d3a2b','#634a35'],BUSH=['#3e6e30','#4a7b36','#355f2c'];
+ const PINE=['#2d5a30','#28512c','#356638','#2f5f3a','#24492a'],SPRU=['#1f4227','#22482c','#1b3b24'],BARK=['#5a4330','#4d3a2b','#634a35'],YOUNG=['#3d6f3c','#46793f','#35633a'];
  const S=4.3;
  for(let x=mx-OUTR;x<=mx+OUTR;x+=S)for(let z=mz-OUTR;z<=mz+OUTR;z+=S){
   const px=x+rr(-1.6,1.6),pz=z+rr(-1.6,1.6),d=outside(px,pz),edge=CLR+rr(-1.5,2.5);
   if(d<edge||road(px,pz,3)||lotIn(px,pz,3))continue;if(d>95&&r()<.3)continue;if(Math.hypot(px-mx,pz-mz)>OUTR)continue; // a round forest (the tree line ring sits at its edge)
-  // a bush line along the edge of the clearing
-  if(d<edge+7&&r()<.6){const s=rr(.8,1.8);add(BS,px+rr(-2,2),s*.45,pz+rr(-2,2),s*rr(1,1.4),s,s*rr(1,1.4),pick(BUSH))}
+  // all pines, in every size (Justin, Dec 22 2026: the round leafy trees looked cheap). 3 or 4 stacked cones each, wide or slim
+  const pine=(x,z,h,w,c)=>{const n=h>13?4:3,cl=h*rr(.1,.2);add(T_,x,h*.2,z,h*.02,h*.4,h*.02,pick(BARK));shade(x,z,h*w); // cl: where the branches start
+   for(let k=0;k<n;k++){const f=k/n,b=cl+(h-cl)*f*.86,ch=(h-cl)*(1-f*.86)*(k===n-1?1:.72),cr=h*w*(1-f*.78);add(CN,x+rr(-.01,.01)*h,b+ch/2,z+rr(-.01,.01)*h,cr,ch,cr*rr(.92,1.08),c)}};
+  if(d<edge+7&&r()<.45)pine(px+rr(-2,2),pz+rr(-2,2),rr(1.3,3.6),rr(.26,.34),pick(YOUNG)); // little ones along the edge of the clearing
   const t=r(),big=d<edge+4?rr(.55,1):rr(.7,1.25);
-  if(t<.4){ // pine: a trunk and three stacked cones
-   const h=rr(10,18)*big;add(T_,px,h*.2,pz,h*.022,h*.4,h*.022,pick(BARK));const c=pick(PINE);shade(px,pz,h*.23);
-   for(let k=0;k<3;k++){const b=h*(.2+.22*k),ch=h*(.5-.09*k),cr=h*(.23-.05*k);add(CN,px,b+ch/2,pz,cr,ch,cr,c)}}
-  else if(t<.55){ // spruce: tall and narrow, dark
-   const h=rr(14,24)*big;add(T_,px,h*.1,pz,h*.018,h*.2,h*.018,pick(BARK));const c=pick(SPRU);shade(px,pz,h*.15);
-   add(CN,px,h*.1+h*.45,pz,h*.15,h*.9,h*.15,c);add(CN,px,h*.62,pz,h*.1,h*.5,h*.1,c)}
-  else if(t<.82){ // leafy tree: trunk and a crown of two or three blobs (now and then one turning yellow)
-   const h=rr(8,15)*big,c=r()<.12?pick(FALL):pick(LEAF);add(T_,px,h*.27,pz,h*.03,h*.55,h*.03,pick(BARK));shade(px,pz,h*.3);
-   const n=2+(r()<.5?1:0);for(let k=0;k<n;k++){const cr=h*rr(.2,.3);add(BL,px+rr(-.12,.12)*h,h*rr(.6,.75),pz+rr(-.12,.12)*h,cr,cr*rr(.8,1),cr,c)}}
-  else if(t<.94){ // birch: thin white trunk, light small crown
-   const h=rr(8,13)*big,c=pick(BIRCH);add(TB,px,h*.35,pz,h*.016,h*.7,h*.016,'#e6e3da');shade(px,pz,h*.18);
-   for(let k=0;k<2;k++){const cr=h*rr(.13,.19);add(BL,px+rr(-.08,.08)*h,h*rr(.68,.85),pz+rr(-.08,.08)*h,cr,cr*1.25,cr,c)}}
-  else{ // sapling
-   const h=rr(3,6);add(T_,px,h*.2,pz,h*.025,h*.4,h*.025,pick(BARK));add(CN,px,h*.6,pz,h*.22,h*.75,h*.22,pick(PINE))}}
+  if(t<.55)pine(px,pz,rr(9,18)*big,rr(.19,.26),pick(PINE));       // full pines
+  else if(t<.85)pine(px,pz,rr(14,24)*big,rr(.12,.16),pick(SPRU)); // tall slim dark ones
+  else pine(px,pz,rr(3.5,8),rr(.22,.3),pick(YOUNG))}              // young ones
  // Frame rate (Dec 20 2026): the woods used to be 6 instanced meshes drawn whole every frame (~740 k triangles, even
  // from inside the hall looking at a machine). Now they're cut into square patches FOR_CELL m across, each patch its
  // own instanced mesh per part with a bounding sphere round all its trees, so three.js skips the patches that are off
  // screen. Trees more than FOR_FAR m from the plant's middle (50+ m from anywhere the camera goes) use lighter cones
  // (8 sides) and trunks (6 sides, no end caps): in the fog and that far off it doesn't show. Same seeded trees and colours.
- for(const a of T_)a.push(rr(1.02,1.28));for(const a of TB)a.push(rr(1.02,1.28));for(const a of CN)a.push(rr(1.02,1.28)); // colour jitter, drawn in the
- for(const a of BL)a.push(rr(1.02,1.28));for(const a of BS)a.push(rr(1.02,1.28));                                       // same order as before (same forest)
+ for(const a of T_)a.push(rr(1.02,1.28));for(const a of CN)a.push(rr(1.02,1.28)); // colour jitter
  const m4=new T.Matrix4(),q=new T.Quaternion(),c=new T.Color(),v=new T.Vector3(),s=new T.Vector3(),Y=new T.Vector3(0,1,0),sp=new T.Vector3();
  const cells=new Map(),cellOf=a=>Math.floor((a[0]-mx)/FOR_CELL+50)*1000+Math.floor((a[2]-mz)/FOR_CELL+50);
  const bucket=(L,k)=>{for(const a of L){const id=cellOf(a);let e=cells.get(id);if(!e)cells.set(id,e=[[],[],[],[],[],[]]);
   e[k<2&&Math.hypot(a[0]-mx,a[2]-mz)>FOR_FAR?k+4:k].push(a)}}; // trunks / cones far out go in their own (lighter) lists
- bucket(T_,0);bucket(TB,0);bucket(CN,1);bucket(BL,2);bucket(BS,2);bucket(SH,3); // 0 trunks (bark), 1 cones, 2 crowns + bushes (one geometry), 3 ground shadows, 4 / 5 far trunks / cones
+ bucket(T_,0);bucket(CN,1);bucket(SH,3); // 0 trunks (bark), 1 cones, 3 ground shadows, 4 / 5 far trunks / cones
  const inst=(L,geo,mt)=>{if(!L.length)return;const gg=geo.clone();if(!geo.boundingSphere)geo.computeBoundingSphere();const b0=geo.boundingSphere;
   const im=new T.InstancedMesh(gg,mt,L.length);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;const S_=[];
   L.forEach((a,k)=>{q.setFromAxisAngle(Y,a[6]);m4.compose(v.set(a[0],a[1],a[2]),q,s.set(a[3],a[4],a[5]));im.setMatrixAt(k,m4);
@@ -256,7 +244,7 @@ function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: 
   for(let k=0;k<S_.length;k+=4)R=Math.max(R,Math.hypot(S_[k]-ctr.x,S_[k+1]-ctr.y,S_[k+2]-ctr.z)+S_[k+3]);
   gg.boundingSphere=new T.Sphere(ctr,R*1.01);gg.boundingBox=null;im.frustumCulled=true;g.add(im);return im}; // culled by that sphere (r128's InstancedMesh turns culling off by default: turned back on)
  for(const e of cells.values()){
-  inst(e[0],Mt.cyl,Mt.bark);inst(e[4],Mt.cylF,Mt.bark);inst(e[1],Mt.cone,Mt.leaf);inst(e[5],Mt.coneF,Mt.leaf);inst(e[2],Mt.blob,Mt.leaf);
+  inst(e[0],Mt.cyl,Mt.bark);inst(e[4],Mt.cylF,Mt.bark);inst(e[1],Mt.cone,Mt.leaf);inst(e[5],Mt.coneF,Mt.leaf);
   const sh=inst(e[3],Mt.flat,Mt.shadow);if(sh){sh.renderOrder=-1}} // (no colours: the shadow material is plain black)
  // the far tree line: a ring of treetop silhouettes just past the last trees, with gaps where the truck lanes run out
  for(const [RR,HT,U0] of[[OUTR+6,28,0],[OUTR+34,40,.37]]){const N=160,pos=[],uvs=[],idx=[];let q2=0; // two rings, the far one taller: the woods read as deep layers, not one flat band
@@ -988,8 +976,8 @@ const spotsOf=passes=>{const m=new T.Matrix4(),out=[];for(const [a,b,back] of pa
   m.makeTranslation((col-1.5)*HOLE,HOLE_Y0+row*HOLE,back?.27:FRONT_Z);out.push(m.clone())}return out};
 const rackSlots=spotsOf(PASSES),rackSlotsR=spotsOf(UPASSES).reverse();
 const rackPocketG=new T.BoxGeometry(.36,.08,RACK_D+.01),rackPocketM=mat('#060708');
-// RACK_MOTORS (rebuilt by buildRackLine): every gear motor on the rack conveyor, {id ('in0','in1','s0'..'s4','out0',
-// 'out1','turn1','turn2'), side ('in'|'straight'|'out'|'turn'), x, z, y (world, the motor's gearbox), yaw, g (its
+// RACK_MOTORS (rebuilt by buildRackLine): every gear motor on the rack conveyor, {id ('in0','s0','out0'),
+// side ('in'|'straight'|'out'), x, z, y (world, the motor's gearbox), yaw, g (its
 // gearMotor group), mount (the group with its plate), seg {id, u0, u1 (the stretch of conveyor it drives, map units
 // along it like rack.s / rp.uSl), slots ['U0','U1',...]}}. RACK_STOP: seg ids whose motor is down (mg-motor.js): a
 // rack inside that stretch doesn't roll (the ones behind queue as usual).
@@ -1123,14 +1111,12 @@ function buildRackLine(){
  const P=u=>{const p=rackAt(rp,u);return [wx(p[0]),wz(p[1])]},dirAt=u=>u<=T1?rp.n.map(v=>-v):u<=T2?rp.d:rp.n,K=kit(world);
  const roller=(x,z,dir)=>{q.setFromEuler(new T.Euler(Math.PI/2,Math.atan2(-dir[1],dir[0]),0,'YXZ'));rl.push(m4.compose(new T.Vector3(x,RACK_TOP-.05,z),q,one).clone())};
  for(let u=2;u<=rp.end-2;u+=3.4){if(Math.abs(u-T1)<H||Math.abs(u-T2)<H)continue;const [x,z]=P(u);roller(x,z,dirAt(u))}
- // straight sections (about one slot long each): side rails, legs; gear motors on the outside
- // (Justin, Dec 21 2026: "all these motors ... they're not actually touching ... on the straightaway there's probably
- // 15 of them, we only need like maybe 5, and on the sides there's 3, let's do just 2, take away the one that's closest
- // to where the forklifts pick the racks up"). Each motor now drives a run of sections (its seg): 5 spread along the
- // straight past the robots, 2 on each leg (none on the leg section at the forklift end: the drop on the infeed leg,
- // the pick-up on the outfeed leg), and each sits on a roller's shaft: a steel mounting plate bolted to the side rail,
- // the gearbox flat against it, the roller's drive shaft through the rail into it (no air gap).
- const outSide=u=>u<=T1?rp.d.map(v=>-v):u<=T2?rp.n:rp.d; // which side the motors hang on
+ // straight sections (about one slot long each): side rails, legs. Gear motors (Justin, Dec 22 2026: one per long roller
+ // section, so a jam or a dead motor is one section down and one thing to fix; "just 1, 4 and 7"): 3 in all. The infeed
+ // leg and its turn, the straight, the second turn and the outfeed leg (each one's seg). They hang outside the U where the
+ // lead can walk up to them: the straight's is on the robots' side, midway between the two cells. Each sits on a roller's
+ // shaft: a steel mounting plate bolted to the side rail, the gearbox flat against it, the drive shaft through the rail.
+ const outSide=u=>u<=T1?rp.d.map(v=>-v):u<=T2?rp.n.map(v=>-v):rp.d; // which side the motors hang on
  const sl=(u0,u1,last)=>[...rp.uSl.map((u,k)=>['U'+k,u]),...rp.lSl.map((u,k)=>['L'+k,u])].filter(([,u])=>u>=u0&&(last?u<=u1+1e-6:u<u1)).map(q=>q[0]);
  const motor=(u,o,side,id,u0,u1,last)=>{const um=2+3.4*Math.round((u-2)/3.4),[x,z]=P(um),g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(o[0],o[1]);world.add(g);const F=kit(g),y=RACK_TOP-.05;
   F.box(.34,.27,.035,M.dark,0,y-.02,.995);                                                        // mounting plate on the rail's outer face
@@ -1139,19 +1125,14 @@ function buildRackLine(){
   const mg=gearMotor(g,0,y,1.1,0);
   RACK_MOTORS.push({id,side,x:x+o[0]*1.1,z:z+o[1]*1.1,y,yaw:g.rotation.y,g:mg,mount:g,seg:{id,u0,u1,slots:sl(u0,u1,last)}})};
  RACK_MOTORS=[];
- for(const [u0,u1,side,m0] of[[0,T1-H,'in',2],[T1+H,T2-H,'straight',5],[T2+H,rp.end,'out',2]]){const n=Math.max(1,Math.round((u1-u0)/RACK_P)),ab=k=>[u0+(u1-u0)*k/n,u0+(u1-u0)*(k+1)/n];
+ for(const [u0,u1,side] of[[0,T1-H,'in'],[T1+H,T2-H,'straight'],[T2+H,rp.end,'out']]){const n=Math.max(1,Math.round((u1-u0)/RACK_P)),ab=k=>[u0+(u1-u0)*k/n,u0+(u1-u0)*(k+1)/n];
   for(let k=0;k<n;k++){const [a,b]=ab(k),[ax,az]=P(a+.4),[bx,bz]=P(b-.4),len=Math.hypot(bx-ax,bz-az),ang=Math.atan2(-(bz-az),bx-ax),d=dirAt((a+b)/2);
    for(const sd of[-1,1]){const r=K.box(len,.16,.07,M.galv,(ax+bx)/2,RACK_TOP-.12,(az+bz)/2);r.rotation.y=ang;r.translateZ(sd*W/2)}
    for(const t of[.1,.9])for(const sd of[-1,1]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t;K.box(.06,RACK_TOP-.2,.06,M.galv,x-d[1]*sd*.9,(RACK_TOP-.2)/2,z+d[0]*sd*.9)}}
-  // motors: the straight is split into m equal runs, a motor in the middle of each; a leg's sections into m runs counted
-  // from the turn, so the forklift-end section is in the last run, each run's motor on its section nearest the turn
-  const m=Math.min(m0,n),r=side==='in'?k=>n-1-k:k=>k;
-  for(let i=0;i<m;i++){const g0=Math.floor(i*n/m),g1=Math.floor((i+1)*n/m)-1,ks=[r(g0),r(g1)],lo=Math.min(...ks),hi=Math.max(...ks);
-   if(side==='straight'){ // evenly spread: the middle of each m-th of the straight, on a roller, clear of a section joint
-    const L=(u1-u0)/m,sn=u=>2+3.4*Math.round((u-2)/3.4);let um=sn(u0+(i+.5)*L);const jt=Math.round((um-u0)/((u1-u0)/n))*((u1-u0)/n)+u0;
-    if(Math.abs(um-jt)<4)um+=um>=jt?3.4:-3.4;motor(um,outSide(um),side,'s'+i,u0+i*L,u0+(i+1)*L,i===m-1);continue}
-   const k=r(g0),[a,b]=ab(k),U0=ab(lo)[0],U1=ab(hi)[1];
-   motor((a+b)/2,outSide((a+b)/2),side,side+i,side==='in'&&lo===0?0:U0,U1,side==='out'&&hi===n-1)}}
+  // the section's motor: in the middle of the straight, or on a leg's frame nearest the turn; on a roller, clear of a joint
+  const sn=u=>2+3.4*Math.round((u-2)/3.4),f=(u1-u0)/n;let um=sn(side==='in'?u1-f/2:side==='out'?u0+f/2:(u0+u1)/2);
+  const jt=Math.round((um-u0)/f)*f+u0;if(Math.abs(um-jt)<4)um+=um>=jt?3.4:-3.4;
+  const [s0,s1]=side==='in'?[0,T1+H]:side==='out'?[T2-H,rp.end]:[u0,u1];motor(um,outSide(um),side,side==='straight'?'s0':side+'0',s0,s1,side==='out')}
  // the two 90 degree transfer tables
  for(const [cu,inD,outD] of[[T1,rp.n.map(v=>-v),rp.d],[T2,rp.d,rp.n]]){const [cx,cz]=P(cu);
   for(let k=-H+2.5;k<=H-2.5;k+=3.4)roller(cx+inD[0]*k/20,cz+inD[1]*k/20,inD);
@@ -1159,12 +1140,7 @@ function buildRackLine(){
   K.box(W+.1,.1,W+.1,M.galv,cx,RACK_TOP-.17,cz);for(const sx of[-1,1])for(const sz of[-1,1])K.box(.07,RACK_TOP-.22,.07,M.galv,cx+sx*.9,(RACK_TOP-.22)/2,cz+sz*.9);
   // closed sides: the far side of the incoming leg and the back of the outgoing one; yellow bumpers on them
   for(const v of[inD,outD.map(x=>-x)]){const b=K.box(W,.2,.08,M.yel,cx+v[0]*(W/2+.04),RACK_TOP+.02,cz+v[1]*(W/2+.04));b.rotation.y=Math.atan2(v[0],v[1])}
-  // the table's bigger motor on its closed side: bolted to a mounting block across the frame's edge and the bumper
-  {const g=new T.Group(),ry=Math.atan2(inD[0],inD[1]),lx=[Math.cos(ry),-Math.sin(ry)],xs=-.6*(outD[0]*lx[0]+outD[1]*lx[1]),y=RACK_TOP-.1;
-   g.position.set(cx,0,cz);g.rotation.y=ry;world.add(g);const F=kit(g);
-   F.box(.42,.36,.1,M.dark,xs,y-.02,1.045);for(const bx of[-.17,.17])for(const by of[-.14,.1])F.box(.04,.04,.02,M.steel,xs+bx,y+by,1.1);
-   const mg=gearMotor(g,xs,y,1.095+.117,0,1.3),id=cu===T1?'turn1':'turn2';
-   RACK_MOTORS.push({id,side:"turn",x:cx+inD[0]*1.212+lx[0]*xs,z:cz+inD[1]*1.212+lx[1]*xs,y,yaw:ry,g:mg,mount:g,seg:{id,u0:cu-H,u1:cu+H,slots:sl(cu-H,cu+H)}})}}
+ }
  {const o=new T.InstancedMesh(new T.CylinderGeometry(.045,.045,W-.14,10),M.alu,rl.length);rl.forEach((x,k)=>o.setMatrixAt(k,x));o.receiveShadow=true;world.add(o)}
  // pusher frame beside the unload rack: posts, a beam, a pneumatic cylinder and a pusher plate behind the rack
  {const g=new T.Group(),[x,z]=P(rp.uSl[5]);g.position.set(x,0,z);g.rotation.y=rot;world.add(g);const F=kit(g);

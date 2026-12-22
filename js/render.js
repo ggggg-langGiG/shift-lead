@@ -15,8 +15,8 @@ const _v3=new T.Vector3();
 const WB_N=WCOLS*(WROWS+2),WB_S=.88; // jugs drawn a little smaller than on the belt, so 12 fit across the washer
 let wDraw=null;
 function washDraw(){if(wDraw)return wDraw;const mk=(g,m)=>{const im=new T.InstancedMesh(g,m,WB_N);im.count=0;im.frustumCulled=false;scene.add(im);return im};
- const lanceG=new T.CylinderGeometry(.01,.01,.75,6);lanceG.translate(0,.375,0);const spG=sprayG.clone();spG.rotateX(Math.PI);spG.translate(0,-.17,0);
- wDraw={b:{e:mk(bGeo,bMat.e),chemW:mk(bGeo,bMat.chemW),chemR:mk(bGeo,bMat.chemR),bad:mk(bGeo,bMat.bad)},lance:mk(lanceG,M.steel),spray:mk(spG,sprayM)};return wDraw}
+ const lanceG=new T.CylinderGeometry(.01,.01,.75,6);lanceG.translate(0,.375,0);
+ wDraw={b:{e:mk(bGeo,bMat.e),chemW:mk(bGeo,bMat.chemW),chemR:mk(bGeo,bMat.chemR),bad:mk(bGeo,bMat.bad)},lance:mk(lanceG,M.steel),spray:mk(sprayG,sprayM)};return wDraw}
 const _wm=new T.Matrix4(),_wq0=new T.Quaternion(),_ws=new T.Vector3(),_wp=new T.Vector3();
 function drawWasher(moving){const d=washDraw(),w=R&&R.wsh,cnt={e:0,chemW:0,chemR:0,bad:0};let nl=0,ns=0;
  if(w){const o=at(wIn()),a=washerAxis(pos),ox=wx(o[0]),oz=wz(o[1]),secL=wLen()/WASH.length;
@@ -25,7 +25,7 @@ function drawWasher(moving){const d=washDraw(),w=R&&R.wsh,cnt={e:0,chemW:0,chemR
   const put=(b,inRow)=>{const x=ox+a[0]*b.wx-a[1]*b.wz,z=oz+a[1]*b.wx+a[0]*b.wz,sec=Math.floor(b.wx/secL);
    const k=b.d?'bad':sec===1?'chemW':sec===2?'chemR':'e';_ws.setScalar(WB_S);_wm.compose(_wp.set(x,1.03,z),_wq0,_ws);d.b[k].setMatrixAt(cnt[k]++,_wm);
    if(inRow&&b.wx>0){_ws.setScalar(1);_wm.compose(_wp.set(x,1.55+.32*(1-dn),z),_wq0,_ws);d.lance.setMatrixAt(nl++,_wm);
-    if(spray){_ws.set(1+.3*Math.sin(tm*31+nl),.8+.4*Math.sin(tm*23+nl*2),1+.3*Math.cos(tm*27+nl));_wm.compose(_wp.set(x,1.55,z),_wq0,_ws);d.spray.setMatrixAt(ns++,_wm)}}};
+    if(spray){_ws.set(1+.12*Math.sin(tm*31+nl),.95+.07*Math.sin(tm*23+nl*2),1+.12*Math.cos(tm*27+nl));_wm.compose(_wp.set(x,1.55,z),_wq0,_ws);d.spray.setMatrixAt(ns++,_wm)}}};
   w.rows.forEach(row=>{if(row)for(const b of row)put(b,true)});
   if(w.load)for(const b of w.load)put(b,false);
   for(const b of w.out)put(b,false)}

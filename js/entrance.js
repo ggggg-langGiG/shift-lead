@@ -212,8 +212,8 @@ function sideDecor(sd,group){if(!sd)return;const E=smkMats(),GY=-YD-.05,n=sd.n,t
  {const g=G(-2.72,-3.0,GY);cyl(g,.16,.18,.04,E.black,0,.02,0);cyl(g,.13,.13,.66,E.steel,0,.37,0);
   const d=new T.Mesh(new T.SphereGeometry(.13,14,6,0,Math.PI*2,0,Math.PI/2),E.steel);d.position.y=.7;d.castShadow=true;g.add(d);
   cyl(g,.134,.134,.05,E.black,0,.6,0);cyl(g,.03,.03,.02,E.black,0,.83,0)}
- // an upturned bucket out front of the shelter (a spare seat)
- {const g=G(-5.4,-3.05,GY);cyl(g,.125,.15,.36,E.bucket,0,.18,0);cyl(g,.158,.158,.03,E.bucket,0,.025,0)}
+ // an upturned bucket (a spare seat) by the wall between the shelter and the AC unit (Justin, Dec 22 2026)
+ {const g=G(-6.375,-.85,GY);cyl(g,.125,.15,.36,E.bucket,0,.18,0);cyl(g,.158,.158,.03,E.bucket,0,.025,0)}
  // an AC condenser on a pad farther along the wall, with its lines into the building
  {const g=G(-7.2,-1.05,GY),wz=-(1.05-.3);box(g,1.1,.1,1.1,E.pad,0,.05,0);box(g,.9,.78,.9,E.acSide,0,.1+.39,0);
   cyl(g,.36,.36,.02,E.black,0,.885,0,20);cyl(g,.06,.06,.03,E.ac,0,.9,0);

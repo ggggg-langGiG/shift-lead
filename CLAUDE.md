@@ -599,8 +599,18 @@ Justin asked for a full audit and "just fix things, don't really change the game
 - **Layout changes mid-shift** keep every jug on its own stretch of the line (`lineCuts` / `lineRemap` / `lineFeed`, main.js). Anything that calls `sim()` directly must call `lineFeed(dt)` first when `R.stash` is set. If a station is added or reordered, update `lineCuts`.
 - **Menus:** both roles on every end card (`roles()`); speed goes back to 1x on load and New Game; saving is off in creator mode; shop prices fit; close-ups fit phones (`MGFIT` / `mgFit`).
 - **Removed:** the "Two rows" and "Snake" layouts (Justin). The layouts are Real line, Real line (wide) and Loop; an old save with a removed one loads as Real line.
-- **Cache tag** is `?v=17` on every local css/js link in index.html: raise all of them together whenever files change.
+- **Cache tag** (`?v=18` now) is on every local css/js link in index.html: raise all of them together whenever files change.
 - **Headless tests:** drawing pages take 2-6 GB each here, so run logic with drawing off, one drawing browser at a time.
 
 ### Blender models (Dec 22 2026)
 - `blender/` holds new models of everything in the game except people and cars, made for a later Unreal Engine version (Justin's goal) and maybe this game. **None are in the game.** Start with `blender/README.md`; `blender/plan/` has the layout data and the full rules of the game.
+
+### Pines, washer spray, bucket (Dec 22 2026, waiting on Justin's play-test)
+- **All pines** (Justin: the bushy trees looked cheap, "make them all like the pines", different sizes; overrides the mixed forest above): `buildForest` `pine(x,z,h,w,c)` stacks 3 or 4 cones on a trunk; full pines, tall slim dark ones, young ones, little ones along the clearing's edge. No leafy trees, birches or bushes any more; the far tree-line picture is pines only.
+- **Washer spray** (Justin: the triangles looked wrong): `sprayG` / `sprayM` (machines.js) are five thin streams that fan out downward inside the jug, not additive. The old cone was upside down and stuck out through the jugs' shoulders.
+- **Upturned bucket** at the smoke spot stands by the wall between the shelter and the AC unit (entrance.js).
+
+### Three rack conveyor motors (Dec 22 2026, waiting on Justin's play-test)
+- Justin: one motor per roller section "so maintenance ... can just fix that belt", then "that's actually a lot of motors ... just do 1, 4, and 7", and the straight's motor "on the outside" because he couldn't reach it from inside the U. Replaces the 11 of Dec 21.
+- `RACK_MOTORS` is now `in0` (infeed leg + first turn), `s0` (the whole straight), `out0` (second turn + outfeed leg). `s0` hangs on the robots' side, midway between the two cells, so he walks up to it: no more reaching over the rollers (`MOT_OVER` is gone). The turn tables have no motor.
+- A dead motor stops its whole section, so the straight's stops both robots' racks: harder than before, but one thing to fix.

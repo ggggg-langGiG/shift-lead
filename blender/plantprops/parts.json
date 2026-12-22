@@ -1,0 +1,350 @@
+[
+ {
+  "name": "extinguisher-post",
+  "glb": "extinguisher-post.glb",
+  "what": "Yellow post with a fire extinguisher, red sign and inspection clipboard",
+  "gameSource": "hopdecor.js HD_MAKE.post",
+  "origin": "floor, middle of the item; +z = its front",
+  "size": [
+   0.4,
+   1.993,
+   0.403
+  ],
+  "triangles": 3087,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "MatteStuff"
+  ],
+  "movingParts": [
+   {
+    "object": "FireExtinguisher",
+    "moves": "nothing yet; separate so it can be lifted off its bracket (origin: the bottle's bottom)"
+   },
+   {
+    "object": "InspectionClipboard",
+    "moves": "nothing yet; separate, hangs on the post's left side"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "hopdecor.js buildHopDecor (worked out per layout: 3.4 to 5.3 m out from the cap hopper / cap pallet; HDC.items lists what was placed: k, x, z, yaw)",
+  "notes": "Sign text: FIRE EXTINGUISHER; sheet: HOPPER CHECK (both modelled). In the .blend the lever, pin, hose and sign are their own objects."
+ },
+ {
+  "name": "step-stand",
+  "glb": "step-stand.glb",
+  "what": "Rolling step stand, 4 steps to .95 m, handrails",
+  "gameSource": "hopdecor.js HD_MAKE.steps",
+  "origin": "floor, middle of the item; +z = its front (the platform end is +z, toward the hopper; you climb from -z)",
+  "size": [
+   0.75,
+   1.867,
+   1.108
+  ],
+  "triangles": 2140,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "MatteStuff"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "hopdecor.js buildHopDecor (worked out per layout: 3.4 to 5.3 m out from the cap hopper / cap pallet; HDC.items lists what was placed: k, x, z, yaw)",
+  "notes": "In the .blend the back casters are separate. The game's loose slanted bars became real handrails; same footprint and heights."
+ },
+ {
+  "name": "hand-pallet-jack",
+  "glb": "hand-pallet-jack.glb",
+  "what": "Manual hand pallet jack, parked",
+  "gameSource": "hopdecor.js HD_MAKE.hjack",
+  "origin": "floor, middle of the item; +z = its front (forks point to +z)",
+  "size": [
+   0.7,
+   1.456,
+   1.451
+  ],
+  "triangles": 2578,
+  "materials": [
+   "MachinePaint",
+   "MatteStuff",
+   "BareMetal"
+  ],
+  "movingParts": [
+   {
+    "object": "HandJack_Handle",
+    "moves": "nothing in the game; pivot at the handle's hinge, tips back about x to pull and pump"
+   },
+   {
+    "object": "HandJack_PumpHead",
+    "moves": "nothing in the game; steers about y (the handle turns with it)"
+   },
+   {
+    "object": "HandJack_Forks",
+    "moves": "nothing in the game; lifts about .12 m"
+   },
+   {
+    "object": "HandJack_LoadRoller_Left/_Right",
+    "moves": "nothing in the game; the rollers in the fork tips"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "hopdecor.js buildHopDecor (worked out per layout: 3.4 to 5.3 m out from the cap hopper / cap pallet; HDC.items lists what was placed: k, x, z, yaw)",
+  "notes": "The electric walkie jack the helper drives is in vehicles."
+ },
+ {
+  "name": "broom",
+  "glb": "broom.glb",
+  "what": "Push broom",
+  "gameSource": "hopdecor.js HD_MAKE.bin (broom)",
+  "origin": "floor, under the middle of the brush, standing upright; the brush runs along x",
+  "size": [
+   0.445,
+   1.517,
+   0.068
+  ],
+  "triangles": 1054,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "MatteStuff"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "Leans on the right end of the yellow cardboard bin (baler folder): bin-local (.825, 0, .12), turned 90 degrees about y so the brush runs along the bin's z, tipped -.22 rad about the bin's z",
+  "notes": ""
+ },
+ {
+  "name": "dustpan",
+  "glb": "dustpan.glb",
+  "what": "Dustpan",
+  "gameSource": "hopdecor.js HD_MAKE.bin (dustpan)",
+  "origin": "floor, middle of the pan, lying flat, lip toward +z, handle toward -z",
+  "size": [
+   0.3,
+   0.105,
+   0.458
+  ],
+  "triangles": 328,
+  "materials": [
+   "MatteStuff"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "Beside the broom: bin-local (.805, 0, -.22); the game stands it on its lip end leaning on the bin",
+  "notes": ""
+ },
+ {
+  "name": "stretch-wrap",
+  "glb": "stretch-wrap.glb",
+  "what": "Stretch wrap with three bands and a packing slip, for a pallet of 8 cap boxes",
+  "gameSource": "hopdecor.js HD_MAKE.wrap",
+  "origin": "floor, middle of the pallet",
+  "size": [
+   1.288,
+   1.038,
+   1.08
+  ],
+  "triangles": 1034,
+  "materials": [
+   "MatteStuff",
+   "StretchWrap",
+   "StretchWrapBand"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "hopdecor.js buildHopDecor (worked out per layout: 3.4 to 5.3 m out from the cap hopper / cap pallet; HDC.items lists what was placed: k, x, z, yaw)",
+  "notes": "Put it round: dock/out/pallet.glb at PUT_Pallet, and caps/out/cap-box.glb scaled (1, .98, 1.25) at PUT_CapBox_1..8 (the game's boxes here are .6 x .49 x .5). See-through, two-sided, no depth write."
+ },
+ {
+  "name": "hanging-sign",
+  "glb": "hanging-sign.glb",
+  "what": "Direction sign hung inside the front entrance, two-sided, 4 lines high",
+  "gameSource": "entrance.js wayfindSign",
+  "origin": "floor under the sign, +z faces the front door (people coming in); board bottom at 3.2 m",
+  "size": [
+   2.68,
+   1.607,
+   0.09
+  ],
+  "triangles": 360,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "FaceSign"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "entrance.js: .6 m along the wall and 5.5 m in from the front door (WAY_A, WAY_B); two hang-rod.glb at PUT_HangRod_L/R up to the roof",
+  "notes": "SignFace_In / SignFace_Out have 0-1 UVs for the text. In: Warehouse, Production Floor, Smoking Area. Out: the same plus Exit. Each line has an arrow worked out from the layout (8 directions). White letters and border on green #0f4a2f."
+ },
+ {
+  "name": "hang-rod",
+  "glb": "hang-rod.glb",
+  "what": "Hanging rod, 1 m long, and its roof clamp",
+  "gameSource": "entrance.js wayfindSign (rods)",
+  "origin": "bottom of the rod",
+  "size": [
+   0.09,
+   1,
+   0.09
+  ],
+  "triangles": 88,
+  "materials": [
+   "BareMetal"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "Stretch HangRod_1m in y to the length needed (up to HH - .35); RoofClamp goes at its top, not stretched",
+  "notes": "Reusable for any hanging sign."
+ },
+ {
+  "name": "outfeed-sign",
+  "glb": "outfeed-sign.glb",
+  "what": "Hanging sign over the rack outfeed (Forklift Driver role), on two chains",
+  "gameSource": "fkhelp.js fkhMake / its per-frame placing",
+  "origin": "middle of the board; the lettered face looks toward -z",
+  "size": [
+   1.96,
+   2.262,
+   0.05
+  ],
+  "triangles": 2972,
+  "materials": [
+   "BareMetal",
+   "MachinePaint"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "fkhelp.js: halfway along the approach to the outfeed stop, 4.05 m up, facing the driver",
+  "notes": "Text (modelled): OUTFEED - FULL RACKS / FORKS IN - LIFT - BACK OUT, with middle dots. Shown only in that role. The floor arrows and FORKS IN box are the game's own paint."
+ },
+ {
+  "name": "poster-boards",
+  "glb": "poster-boards.glb",
+  "what": "Two framed poster boards: tall 2.2 x 2.9 m and wide 3.2 x 2.2 m",
+  "gameSource": "decor.js POSTERS / buildPosters",
+  "origin": "middle of the board's back, on the wall's face",
+  "size": [
+   5.9,
+   2.9,
+   0.037
+  ],
+  "triangles": 492,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "FacePoster"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "decor.js buildPosters: three walls, 8.3 m up over the catwalk rail or 9.4 m up over the windows, clear of columns, ladders and doors",
+  "notes": "Tall x5: Safety Is Everyone's Job, Smile! You're Being Watched, Teamwork Makes The Dream Work, Working Hard Or Hardly Working?, Hydrate! Our Water Is 100% Pure. Wide x1: Days Without An Incident: 0. The art is drawn by the game (decor.js draw functions); PosterFace_Tall / _Wide have 0-1 UVs. The game shows bare posters; the thin aluminium frame is new. \"The Eye Is Always Watching\" is paint on the wall: a decal, no model."
+ },
+ {
+  "name": "time-clock",
+  "glb": "time-clock.glb",
+  "what": "Punch clock by the front door",
+  "gameSource": "intro.js buildFrontDoor (FRM.clock, FRM.face)",
+  "origin": "the wall's inside face at floor level, middle of the clock; clock middle 1.45 m up",
+  "size": [
+   0.34,
+   1.081,
+   0.19
+  ],
+  "triangles": 1287,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "MatteStuff",
+   "LampRed"
+  ],
+  "movingParts": [
+   {
+    "object": "TimeClock_HourHand / TimeClock_MinuteHand",
+    "moves": "fixed at 5:58 in the game; pivot at the dial's middle, turn about z"
+   },
+   {
+    "object": "TimeClock_Lamp",
+    "moves": "#4a1010, turns #ff3b2f for a second when he punches in"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "intro.js: aC = half the door width + .85 m along the wall from the door's middle",
+  "notes": "PUT_CardSlot is where the card goes in. Text TIME RECORDER is on the dial as in the game; the PUNCH IN / OUT strip is new."
+ },
+ {
+  "name": "card-rack",
+  "glb": "card-rack.glb",
+  "what": "Time-card rack, 12 pockets, with cards",
+  "gameSource": "intro.js buildFrontDoor (FRM.rack, cards)",
+  "origin": "the wall's inside face at floor level, middle of the rack",
+  "size": [
+   0.44,
+   0.84,
+   0.062
+  ],
+  "triangles": 736,
+  "materials": [
+   "BareMetal",
+   "MachinePaint",
+   "MatteStuff"
+  ],
+  "movingParts": [
+   {
+    "object": "TimeCard_Mine",
+    "moves": "the lead takes it out (4th pocket up, right side), punches it in the clock and puts it back"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "intro.js: aR = the clock + .62 m along the wall",
+  "notes": ""
+ },
+ {
+  "name": "hard-hat",
+  "glb": "hard-hat.glb",
+  "what": "Hard hat",
+  "gameSource": "people.js personModel (hat) and glbGear",
+  "origin": "middle of the shell's bottom edge; peak toward +z",
+  "size": [
+   0.28,
+   0.133,
+   0.344
+  ],
+  "triangles": 1224,
+  "materials": [
+   "MachinePaint",
+   "MatteStuff"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "On the built-in worker's head, .17 above the head pivot. The loaded worker models wear none (GLB_HAT is off, the owner's choice)",
+  "notes": "Yellow here; the game tints it per worker (c.hat). The smooth dome with no ridge is on purpose."
+ },
+ {
+  "name": "bottle-trash",
+  "glb": "bottle-trash.glb",
+  "what": "Things found inside returned bottles: candy wrapper, cigarette butt, leaf, dead bug, straw, coin, bit of tape",
+  "gameSource": "mg-visual.js TRASH",
+  "origin": "each piece has its own origin; they stand .16 m apart along x",
+  "size": [
+   1.063,
+   0.029,
+   0.22
+  ],
+  "triangles": 1758,
+  "materials": [
+   "BareMetal",
+   "MatteStuff",
+   "MachinePaint"
+  ],
+  "movingParts": [
+   {
+    "object": "Trash_CandyWrapper, Trash_CigaretteButt, Trash_Leaf, Trash_DeadBug, Trash_Straw, Trash_Coin, Trash_TapePiece",
+    "moves": "shown one at a time"
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "mg-visual.js: one at random in the bottom of a bad bottle in the close-up, scaled 1.8",
+  "notes": "The loose cap in that list is the normal bottle cap. The game picks wrapper, leaf and straw colours at random."
+ }
+]

@@ -2,9 +2,9 @@
  {
   "name": "Forklift (AI)",
   "glb": "forklift-ai.glb",
-  "what": "Sit-down three-wheel electric forklift with twin blue forks",
+  "what": "Sit-down three-wheel electric forklift with twin steel forks",
   "gameSource": "js/scene.js forkliftModel, forkDriver, updateForklifts; js/warehouse.js whForks",
-  "triangles": 14722,
+  "triangles": 14610,
   "movingParts": [
    {
     "object": "Steering_Wheel",
@@ -56,7 +56,8 @@
    }
   ],
   "placedBy": "scene.js buildForklifts (returns truck), warehouse.js whForks / whPark (4 warehouse trucks, WH_PARK bays)",
-  "notes": "Fork blades sit .10 m higher on the carriage than the old ones (blade .115 to .155 above it) so they really go into the rack's pockets (x +-.34, y .02 to .10) with the game's own pick-up heights: at cy = rack y - .06 they're at .055 to .095 in the pocket, and at the lowest setting (cy -.10) 15 mm over the floor. No game number has to change to pick up; but the game also lets the forks slide in from cy -.10 up to -.02 against a floor rack, and only -.095 to -.056 is really clear (outside that the blades cut a little into the pocket floor or roof): set FK_PKLO .095, FK_PKHI -.055. The steering wheel is modelled where the game moves it to (driver's hands, y 1.61, z -.13), centred, so the line in drvAttach that moves f.wheel should be skipped. Empties: SEAT_CushionTop, SEAT_Hip, CAM_DriverEye (the first-person camera), GRIP_*, FOOT_*, LIGHT_*, MOUNT_Rack (rack origin when carried), FORK_Tips, SOUND_Horn, LIVE_Screen, LIVE_StayBack_* (where the game puts its own 'Stay Back 10 Feet' sticker; the signs are modelled too, so it isn't needed).",
+  "colours": "yellow #f0c010, battery box and side-shift frame grey #a3a8ab, forks all steel grey #c9ced3 (metal), guard / mast black #1b1e22",
+  "notes": "Fork blades sit .10 m higher on the carriage than the old ones (blade .115 to .155 above it) so they really go into the rack's pockets (x +-.34, y .02 to .10) with the game's own pick-up heights: at cy = rack y - .06 they're at .055 to .095 in the pocket, and at the lowest setting (cy -.10) 15 mm over the floor. No game number has to change to pick up; but the game also lets the forks slide in from cy -.10 up to -.02 against a floor rack, and only -.094 to -.056 is really clear (outside that the blades cut a little into the pocket floor or roof): set FK_PKLO .094, FK_PKHI -.056. The steering wheel is modelled where the game moves it to (driver's hands, y 1.61, z -.13), centred, so the line in drvAttach that moves f.wheel should be skipped. Empties: SEAT_CushionTop, SEAT_Hip, CAM_DriverEye (the first-person camera), GRIP_*, FOOT_*, LIGHT_*, MOUNT_Rack (rack origin when carried), FORK_Tips, SOUND_Horn, LIVE_Screen, LIVE_StayBack_* (where the game puts its own 'Stay Back 10 Feet' sticker; the signs are modelled too, so it isn't needed).",
   "origin": "floor, middle of the truck; forks point +z, driver's right is -x (same as forkliftModel)",
   "size": [
    1.34,
@@ -71,7 +72,7 @@
   "glb": "forklift-player.glb",
   "what": "The same truck with every lever, pedal and button as its own part for the first-person view",
   "gameSource": "js/fkplay.js, js/fkcam.js, js/fkwheel.js, js/fkhorn.js; js/scene.js forkSeat",
-  "triangles": 15210,
+  "triangles": 15098,
   "movingParts": [
    {
     "object": "Steering_Wheel",
@@ -139,7 +140,8 @@
    }
   ],
   "placedBy": "the warehouse forklift with ctl 'player' (fkplay.js)",
-  "notes": "Fork blades sit .10 m higher on the carriage than the old ones (blade .115 to .155 above it) so they really go into the rack's pockets (x +-.34, y .02 to .10) with the game's own pick-up heights: at cy = rack y - .06 they're at .055 to .095 in the pocket, and at the lowest setting (cy -.10) 15 mm over the floor. No game number has to change to pick up; but the game also lets the forks slide in from cy -.10 up to -.02 against a floor rack, and only -.095 to -.056 is really clear (outside that the blades cut a little into the pocket floor or roof): set FK_PKLO .095, FK_PKHI -.055. The steering wheel is modelled where the game moves it to (driver's hands, y 1.61, z -.13), centred, so the line in drvAttach that moves f.wheel should be skipped. Empties: SEAT_CushionTop, SEAT_Hip, CAM_DriverEye (the first-person camera), GRIP_*, FOOT_*, LIGHT_*, MOUNT_Rack (rack origin when carried), FORK_Tips, SOUND_Horn, LIVE_Screen, LIVE_StayBack_* (where the game puts its own 'Stay Back 10 Feet' sticker; the signs are modelled too, so it isn't needed).",
+  "colours": "yellow #f0c010, battery box and side-shift frame grey #a3a8ab, forks all steel grey #c9ced3 (metal), guard / mast black #1b1e22",
+  "notes": "Fork blades sit .10 m higher on the carriage than the old ones (blade .115 to .155 above it) so they really go into the rack's pockets (x +-.34, y .02 to .10) with the game's own pick-up heights: at cy = rack y - .06 they're at .055 to .095 in the pocket, and at the lowest setting (cy -.10) 15 mm over the floor. No game number has to change to pick up; but the game also lets the forks slide in from cy -.10 up to -.02 against a floor rack, and only -.094 to -.056 is really clear (outside that the blades cut a little into the pocket floor or roof): set FK_PKLO .094, FK_PKHI -.056. The steering wheel is modelled where the game moves it to (driver's hands, y 1.61, z -.13), centred, so the line in drvAttach that moves f.wheel should be skipped. Empties: SEAT_CushionTop, SEAT_Hip, CAM_DriverEye (the first-person camera), GRIP_*, FOOT_*, LIGHT_*, MOUNT_Rack (rack origin when carried), FORK_Tips, SOUND_Horn, LIVE_Screen, LIVE_StayBack_* (where the game puts its own 'Stay Back 10 Feet' sticker; the signs are modelled too, so it isn't needed).",
   "origin": "floor, middle of the truck; forks point +z, driver's right is -x (same as forkliftModel)",
   "size": [
    1.34,

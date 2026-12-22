@@ -8,7 +8,7 @@ def set_hi(v):
     global HI; HI = v
 def col(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))     # three r128 shows hex colours as linear numbers
 # name: (colour, metallic, roughness, browser group: P = MachinePaint, R = RubberPlastic, B = BrightSteel, else its own)
-MAT = {'ForkliftYellow': ('#f0c010', .1, .42, 'P'), 'PaintedSteelGrey': ('#a3a8ab', .1, .5, 'P'), 'PaintedSteelDarkGrey': ('#3a3e44', .1, .5, 'P'), 'ForkBlue': ('#2342b8', .1, .42, 'P'),
+MAT = {'ForkliftYellow': ('#f0c010', .1, .42, 'P'), 'PaintedSteelGrey': ('#a3a8ab', .1, .5, 'P'), 'PaintedSteelDarkGrey': ('#3a3e44', .1, .5, 'P'), 'ForkSteel': ('#c9ced3', .8, .3, 'B'),
        'JackOrange': ('#f0a21a', .1, .42, 'P'), 'SignRed': ('#c4161c', 0, .5, 'P'), 'SignWhite': ('#ffffff', 0, .5, 'P'), 'BlackPaint': ('#1b1e22', .1, .5, 'P'),
        'RedHandle': ('#e0261b', 0, .4, 'P'), 'GreenButton': ('#1f9d55', 0, .4, 'P'), 'YellowPaint': ('#f2c200', .1, .42, 'P'),
        'BlackRubber': ('#17181a', 0, .8, 'R'), 'BlackPlastic': ('#202327', 0, .8, 'R'), 'SeatVinyl': ('#26292e', 0, .8, 'R'), 'SeatSeam': ('#3d4249', 0, .8, 'R'), 'SafetyBelt': ('#e0601a', 0, .8, 'R'), 'GreyPlastic': ('#5a6067', 0, .8, 'R'),

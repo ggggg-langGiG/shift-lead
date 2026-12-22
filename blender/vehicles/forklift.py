@@ -1,8 +1,8 @@
-"""The sit-down three-wheel electric forklift with twin blue forks. Forks point +z, driver's right hand is -x, origin on the floor
+"""The sit-down three-wheel electric forklift with twin steel forks. Forks point +z, driver's right hand is -x, origin on the floor
 at the game's spot (js/scene.js forkliftModel). cab=True: the one the player sits in (every control its own part)."""
 import lib as L
 from lib import *
-Y, G, K, B, ST = 'ForkliftYellow', 'PaintedSteelGrey', 'BlackPaint', 'ForkBlue', 'BrightSteel'
+Y, G, K, B, ST = 'ForkliftYellow', 'PaintedSteelGrey', 'BlackPaint', 'ForkSteel', 'BrightSteel'
 WHEEL, WROT = (0, 1.61, -.131), -2.18                  # steering wheel where the game puts it: between the driver's hands
 C0 = .12                                               # carriage height the model is made at
 def stay_back(at, d):
@@ -181,8 +181,7 @@ def carriage(rack=False):
             part(n, (s * .34, C0, .95), 'SideShift')
             for f in (-.05, .05):
                 x = s * .34 + f; w = .038                                          # blade top .155, bottom .115: a rack sits at .06, so this is .055 to .095 up in its .02 to .10 pocket
-                prism([(.052, .62, .008), (.052, .115, .035), (.66, .115), (.66, .155), (.092, .155, .02), (.092, .62, .008)], 'x', x - w, x + w, B, .005, ends=(1, 1))
-                prism([(.655, .1165), (1.10, .1165, .2), (1.24, .128, .008), (1.24, .142, .008), (1.12, .1535, .2), (.655, .1535)], 'x', x - .035, x + .035, ST, .004)
+                prism([(.052, .62, .008), (.052, .115, .035), (1.10, .115, .2), (1.24, .127, .008), (1.24, .142, .008), (1.12, .155, .2), (.092, .155, .02), (.092, .62, .008)], 'x', x - w, x + w, B, .005)      # one forged piece, tapering to the tip
                 box(.07, .03, .05, B, x, .605, .045, .005); box(.07, .025, .035, B, x, .128, .04, .004)
             box(.05, .05, .045, B, s * .34, .52, .075, .006)
     if rack: pass

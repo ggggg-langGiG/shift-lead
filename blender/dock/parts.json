@@ -1,0 +1,491 @@
+[
+ {
+  "name": "Trailer",
+  "glb": "trailer.glb",
+  "what": "53 ft style box trailer: deck, plank floor, lined walls with scuff plates and strap rails, roof bows, rear frame, folded-back doors, underride guard, lamps, landing gear, two dual-tyre axles",
+  "gameSource": "plant.js buildTruck (trailer half)",
+  "origin": "x = across, y = up (0 = hall floor = trailer deck; the yard is 1.2 m lower), z = out from the door. 0,0,0 = middle of the trailer's door end.",
+  "movingParts": [
+   {
+    "object": "Trailer_Door_L / Trailer_Door_R",
+    "moves": "origin = hinge line. Built folded back 270 deg along the sides (0 = the game's pose). To shut: R turns +270 deg about up (y), L -270. Only away from the dock (door sweeps 1.5 m). New ability; the game never shuts them."
+   },
+   {
+    "object": "Trailer_LandingFeet",
+    "moves": "origin = ground under the legs. On the ground at y -1.2 (the game's pose); slide up .3 m when a tractor drives off with it"
+   },
+   {
+    "object": "Trailer_Axle_1 / _2",
+    "moves": "origin = axle centre; roll about x, angle = distance / .46 m (the game slides the truck without turning wheels)"
+   }
+  ],
+  "gameStates": "docked; leave: moves out +z by 26*(t/7)^2 m over 7 s; away (hidden) 3 s; arrive: 26*(1-e), e = 1-(1-t/8)^2, 8 s",
+  "placedBy": "buildTruck: position P(door, wl + sg*.35) = .35 m outside the wall line, y 0, turned so z points out. Factory returns door (scene.js dockInfo) and the 8 warehouse docks (whlayout.js WH_DOCKS / WH_DOCKS_FAR at a = 10, 19, 28, 37)",
+  "notes": "LIVE_Rack_00..22 = the game's 23 rack spots (truckLocal: x -.75 / +.75, z .8 + 1.2*row; the last alone at x 0); returns trailers use all 23, outbound ones the deepest 8 (15..22). Racks clear walls, frame, rails and roof, standing and driven in (tested). The game's rear posts stuck 2.5 cm into the racks' path; these are slimmer inside. 30 mm deep outside posts every 1.3 m from z .6.",
+  "size": [
+   3.388,
+   4.062,
+   15.772
+  ],
+  "boxMin": [
+   -1.694,
+   -1.2,
+   -0.047
+  ],
+  "triangles": 12110,
+  "drawCalls": 18,
+  "materials": [
+   "BlackRubberTyre",
+   "ChromedSteel",
+   "MachinePaint",
+   "LampAmber",
+   "LampRed",
+   "MattePaint"
+  ],
+  "objects": [
+   "Trailer_Axle_1",
+   "Trailer_Axle_2",
+   "Trailer_Body",
+   "Trailer_Door_L",
+   "Trailer_Door_R",
+   "Trailer_LandingFeet"
+  ],
+  "kB": 597
+ },
+ {
+  "name": "Tractor",
+  "glb": "tractor.glb",
+  "what": "conventional tractor: cab, hood, glass, grille, bumper, headlights, fuel tanks, exhaust stacks, fifth wheel, air lines, steer + two drive axles",
+  "gameSource": "plant.js buildTruck (tractor half)",
+  "origin": "same frame as the trailer, so both go at the same place; the tractor's own middle is about z 17.3. For a tractor by itself subtract z 15.6 (= trailer nose)",
+  "movingParts": [
+   {
+    "object": "Tractor_FrontWheel_L / _R",
+    "moves": "origin = hub; steer about y, roll about x (distance / .46)"
+   },
+   {
+    "object": "Tractor_DriveAxle_1 / _2",
+    "moves": "origin = axle centre; roll about x"
+   },
+   {
+    "object": "Tractor_AirLines",
+    "moves": "hide when it drives without a trailer"
+   },
+   {
+    "object": "Tractor_Cab, Tractor_Hood",
+    "moves": "do not move; separate because their paint changes"
+   }
+  ],
+  "gameStates": "cab colour picked at random at each arrival: material TruckCabPaint base colour = #b3261e, #1f4fa8, #e4e6e8, #2e7d32, #d98c1a or #5a5f66 (tk.cabM); same movement as the trailer",
+  "placedBy": "with the trailer",
+  "notes": "Exhaust height, cab, hood, bumper and all axles sit where the game has them. No interior: glass is dark.",
+  "size": [
+   3.18,
+   4.52,
+   7.197
+  ],
+  "boxMin": [
+   -1.59,
+   -1.2,
+   13.678
+  ],
+  "triangles": 14788,
+  "drawCalls": 27,
+  "materials": [
+   "MachinePaint",
+   "ChromedSteel",
+   "LampAmber",
+   "LampRed",
+   "MattePaint",
+   "TruckCabPaint",
+   "TruckGlass",
+   "BlackRubberTyre"
+  ],
+  "objects": [
+   "Tractor_AirLines",
+   "Tractor_Body",
+   "Tractor_Cab",
+   "Tractor_DriveAxle_1",
+   "Tractor_DriveAxle_2",
+   "Tractor_FrontWheel_L",
+   "Tractor_FrontWheel_R",
+   "Tractor_Hood"
+  ],
+  "kB": 662
+ },
+ {
+  "name": "Roll-up dock door",
+  "glb": "dock-door.glb",
+  "what": "slatted shutter with bottom bar, guide channels, coil, end plates, gear motor",
+  "gameSource": "scene.js bay doors (HALL.bays) and whbuild.js W_.dockDoors",
+  "origin": "x = across the opening, y = up, z = INTO the building (the trucks' z points the other way). 0,0,0 = floor, middle of the opening, on the wall's centre line (wall is z -.3 to .3).",
+  "movingParts": [
+   {
+    "object": "DockDoor_Curtain",
+    "moves": "built shut. f = 0 shut .. 1 open: y = f * 4.8 m; it slides up into the wall over the opening, which hides it (the walls are .6 thick and run at least 4.8 m on up). Replaces the game's scale.y squash."
+   },
+   {
+    "object": "DockDoor_Roll",
+    "moves": "origin = coil axis (y 5.15, z .55); turns about x by f * 4.8 / .4 = 12 rad"
+   }
+  ],
+  "gameStates": "f moves at .6 per second (1.7 s). Open while a trailer is arriving, docked or leaving; starts down 1.8 s before it is gone. Factory bays with no trailer are always shut",
+  "placedBy": "factory: scene.js dockInfo.doors ({u, open}); warehouse: whlayout.js WH_DOCKS / WH_DOCKS_FAR. Opening 4.6 x 4.8 m",
+  "notes": "dock-source.blend also has DockDoor_Slat (one .1 m slat) to build a curtain that really winds up. Always-shut factory bays: the game shows no coil there; hide DockDoor_Roll and DockDoor_Frame or keep them (looks right either way). As in the game, coil is on the inside wall face and curtain in mid-wall.",
+  "size": [
+   5.29,
+   5.65,
+   1.046
+  ],
+  "boxMin": [
+   -2.57,
+   0,
+   -0.066
+  ],
+  "triangles": 2860,
+  "drawCalls": 5,
+  "materials": [
+   "MachinePaint",
+   "MattePaint",
+   "ChromedSteel"
+  ],
+  "objects": [
+   "DockDoor_Curtain",
+   "DockDoor_Frame",
+   "DockDoor_Roll"
+  ],
+  "kB": 167
+ },
+ {
+  "name": "Striped post",
+  "glb": "dock-post.glb",
+  "what": "yellow post with five black bands, base plate with anchors",
+  "gameSource": "scene.js / whbuild.js hazM + hazK posts",
+  "origin": "floor, middle of the post",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "two per door at x +-2.5, z .5 in the door's frame; the same post stands at the forklift drive opening (whbuild.js whOpening)",
+  "notes": "4.8 m tall",
+  "size": [
+   0.44,
+   4.806,
+   0.44
+  ],
+  "boxMin": [
+   -0.22,
+   0,
+   -0.22
+  ],
+  "triangles": 312,
+  "drawCalls": 3,
+  "materials": [
+   "ChromedSteel",
+   "MachinePaint",
+   "MattePaint"
+  ],
+  "objects": [
+   "DockPost"
+  ],
+  "kB": 12
+ },
+ {
+  "name": "Dock leveler plate",
+  "glb": "dock-leveler.glb",
+  "what": "tread plate with yellow edges and a hinge line",
+  "gameSource": "whbuild.js Mt.plate (warehouse doors only)",
+  "origin": "x = across the opening, y = up, z = INTO the building (the trucks' z points the other way). 0,0,0 = floor, middle of the opening, on the wall's centre line (wall is z -.3 to .3). Object pivot = hinge at the inside edge (z 1.9)",
+  "movingParts": [
+   {
+    "object": "DockLeveler_Plate",
+    "moves": "fixed in the game; can tilt about x at its pivot"
+   }
+  ],
+  "gameStates": "none",
+  "placedBy": "same spot as each warehouse dock door",
+  "notes": "25 mm proud, as in the game. The factory's bays have none.",
+  "size": [
+   2.2,
+   0.025,
+   1.59
+  ],
+  "boxMin": [
+   -1.1,
+   0,
+   0.31
+  ],
+  "triangles": 1258,
+  "drawCalls": 3,
+  "materials": [
+   "ChromedSteel",
+   "MachinePaint",
+   "MattePaint"
+  ],
+  "objects": [
+   "DockLeveler_Plate"
+  ],
+  "kB": 98
+ },
+ {
+  "name": "Dock bumper",
+  "glb": "dock-bumper.glb",
+  "what": "laminated rubber bumper with steel ends",
+  "gameSource": "whbuild.js Mt.rub (warehouse doors only)",
+  "origin": "on the wall's outside face at floor level, middle of the bumper; z = out from the wall",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "two per warehouse door at x +-2.6, on the outside face (wall line -.3)",
+  "notes": "The trailer is 3.2 m wide, so it passes between them, as in the game.",
+  "size": [
+   0.262,
+   0.5,
+   0.138
+  ],
+  "boxMin": [
+   -0.131,
+   -0.62,
+   0
+  ],
+  "triangles": 276,
+  "drawCalls": 3,
+  "materials": [
+   "ChromedSteel",
+   "MachinePaint",
+   "MattePaint"
+  ],
+  "objects": [
+   "DockBumper"
+  ],
+  "kB": 14
+ },
+ {
+  "name": "Wooden pallet",
+  "glb": "pallet.glb",
+  "what": "stringer pallet, forks from either x end",
+  "gameSource": "hopdecor.js hdPallet",
+  "origin": "floor, middle",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "hopdecor.js (under the wrapped cap boxes)",
+  "notes": "Same size; the game's boards ran along the stringers, here they lie across them as on a real one. The 1.25 x 1.05 BLOCK pallet (cap pallet) is in caps/.",
+  "size": [
+   1.252,
+   0.145,
+   1.05
+  ],
+  "boxMin": [
+   -0.626,
+   0,
+   -0.525
+  ],
+  "triangles": 276,
+  "drawCalls": 1,
+  "materials": [
+   "MattePaint"
+  ],
+  "objects": [
+   "Pallet"
+  ],
+  "kB": 20
+ },
+ {
+  "name": "Wooden pallet, weathered",
+  "glb": "pallet-old.glb",
+  "what": "the grey one",
+  "gameSource": "hopdecor.js hdPallet with woodOld",
+  "origin": "floor, middle",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "in the stack",
+  "notes": "",
+  "size": [
+   1.25,
+   0.145,
+   1.05
+  ],
+  "boxMin": [
+   -0.625,
+   0,
+   -0.525
+  ],
+  "triangles": 276,
+  "drawCalls": 1,
+  "materials": [
+   "MattePaint"
+  ],
+  "objects": [
+   "Pallet_Old"
+  ],
+  "kB": 20
+ },
+ {
+  "name": "Stack of 6 pallets",
+  "glb": "pallet-stack.glb",
+  "what": "six empties, a grey one third from the bottom, a bit askew",
+  "gameSource": "hopdecor.js HD_MAKE.stack",
+  "origin": "floor, middle",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "hopdecor.js spots",
+  "notes": "In the .blend each pallet is its own object. Pitch .148 m.",
+  "size": [
+   1.306,
+   0.885,
+   1.082
+  ],
+  "boxMin": [
+   -0.66,
+   0,
+   -0.541
+  ],
+  "triangles": 1656,
+  "drawCalls": 1,
+  "materials": [
+   "MattePaint"
+  ],
+  "objects": [
+   "PalletStack"
+  ],
+  "kB": 117
+ },
+ {
+  "name": "Wheel chock",
+  "glb": "wheel-chock.glb",
+  "what": "yellow chock, rubber teeth and foot",
+  "gameSource": "NOT IN THE GAME (extra)",
+  "origin": "ground, middle; slope faces -z",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "nobody yet; suggested: on the yard (y -1.2) against a trailer wheel, slope toward the tyre",
+  "notes": "",
+  "size": [
+   0.2,
+   0.261,
+   0.26
+  ],
+  "boxMin": [
+   -0.1,
+   -0.003,
+   -0.13
+  ],
+  "triangles": 248,
+  "drawCalls": 3,
+  "materials": [
+   "ChromedSteel",
+   "MachinePaint",
+   "MattePaint"
+  ],
+  "objects": [
+   "WheelChock"
+  ],
+  "kB": 15
+ },
+ {
+  "name": "Dock light",
+  "glb": "dock-light.glb",
+  "what": "swing-arm loading light",
+  "gameSource": "NOT IN THE GAME (extra)",
+  "origin": "on the wall at the bracket; z = out from the wall",
+  "movingParts": [
+   {
+    "object": "DockLight_Arm (with DockLight_Head)",
+    "moves": "swings about y at the bracket pin (0, 0, .055); turn both by the same angle about that line"
+   },
+   {
+    "object": "DockLight_Head",
+    "moves": "can also turn on the arm's end"
+   }
+  ],
+  "gameStates": "LampWhite glows",
+  "placedBy": "nobody yet; suggested: beside a door about 2 m up, clear of the posts",
+  "notes": "",
+  "size": [
+   0.165,
+   0.25,
+   1.208
+  ],
+  "boxMin": [
+   -0.09,
+   -0.14,
+   0
+  ],
+  "triangles": 530,
+  "drawCalls": 5,
+  "materials": [
+   "MachinePaint",
+   "ChromedSteel",
+   "LampWhite"
+  ],
+  "objects": [
+   "DockLight_Arm",
+   "DockLight_Bracket",
+   "DockLight_Head"
+  ],
+  "kB": 34
+ },
+ {
+  "name": "Bollard",
+  "glb": "bollard.glb",
+  "what": "yellow dock bollard, two black bands, base plate",
+  "gameSource": "NOT IN THE GAME at the dock (extra); same shape as the entrance ones in entrance.js",
+  "origin": "ground, middle",
+  "movingParts": [],
+  "gameStates": "none",
+  "placedBy": "nobody yet",
+  "notes": "The entrance bollards belong to outside/.",
+  "size": [
+   0.34,
+   1.03,
+   0.34
+  ],
+  "boxMin": [
+   -0.17,
+   0,
+   -0.17
+  ],
+  "triangles": 404,
+  "drawCalls": 1,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Bollard"
+  ],
+  "kB": 22
+ },
+ {
+  "name": "Leveler lip",
+  "glb": "dock-leveler-lip.glb",
+  "what": "hinged plate that bridges onto the trailer deck",
+  "gameSource": "NOT IN THE GAME (extra)",
+  "origin": "hinge line = the leveler's wall-side edge: put it at z .31 in the door's frame",
+  "movingParts": [
+   {
+    "object": "DockLeveler_Lip",
+    "moves": "about x: 0 = down on the deck, 90 deg = up. Must be up (or hidden) while the shutter is down or a trailer moves"
+   }
+  ],
+  "gameStates": "none",
+  "placedBy": "nobody yet",
+  "notes": "Forklifts in the game drive over the 5 cm gap without it.",
+  "size": [
+   1.9,
+   0.023,
+   0.821
+  ],
+  "boxMin": [
+   -0.95,
+   0.001,
+   -0.81
+  ],
+  "triangles": 52,
+  "drawCalls": 2,
+  "materials": [
+   "ChromedSteel",
+   "MattePaint"
+  ],
+  "objects": [
+   "DockLeveler_Lip"
+  ],
+  "kB": 5
+ }
+]

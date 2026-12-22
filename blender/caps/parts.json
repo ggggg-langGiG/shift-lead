@@ -1,0 +1,941 @@
+[
+ {
+  "name": "decapper",
+  "glb": "decapper.glb",
+  "what": "Decapper: glass cabinet, three claws on a sideways carriage, cap chute out to three bins",
+  "gameSource": "machines.js mDecap(), cabinet()",
+  "origin": "on the floor, middle of the machine, belt along z (bottles leave toward -z)",
+  "size": [
+   2.845,
+   3.0,
+   3.464
+  ],
+  "boxMin": [
+   -1.148,
+   0.0,
+   -1.732
+  ],
+  "triangles": 6364,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteelDark",
+   "StainlessSteel",
+   "WindowGlass"
+  ],
+  "objects": [
+   "Claw1_Finger1",
+   "Claw1_Finger2",
+   "Claw1_Finger3",
+   "Claw1",
+   "Claw2_Finger1",
+   "Claw2_Finger2",
+   "Claw2_Finger3",
+   "Claw2",
+   "Claw3_Finger1",
+   "Claw3_Finger2",
+   "Claw3_Finger3",
+   "Claw3",
+   "Carriage",
+   "Decapper_Body",
+   "StopPin",
+   "WindowGlass"
+  ],
+  "movingParts": [
+   {
+    "object": "Carriage",
+    "moves": "x 0 -> +.62 with the caps, then back (game: car.position.x)"
+   },
+   {
+    "object": "Claw1, Claw2, Claw3 (children of Carriage)",
+    "moves": "y 0 -> -.28 onto the caps, and up"
+   },
+   {
+    "object": "Claw*_Finger1..3 (children of each claw)",
+    "moves": "turn about own z: +.45 rad = open, 0 = holding a cap. In the file they are at 0; multiply onto the rest rotation"
+   },
+   {
+    "object": "StopPin",
+    "moves": "y 0 = down in front of a bottle, +.3 = lifted"
+   }
+  ],
+  "gameStates": "Cycle: claws down, grip, up, carriage to the side, drop, carriage back. A cap shows in a claw (at PLACE_CapInClaw*, hung on the claw) from up until just after drop. Flying caps: PATH_CapDrop* to PATH_CapChuteEnd*, then into the bins.",
+  "placedBy": "machines.js makeStation; default layout x -16.4, z 5.25, no turn",
+  "empties": [
+   {
+    "name": "LIVE_NameTag",
+    "at": [
+     0,
+     4.2,
+     0
+    ]
+   },
+   {
+    "name": "LIVE_StackLight",
+    "at": [
+     -0.9,
+     2.8,
+     1.5
+    ]
+   },
+   {
+    "name": "LIVE_StatusLamp",
+    "at": [
+     1.47,
+     1.84,
+     -1.4
+    ]
+   },
+   {
+    "name": "PATH_CapChuteEnd1",
+    "at": [
+     1.65,
+     1.14,
+     -0.4
+    ]
+   },
+   {
+    "name": "PATH_CapChuteEnd2",
+    "at": [
+     1.65,
+     1.14,
+     0
+    ]
+   },
+   {
+    "name": "PATH_CapChuteEnd3",
+    "at": [
+     1.65,
+     1.14,
+     0.4
+    ]
+   },
+   {
+    "name": "PATH_CapDrop1",
+    "at": [
+     0.62,
+     1.9,
+     -0.4
+    ]
+   },
+   {
+    "name": "PATH_CapDrop2",
+    "at": [
+     0.62,
+     1.9,
+     0
+    ]
+   },
+   {
+    "name": "PATH_CapDrop3",
+    "at": [
+     0.62,
+     1.9,
+     0.4
+    ]
+   },
+   {
+    "name": "PLACE_CapInClaw1",
+    "at": [
+     0,
+     1.93,
+     -0.4
+    ]
+   },
+   {
+    "name": "PLACE_CapInClaw2",
+    "at": [
+     0,
+     1.93,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_CapInClaw3",
+    "at": [
+     0,
+     1.93,
+     0.4
+    ]
+   },
+   {
+    "name": "PLACE_JugStop1",
+    "at": [
+     0,
+     1.03,
+     -0.4
+    ]
+   },
+   {
+    "name": "PLACE_JugStop2",
+    "at": [
+     0,
+     1.03,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_JugStop3",
+    "at": [
+     0,
+     1.03,
+     0.4
+    ]
+   },
+   {
+    "name": "PLACE_Panel",
+    "at": [
+     1.1,
+     0,
+     -1.4
+    ]
+   },
+   {
+    "name": "PLACE_PhotoEye1",
+    "at": [
+     -0.29,
+     1.12,
+     -0.4
+    ]
+   },
+   {
+    "name": "PLACE_PhotoEye2",
+    "at": [
+     -0.29,
+     1.12,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_PhotoEye3",
+    "at": [
+     -0.29,
+     1.12,
+     0.4
+    ]
+   },
+   {
+    "name": "PLACE_Reflector1",
+    "at": [
+     0.27,
+     1.12,
+     -0.4
+    ]
+   },
+   {
+    "name": "PLACE_Reflector2",
+    "at": [
+     0.27,
+     1.12,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_Reflector3",
+    "at": [
+     0.27,
+     1.12,
+     0.4
+    ]
+   },
+   {
+    "name": "PLACE_ScrapCapBin1",
+    "at": [
+     1.82,
+     0,
+     -0.4
+    ]
+   },
+   {
+    "name": "PLACE_ScrapCapBin2",
+    "at": [
+     1.82,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_ScrapCapBin3",
+    "at": [
+     1.82,
+     0,
+     0.4
+    ]
+   }
+  ],
+  "notes": "The cap itself is the jug set's cap (white, origin its middle). Panel, stack light, status lamp, photo eyes and reflectors come from smallparts/. The game mirrors the machine (sx, fz = +-1) when a layout puts the walkway on the other side: mirror, or turn it half round when both flip."
+ },
+ {
+  "name": "decapper-closeup",
+  "glb": "decapper-closeup.glb",
+  "what": "Close-up set for the \"claw missed\" job: gantry, belt bed, red tote, and the decapper's own claws at 1.5 times size",
+  "gameSource": "mg-decap.js",
+  "origin": "belt surface, under the middle claw; belt along x",
+  "size": [
+   6.95,
+   3.37,
+   1.12
+  ],
+  "boxMin": [
+   -2.65,
+   -0.05,
+   -0.62
+  ],
+  "triangles": 3590,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteelDark",
+   "StainlessSteel"
+  ],
+  "objects": [
+   "Claw1_Finger1",
+   "Claw1_Finger2",
+   "Claw1_Finger3",
+   "Claw1",
+   "Claw2_Finger1",
+   "Claw2_Finger2",
+   "Claw2_Finger3",
+   "Claw2",
+   "Claw3_Finger1",
+   "Claw3_Finger2",
+   "Claw3_Finger3",
+   "Claw3",
+   "Closeup_Body",
+   "ScrapTote"
+  ],
+  "movingParts": [
+   {
+    "object": "Claw1..3",
+    "moves": "y 0 (up) -> -.805 (fingers level with the cap), then swings the cap to the tote"
+   },
+   {
+    "object": "Claw*_Finger1..3",
+    "moves": "turn about own z: +.45 open, 0 closed"
+   }
+  ],
+  "gameStates": "Any one or more of the three jugs still has a cap on, a crooked cap or a torn ring.",
+  "placedBy": "mg-decap.js scene",
+  "empties": [
+   {
+    "name": "PLACE_Camera",
+    "at": [
+     0,
+     1.75,
+     3.3
+    ]
+   },
+   {
+    "name": "PLACE_Jug1",
+    "at": [
+     -0.95,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_Jug2",
+    "at": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_Jug3",
+    "at": [
+     0.95,
+     0,
+     0
+    ]
+   }
+  ],
+  "notes": "Everything here is 1.5 times life size, like the game. Its jugs stand at PLACE_Jug* (jug set at scale 1.5). The game drops its claw .69; these claws are the real machine's shape and go .805. In Unreal the real decapper can be used instead: same claw."
+ },
+ {
+  "name": "scrap-cap-bin",
+  "glb": "scrap-cap-bin.glb",
+  "what": "Slim yellow scrap-cap bin with its heap of caps",
+  "gameSource": "machines.js mDecap() bins and pile",
+  "origin": "on the floor, middle",
+  "size": [
+   0.592,
+   1.06,
+   0.38
+  ],
+  "boxMin": [
+   -0.296,
+   0.0,
+   -0.19
+  ],
+  "triangles": 2146,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "CapHeap",
+   "CapHeapFill",
+   "ScrapCapBin_Body"
+  ],
+  "movingParts": [
+   {
+    "object": "CapHeap",
+    "moves": "y: rises with the fill level, 0 -> about +.78"
+   },
+   {
+    "object": "CapHeapFill",
+    "moves": "scale y = the same rise in metres (never 0: hide it when empty)"
+   }
+  ],
+  "gameStates": "Hide both when empty. Overfull: up to 48 loose caps (jug cap, scale 1.4) lie on the floor round the bins.",
+  "placedBy": "three at the decapper's PLACE_ScrapCapBin1..3 (x 1.82, z -.4 / 0 / .4)",
+  "empties": [
+   {
+    "name": "PLACE_CapLanding",
+    "at": [
+     0,
+     0.55,
+     0
+    ]
+   }
+  ],
+  "notes": "Caps are 1.4 times size, as in the game."
+ },
+ {
+  "name": "sniffer",
+  "glb": "sniffer.glb",
+  "what": "Sniffer: overhead sampling cabinet on two posts, drop-down sampling head, reject kicker",
+  "gameSource": "machines.js mSniff()",
+  "origin": "on the floor, middle of the machine, belt along z (bottles leave toward -z)",
+  "size": [
+   1.808,
+   3.27,
+   1.498
+  ],
+  "boxMin": [
+   -0.83,
+   0.0,
+   -0.87
+  ],
+  "triangles": 2752,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "KickerPlate",
+   "SamplingHead",
+   "Sniffer_Body"
+  ],
+  "movingParts": [
+   {
+    "object": "SamplingHead",
+    "moves": "y 0 -> -.35 onto the neck"
+   },
+   {
+    "object": "KickerPlate",
+    "moves": "x 0 -> +.42, pushes a failed jug across (game: ease over .6 s)"
+   }
+  ],
+  "gameStates": "Beacon flashes during a purge. Screen shows live text (sniff result).",
+  "placedBy": "machines.js makeStation; default x -4.925, z -1.4, no turn",
+  "empties": [
+   {
+    "name": "LIVE_NameTag",
+    "at": [
+     0,
+     4,
+     0
+    ]
+   },
+   {
+    "name": "LIVE_StackLight",
+    "at": [
+     0.45,
+     3.15,
+     -0.3
+    ]
+   },
+   {
+    "name": "LIVE_StatusLamp",
+    "at": [
+     1.03,
+     1.66,
+     0.43
+    ]
+   },
+   {
+    "name": "PLACE_Beacon",
+    "at": [
+     0,
+     3.15,
+     0.25
+    ]
+   },
+   {
+    "name": "PLACE_JugStop",
+    "at": [
+     0,
+     1.03,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_KickerPhotoEye",
+    "at": [
+     -0.29,
+     1.12,
+     -0.5
+    ]
+   },
+   {
+    "name": "PLACE_KickerReflector",
+    "at": [
+     0.27,
+     1.12,
+     -0.5
+    ]
+   },
+   {
+    "name": "PLACE_Panel",
+    "at": [
+     0.95,
+     0,
+     0.6
+    ]
+   },
+   {
+    "name": "PLACE_PhotoEye",
+    "at": [
+     0.42,
+     1.3,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_Reflector",
+    "at": [
+     -0.43,
+     1.3,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_SnifferRejectBin",
+    "at": [
+     0.82,
+     0,
+     -0.7
+    ]
+   }
+  ],
+  "notes": "Screen post is smallparts/panel-sniffer at PLACE_Panel; beacon is smallparts/beacon-amber; the grey reject bin comes from the baler/bins set (PLACE_SnifferRejectBin). Mirrored like the decapper."
+ },
+ {
+  "name": "capper",
+  "glb": "capper.glb",
+  "what": "Capper: glass cabinet, cap chute with feed tube, pressure shoe",
+  "gameSource": "machines.js mCap(), cabinet()",
+  "origin": "on the floor, middle of the machine, belt along z (bottles leave toward -z)",
+  "size": [
+   2.268,
+   3.055,
+   2.864
+  ],
+  "boxMin": [
+   -1.22,
+   0.0,
+   -1.432
+  ],
+  "triangles": 4242,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "WindowGlass"
+  ],
+  "objects": [
+   "Capper_Body",
+   "WindowGlass"
+  ],
+  "movingParts": [],
+  "gameStates": "Waiting cap slides PATH_CapTop -> PATH_CapLip, tilted .35 rad, then rides off on the jug.",
+  "placedBy": "machines.js makeStation; default x 15, z -3.5, no turn (game fz = +1)",
+  "empties": [
+   {
+    "name": "LIVE_NameTag",
+    "at": [
+     0,
+     4,
+     0
+    ]
+   },
+   {
+    "name": "LIVE_StackLight",
+    "at": [
+     0.8,
+     2.95,
+     -1.2
+    ]
+   },
+   {
+    "name": "LIVE_StatusLamp",
+    "at": [
+     -1.37,
+     1.76,
+     1.23
+    ]
+   },
+   {
+    "name": "PATH_CapLip",
+    "at": [
+     0,
+     1.69,
+     0
+    ]
+   },
+   {
+    "name": "PATH_CapTop",
+    "at": [
+     0,
+     2.3,
+     -0.62
+    ]
+   },
+   {
+    "name": "PLACE_FeedChute",
+    "at": [
+     0,
+     2.8,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_JugStop",
+    "at": [
+     0,
+     1.03,
+     0
+    ]
+   },
+   {
+    "name": "PLACE_Panel",
+    "at": [
+     -1,
+     0,
+     0.95
+    ]
+   }
+  ],
+  "notes": "Nothing on the machine body moves in the game; in the source file the shoe is its own part so it can press. The box is smallparts/panel-capper-wide at PLACE_Panel; when a layout puts it on the end wall the game uses the narrow one. The overhead conveyor's drop chute lands at PLACE_FeedChute."
+ },
+ {
+  "name": "cap-hopper",
+  "glb": "cap-hopper.glb",
+  "what": "Bulk cap hopper on a braced stand, with feeder, pick-up tube and lamp pole",
+  "gameSource": "scene.js makeProp() cap hopper",
+  "origin": "on the floor, middle of the stand",
+  "size": [
+   2.091,
+   3.359,
+   1.817
+  ],
+  "boxMin": [
+   -1.051,
+   0.0,
+   -0.777
+  ],
+  "triangles": 4812,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "CapFill",
+   "Hopper_Body",
+   "PickupTube"
+  ],
+  "movingParts": [
+   {
+    "object": "CapFill",
+    "moves": "level lv 0..1: scale (.3+.7*lv, lv, .3+.7*lv) about its own origin (the bin's bottom); hide at 0"
+   }
+  ],
+  "gameStates": "Filled box by box from the cap pallet. Stack light: green 35 caps or more, amber below 35, red blinking at 0.",
+  "placedBy": "scene.js; default x 18.625, z -6.4",
+  "empties": [
+   {
+    "name": "LIVE_NameTag",
+    "at": [
+     0,
+     4.2,
+     0
+    ]
+   },
+   {
+    "name": "LIVE_StackLight",
+    "at": [
+     0.95,
+     3.3,
+     0.95
+    ]
+   },
+   {
+    "name": "PLACE_FeedRiser",
+    "at": [
+     -0.98,
+     0,
+     0.784
+    ]
+   }
+  ],
+  "notes": "PickupTube fits the default layout (feed riser at PLACE_FeedRiser); it is separate, so turn or hide it if the riser stands elsewhere."
+ },
+ {
+  "name": "cap-feed-riser",
+  "glb": "cap-feed-riser.glb",
+  "what": "Overhead cap conveyor kit: elevator from the hopper up to 5 m",
+  "gameSource": "scene.js buildCapFeed()",
+  "origin": "on the floor, middle",
+  "size": [
+   0.5,
+   5.38,
+   0.78
+  ],
+  "boxMin": [
+   -0.25,
+   0.0,
+   -0.25
+  ],
+  "triangles": 954,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "CapFeedRiser"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "scene.js buildCapFeed; default x 17.645, z -5.616",
+  "empties": [],
+  "notes": "KIT: riser on the floor, belts end to end at y 5 (scale the last one along x to fit; the default run is 3.4 m), an end piece on each end, chute down to the capper."
+ },
+ {
+  "name": "cap-feed-belt",
+  "glb": "cap-feed-belt.glb",
+  "what": "Overhead cap conveyor kit: 1 m of belt with side rails",
+  "gameSource": "scene.js buildCapFeed()",
+  "origin": "belt middle, runs along x; hang it at y 5",
+  "size": [
+   1.0,
+   0.272,
+   0.612
+  ],
+  "boxMin": [
+   -0.5,
+   -0.102,
+   -0.306
+  ],
+  "triangles": 204,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "CapFeedBelt"
+  ],
+  "movingParts": [],
+  "gameStates": "12 caps (scale 1.6) ride along it at y 5.1 while the hopper has caps.",
+  "placedBy": "from the riser to over the capper, default (17.645, -5.616) to (15, -3.5)",
+  "empties": [],
+  "notes": "KIT: riser on the floor, belts end to end at y 5 (scale the last one along x to fit; the default run is 3.4 m), an end piece on each end, chute down to the capper."
+ },
+ {
+  "name": "cap-feed-end",
+  "glb": "cap-feed-end.glb",
+  "what": "Overhead cap conveyor kit: end pulley and plates",
+  "gameSource": "scene.js buildCapFeed()",
+  "origin": "belt middle at the end line, +x is outward",
+  "size": [
+   0.21,
+   0.23,
+   0.64
+  ],
+  "boxMin": [
+   -0.1,
+   -0.06,
+   -0.32
+  ],
+  "triangles": 244,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "CapFeedEnd"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "both ends of the belt (turn one half round), .2 past the riser and chute middles",
+  "empties": [],
+  "notes": "KIT: riser on the floor, belts end to end at y 5 (scale the last one along x to fit; the default run is 3.4 m), an end piece on each end, chute down to the capper."
+ },
+ {
+  "name": "cap-feed-chute",
+  "glb": "cap-feed-chute.glb",
+  "what": "Overhead cap conveyor kit: drop chute with sight windows",
+  "gameSource": "scene.js buildCapFeed()",
+  "origin": "its foot, which sits on the capper roof",
+  "size": [
+   0.41,
+   2.188,
+   0.41
+  ],
+  "boxMin": [
+   -0.205,
+   0.012,
+   -0.205
+  ],
+  "triangles": 722,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "CapFeedChute"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "default x 15, y 2.8, z -3.5; top meets the belt at y 5",
+  "empties": [],
+  "notes": "KIT: riser on the floor, belts end to end at y 5 (scale the last one along x to fit; the default run is 3.4 m), an end piece on each end, chute down to the capper."
+ },
+ {
+  "name": "cap-pallet",
+  "glb": "cap-pallet.glb",
+  "what": "Wooden block pallet 1.25 x 1.05 x .15",
+  "gameSource": "scene.js makeProp() cap pallet",
+  "origin": "on the floor, middle",
+  "size": [
+   1.25,
+   0.15,
+   1.05
+  ],
+  "boxMin": [
+   -0.625,
+   0.0,
+   -0.525
+  ],
+  "triangles": 264,
+  "materials": [
+   "WoodPallet",
+   "WoodPalletDark"
+  ],
+  "objects": [
+   "CapPallet"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "scene.js; default x 18.625, z -9.2; also usable for the dock wall and floor stacks",
+  "empties": [
+   {
+    "name": "PLACE_CapBox1",
+    "at": [
+     -0.31,
+     0.401,
+     -0.22
+    ]
+   },
+   {
+    "name": "PLACE_CapBox2",
+    "at": [
+     0.31,
+     0.401,
+     -0.22
+    ]
+   },
+   {
+    "name": "PLACE_CapBox3",
+    "at": [
+     -0.31,
+     0.401,
+     0.22
+    ]
+   },
+   {
+    "name": "PLACE_CapBox4",
+    "at": [
+     0.31,
+     0.401,
+     0.22
+    ]
+   }
+  ],
+  "notes": "PLACE_CapBox1..4 = where the four boxes stand."
+ },
+ {
+  "name": "cap-box",
+  "glb": "cap-box.glb",
+  "what": "Carton of caps, .6 x .5 x .4: on the pallet, carried in hands, opened at the hopper",
+  "gameSource": "scene.js makeProp(); people.js held box",
+  "origin": "middle of the box",
+  "size": [
+   0.604,
+   0.502,
+   0.404
+  ],
+  "boxMin": [
+   -0.302,
+   -0.25,
+   -0.202
+  ],
+  "triangles": 988,
+  "materials": [
+   "Cardboard",
+   "CardboardEdge",
+   "PackingTape",
+   "PaperLabel",
+   "PrintBlack"
+  ],
+  "objects": [
+   "CapBox"
+  ],
+  "movingParts": [],
+  "gameStates": "Taken off the pallet one by one.",
+  "placedBy": "four at the pallet's PLACE_CapBox*; people's hands",
+  "empties": [],
+  "notes": ""
+ },
+ {
+  "name": "cap-box-blue-band",
+  "glb": "cap-box-blue-band.glb",
+  "what": "Dock-wall carton of caps, brown with a blue band",
+  "gameSource": "plant.js buildDockWall()",
+  "origin": "middle of the box",
+  "size": [
+   0.584,
+   0.461,
+   0.424
+  ],
+  "boxMin": [
+   -0.292,
+   -0.23,
+   -0.212
+  ],
+  "triangles": 56,
+  "materials": [
+   "CardboardBrown",
+   "PrintBlack",
+   "TapeBlue"
+  ],
+  "objects": [
+   "CapBoxBlueBand"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "plant.js buildDockWall stacks",
+  "empties": [],
+  "notes": ""
+ }
+]

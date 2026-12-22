@@ -1,0 +1,446 @@
+{
+ "leak-tester": {
+  "triangles": 9780,
+  "drawCalls": 24,
+  "materials": [
+   "CabinetGlass",
+   "ChainBelt",
+   "LampOff",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -1.195,
+   0.0,
+   -2.895
+  ],
+  "max": [
+   1.27,
+   3.0,
+   2.895
+  ],
+  "objects": [
+   "LeakTester_Body",
+   "LeakTester_Paint",
+   "DoorGlass",
+   "InfeedChain",
+   "OutfeedChain",
+   "Pusher",
+   "HeadCarriage",
+   "HeadLamp_01",
+   "HeadLamp_02",
+   "HeadLamp_03",
+   "HeadLamp_04",
+   "HeadLamp_05",
+   "HeadLamp_06",
+   "HeadLamp_07",
+   "HeadLamp_08",
+   "HeadLamp_09",
+   "HeadLamp_10",
+   "HeadLamp_11",
+   "HeadLamp_12"
+  ],
+  "live": [
+   "PLACE_TouchPanel",
+   "PLACE_PanelLamp",
+   "PLACE_StackLight",
+   "PLACE_PhotoEye_InfeedFull",
+   "PLACE_Reflector_InfeedFull",
+   "LIVE_BottlesIn",
+   "LIVE_BottlesOut",
+   "LIVE_CloseUpCamera",
+   "LIVE_Slot_01",
+   "LIVE_Slot_12"
+  ]
+ },
+ "filler": {
+  "triangles": 12520,
+  "drawCalls": 26,
+  "materials": [
+   "CabinetGlass",
+   "ChainBelt",
+   "FillWater",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -1.195,
+   0.0,
+   -2.895
+  ],
+  "max": [
+   1.27,
+   3.0,
+   2.895
+  ],
+  "objects": [
+   "Filler_Body",
+   "Filler_Paint",
+   "DoorGlass",
+   "InfeedChain",
+   "OutfeedChain",
+   "Pusher",
+   "HeadCarriage",
+   "JugWater_01",
+   "PipeSleeve_ProductWater",
+   "PipeSleeve_CipReturn",
+   "JugWater_02",
+   "JugWater_03",
+   "JugWater_04",
+   "JugWater_05",
+   "JugWater_06",
+   "JugWater_07",
+   "JugWater_08",
+   "JugWater_09",
+   "JugWater_10",
+   "JugWater_11",
+   "JugWater_12"
+  ],
+  "live": [
+   "LIVE_Pipe_ProductWater",
+   "LIVE_Pipe_CipReturn",
+   "PLACE_TouchPanel",
+   "PLACE_PanelLamp",
+   "PLACE_StackLight",
+   "PLACE_PhotoEye_InfeedFull",
+   "PLACE_Reflector_InfeedFull",
+   "LIVE_BottlesIn",
+   "LIVE_BottlesOut",
+   "LIVE_CloseUpCamera",
+   "LIVE_Slot_01",
+   "LIVE_Slot_12"
+  ]
+ },
+ "visual-window": {
+  "triangles": 1632,
+  "drawCalls": 4,
+  "materials": [
+   "BacklitPanel",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -2.21,
+   0.0,
+   -0.687
+  ],
+  "max": [
+   2.21,
+   2.76,
+   0.498
+  ],
+  "objects": [
+   "VisualWindow_Body",
+   "VisualWindow_Paint"
+  ],
+  "live": [
+   "PLACE_StackLight",
+   "PLACE_StatusBox",
+   "PLACE_PanelLamp",
+   "LIVE_InspectionPoint",
+   "LIVE_CloseUpCamera",
+   "PLACE_Fence_Left_Start",
+   "PLACE_Fence_Left_End",
+   "PLACE_Fence_Right_Start",
+   "PLACE_Fence_Right_End",
+   "PLACE_Stool",
+   "PLACE_GloveBox"
+  ]
+ },
+ "inspector-stool": {
+  "triangles": 1502,
+  "drawCalls": 3,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -0.248,
+   0.008,
+   -0.286
+  ],
+  "max": [
+   0.301,
+   0.674,
+   0.286
+  ],
+  "objects": [
+   "InspectorStool_Body",
+   "InspectorStool_Paint"
+  ],
+  "live": []
+ },
+ "glove-box": {
+  "triangles": 554,
+  "drawCalls": 3,
+  "materials": [
+   "GloveBoxFront",
+   "MachinePaint",
+   "StainlessSteel"
+  ],
+  "min": [
+   -0.106,
+   -0.135,
+   -0.076
+  ],
+  "max": [
+   0.094,
+   0.126,
+   0.077
+  ],
+  "objects": [
+   "GloveBoxHolder_Body",
+   "GloveBoxHolder_Paint"
+  ],
+  "live": [
+   "PLACE_FenceMount"
+  ]
+ },
+ "reject-lane": {
+  "triangles": 2976,
+  "drawCalls": 7,
+  "materials": [
+   "CabinetGlass",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -0.61,
+   0.0,
+   -1.298
+  ],
+  "max": [
+   0.57,
+   1.99,
+   3.025
+  ],
+  "objects": [
+   "RejectLane_Body",
+   "RejectLane_Paint",
+   "Kicker",
+   "LaneGlass"
+  ],
+  "live": [
+   "PLACE_EyePost_LaneA",
+   "PLACE_EyePost_LaneB",
+   "PLACE_PhotoEye_LaneBacksUp",
+   "PLACE_Reflector_LaneBacksUp",
+   "LIVE_LaneFrame",
+   "LIVE_LaneStop",
+   "PLACE_StackLight",
+   "PLACE_ControlBox",
+   "PLACE_PanelLamp",
+   "PLACE_PhotoEye_Belt",
+   "PLACE_Reflector_Belt",
+   "LIVE_KickPoint",
+   "LIVE_CloseUpCamera"
+  ]
+ },
+ "reject-tote": {
+  "triangles": 680,
+  "drawCalls": 2,
+  "materials": [
+   "MachinePaint",
+   "RejectsLabel"
+  ],
+  "min": [
+   -0.7,
+   0.001,
+   -0.7
+  ],
+  "max": [
+   0.7,
+   1.15,
+   0.7
+  ],
+  "objects": [
+   "RejectTote_Body",
+   "RejectTote_Paint"
+  ],
+  "live": [
+   "LIVE_JugHeap",
+   "LIVE_EmptyFrom"
+  ]
+ },
+ "closeup-slots": {
+  "triangles": 11110,
+  "drawCalls": 26,
+  "materials": [
+   "ChainBelt",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "StatusLamp"
+  ],
+  "min": [
+   -3.11,
+   -0.14,
+   -0.35
+  ],
+  "max": [
+   3.11,
+   1.41,
+   1.065
+  ],
+  "objects": [
+   "CloseUpSlots_Body",
+   "CloseUpSlots_Paint",
+   "PusherBar",
+   "SidePostsLeakTester",
+   "SidePostsFiller",
+   "HeadsLeakTester",
+   "HeadsFiller",
+   "HeadLamp_01",
+   "HeadLamp_02",
+   "HeadLamp_03",
+   "HeadLamp_04",
+   "HeadLamp_05",
+   "HeadLamp_06",
+   "HeadLamp_07",
+   "HeadLamp_08",
+   "HeadLamp_09",
+   "HeadLamp_10",
+   "HeadLamp_11",
+   "HeadLamp_12"
+  ],
+  "live": [
+   "LIVE_Slot_01",
+   "LIVE_Slot_02",
+   "LIVE_Slot_03",
+   "LIVE_Slot_04",
+   "LIVE_Slot_05",
+   "LIVE_Slot_06",
+   "LIVE_Slot_07",
+   "LIVE_Slot_08",
+   "LIVE_Slot_09",
+   "LIVE_Slot_10",
+   "LIVE_Slot_11",
+   "LIVE_Slot_12"
+  ]
+ },
+ "closeup-visual": {
+  "triangles": 408,
+  "drawCalls": 5,
+  "materials": [
+   "ChainBelt",
+   "CloseUpLightPanel",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -3.0,
+   -0.55,
+   -0.95
+  ],
+  "max": [
+   3.0,
+   2.15,
+   0.4
+  ],
+  "objects": [
+   "CloseUpVisual_Body",
+   "CloseUpVisual_Paint"
+  ],
+  "live": [
+   "LIVE_Bottle_1",
+   "LIVE_Bottle_2",
+   "LIVE_Bottle_3"
+  ]
+ },
+ "closeup-reject": {
+  "triangles": 524,
+  "drawCalls": 16,
+  "materials": [
+   "ChainBelt",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "min": [
+   -0.5,
+   -0.062,
+   -1.4
+  ],
+  "max": [
+   0.5,
+   0.7,
+   0.833
+  ],
+  "objects": [
+   "LaneBelt_1m",
+   "MainBelt_1m",
+   "DeadPlate_1m",
+   "FrontRail_1m",
+   "EndStop",
+   "KickerBox",
+   "PushBackBar_1m",
+   "CapTray"
+  ],
+  "live": [
+   "PLACE_Cap_1",
+   "PLACE_Cap_2",
+   "PLACE_Cap_3",
+   "PLACE_Cap_4",
+   "PLACE_Cap_5",
+   "PLACE_Cap_6"
+  ]
+ },
+ "closeup-dose": {
+  "triangles": 6008,
+  "drawCalls": 18,
+  "materials": [
+   "ChemicalRinseLiquid",
+   "ChemicalWashLiquid",
+   "ClearTub",
+   "DoseButtonGreen",
+   "FeedLiquid",
+   "GlassTube",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "StatusLamp"
+  ],
+  "min": [
+   -2.2,
+   -0.06,
+   -0.83
+  ],
+  "max": [
+   2.2,
+   3.3,
+   0.84
+  ],
+  "objects": [
+   "CloseUpDose_Body",
+   "CloseUpDose_Paint",
+   "GlassPipes",
+   "FeedLiquid",
+   "BranchLiquid_ChemicalWash",
+   "DropLiquid_ChemicalWash",
+   "Tub_ChemicalWash",
+   "TubLiquid_ChemicalWash",
+   "TubLevelRing_ChemicalWash",
+   "BranchLamp_ChemicalWash",
+   "BranchLiquid_ChemicalRinse",
+   "DropLiquid_ChemicalRinse",
+   "Tub_ChemicalRinse",
+   "TubLiquid_ChemicalRinse",
+   "TubLevelRing_ChemicalRinse",
+   "BranchLamp_ChemicalRinse",
+   "DoseBothButton"
+  ],
+  "live": [
+   "LIVE_Label_ChemicalWash",
+   "LIVE_ClickArea_ChemicalWash",
+   "LIVE_Label_ChemicalRinse",
+   "LIVE_ClickArea_ChemicalRinse",
+   "LIVE_Label_DoseBoth"
+  ]
+ }
+}

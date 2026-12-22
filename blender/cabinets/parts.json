@@ -1,0 +1,498 @@
+[
+ {
+  "name": "leak-tester",
+  "glb": "leak-tester.glb",
+  "what": "Leak tester: glass cabinet with 12 test heads, infeed and outfeed belts, pusher",
+  "gameSource": "machines: mSlots + cabinet (leak)",
+  "origin": "floor, middle of the machine; flow is local +z, walking side is -x",
+  "size": [
+   2.465,
+   3.0,
+   5.79
+  ],
+  "triangles": 9780,
+  "drawCalls": 24,
+  "materials": [
+   "CabinetGlass",
+   "ChainBelt",
+   "LampOff",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "Pusher",
+    "moves": "x -0.42 and back (shoves the 12 jugs from the infeed belt onto the plate, then the outfeed belt)"
+   },
+   {
+    "object": "HeadCarriage",
+    "moves": "y -0.24 and back, heads come down on the jugs"
+   },
+   {
+    "object": "InfeedChain / OutfeedChain",
+    "moves": "texture u runs along the belt, 1 repeat = 0.30 m"
+   },
+   {
+    "object": "HeadLamp_01..12",
+    "moves": "colour: off #1b1f24, testing blinks #2a6cff, leak #ff2d20, pass #36ff7a"
+   }
+  ],
+  "gameStates": [
+   "heads up / down",
+   "pusher back / forward",
+   "each head lamp"
+  ],
+  "placedBy": "game station position, rotation.y = PI (flow -z)",
+  "empties": [
+   "PLACE_TouchPanel",
+   "PLACE_PanelLamp",
+   "PLACE_StackLight",
+   "PLACE_PhotoEye_InfeedFull",
+   "PLACE_Reflector_InfeedFull",
+   "LIVE_BottlesIn",
+   "LIVE_BottlesOut",
+   "LIVE_CloseUpCamera",
+   "LIVE_Slot_01",
+   "LIVE_Slot_12"
+  ],
+  "notes": "Rebuild note: pusher cylinders are longer than the game drew them, so the rods stay inside at full stroke. PLACE_ empties: touch panel, photo eye + reflector, stack light, panel lamp."
+ },
+ {
+  "name": "filler",
+  "glb": "filler.glb",
+  "what": "Filler: same cabinet with 12 fill valves and their red, blue and green hoses",
+  "gameSource": "machines: mSlots + cabinet (filler)",
+  "origin": "floor, middle of the machine; flow is local +z, walking side is -x",
+  "size": [
+   2.465,
+   3.0,
+   5.79
+  ],
+  "triangles": 12520,
+  "drawCalls": 26,
+  "materials": [
+   "CabinetGlass",
+   "ChainBelt",
+   "FillWater",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "Pusher",
+    "moves": "x -0.42 and back (shoves the 12 jugs from the infeed belt onto the plate, then the outfeed belt)"
+   },
+   {
+    "object": "HeadCarriage",
+    "moves": "y -0.24 and back, heads come down on the jugs"
+   },
+   {
+    "object": "InfeedChain / OutfeedChain",
+    "moves": "texture u runs along the belt, 1 repeat = 0.30 m"
+   },
+   {
+    "object": "JugWater_01..12",
+    "moves": "scale.y = 0.44 x fill level (0 to 1); hide when empty; pivot at the jug bottom"
+   },
+   {
+    "object": "PipeSleeve_ProductWater / PipeSleeve_CipReturn",
+    "moves": "fixed, but separate: slide along z to where the overhead pipes come down"
+   }
+  ],
+  "gameStates": [
+   "heads up / down",
+   "pusher back / forward",
+   "fill level per slot"
+  ],
+  "placedBy": "game station position, rotation.y = 0",
+  "empties": [
+   "LIVE_Pipe_ProductWater",
+   "LIVE_Pipe_CipReturn",
+   "PLACE_TouchPanel",
+   "PLACE_PanelLamp",
+   "PLACE_StackLight",
+   "PLACE_PhotoEye_InfeedFull",
+   "PLACE_Reflector_InfeedFull",
+   "LIVE_BottlesIn",
+   "LIVE_BottlesOut",
+   "LIVE_CloseUpCamera",
+   "LIVE_Slot_01",
+   "LIVE_Slot_12"
+  ],
+  "notes": "The overhead pipes themselves belong to the building set."
+ },
+ {
+  "name": "visual-window",
+  "glb": "visual-window.glb",
+  "what": "Visual inspection window: backlit panel, hood, bench",
+  "gameSource": "machines: mVis",
+  "origin": "floor, middle of the window; belt runs along x at z = 0, inspector stands at +z",
+  "size": [
+   4.42,
+   2.76,
+   1.185
+  ],
+  "triangles": 1632,
+  "drawCalls": 4,
+  "materials": [
+   "BacklitPanel",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "BacklitPanel material",
+    "moves": "glow picture; game multiplies it by (1.05, 1.08, 1.16)"
+   }
+  ],
+  "gameStates": [
+   "lit"
+  ],
+  "placedBy": "game station position and rotation",
+  "empties": [
+   "PLACE_StackLight",
+   "PLACE_StatusBox",
+   "PLACE_PanelLamp",
+   "LIVE_InspectionPoint",
+   "LIVE_CloseUpCamera",
+   "PLACE_Fence_Left_Start",
+   "PLACE_Fence_Left_End",
+   "PLACE_Fence_Right_Start",
+   "PLACE_Fence_Right_End",
+   "PLACE_Stool",
+   "PLACE_GloveBox"
+  ],
+  "notes": "Kept as decided in the game: no e-stop, screen, light strip, ribs or front rail. PLACE_ empties: status box, panel lamp, stack light, fences, stool, glove box."
+ },
+ {
+  "name": "inspector-stool",
+  "glb": "inspector-stool.glb",
+  "what": "Stool with wooden seat, five-foot base",
+  "gameSource": "mVis stool",
+  "origin": "floor, middle of the base",
+  "size": [
+   0.549,
+   0.666,
+   0.572
+  ],
+  "triangles": 1502,
+  "drawCalls": 3,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "visual-window PLACE_Stool (1, 0, 1.2)",
+  "empties": [],
+  "notes": "One object in the browser version; seat and base are separate in the .blend."
+ },
+ {
+  "name": "glove-box",
+  "glb": "glove-box.glb",
+  "what": "Box of blue nitrile gloves in its wire holder",
+  "gameSource": "mVis glove box",
+  "origin": "middle of the box; front faces -x, hangs on a fence at +x",
+  "size": [
+   0.2,
+   0.261,
+   0.153
+  ],
+  "triangles": 554,
+  "drawCalls": 3,
+  "materials": [
+   "GloveBoxFront",
+   "MachinePaint",
+   "StainlessSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "visual-window PLACE_GloveBox (2.36, 1.4, 1.0)",
+  "empties": [
+   "PLACE_FenceMount"
+  ],
+  "notes": ""
+ },
+ {
+  "name": "reject-lane",
+  "glb": "reject-lane.glb",
+  "what": "Reject station: kicker cabinet with air cylinder, sloped roller lane under glass, yellow end stop",
+  "gameSource": "machines: mRej",
+  "origin": "floor under the main belt; belt flow is local +x, lane runs to local +z",
+  "size": [
+   1.18,
+   1.99,
+   4.323
+  ],
+  "triangles": 2976,
+  "drawCalls": 7,
+  "materials": [
+   "CabinetGlass",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "Kicker",
+    "moves": "z +0.5 in 0.12 s, back in 0.23 s"
+   }
+  ],
+  "gameStates": [
+   "kicker out / back"
+  ],
+  "placedBy": "game station position and rotation (rotation.y = -PI/2 on the Real line)",
+  "empties": [
+   "PLACE_EyePost_LaneA",
+   "PLACE_EyePost_LaneB",
+   "PLACE_PhotoEye_LaneBacksUp",
+   "PLACE_Reflector_LaneBacksUp",
+   "LIVE_LaneFrame",
+   "LIVE_LaneStop",
+   "PLACE_StackLight",
+   "PLACE_ControlBox",
+   "PLACE_PanelLamp",
+   "PLACE_PhotoEye_Belt",
+   "PLACE_Reflector_Belt",
+   "LIVE_KickPoint",
+   "LIVE_CloseUpCamera"
+  ],
+  "notes": "Lane floor starts at (0, 1.0, 0.45) and drops 0.14 m over 2.5 m; stopper face is at the game's LANE_STOP 2.505. Lane eye post spot is LANE_EYE 0.5. Rollers are separate objects in the .blend. PLACE_ empties: control box, panel lamp, photo eyes, reflectors, eye posts, stack light."
+ },
+ {
+  "name": "reject-tote",
+  "glb": "reject-tote.glb",
+  "what": "Blue REJECTS tote the jugs are thrown into",
+  "gameSource": "scene.js: buildRBin",
+  "origin": "floor, middle of the tote",
+  "size": [
+   1.4,
+   1.149,
+   1.4
+  ],
+  "triangles": 680,
+  "drawCalls": 2,
+  "materials": [
+   "MachinePaint",
+   "RejectsLabel"
+  ],
+  "movingParts": [],
+  "gameStates": [
+   "jugs piled inside (drawn by the game)"
+  ],
+  "placedBy": "game position and rotation",
+  "empties": [
+   "LIVE_JugHeap",
+   "LIVE_EmptyFrom"
+  ],
+  "notes": "Inside: floor at y 0.16, walls 0.04 thick, top at 1.15. The tote is one piece, the forklift moves all of it."
+ },
+ {
+  "name": "closeup-slots",
+  "glb": "closeup-slots.glb",
+  "what": "Leak tester / filler mini-game stage, both head sets in one file",
+  "gameSource": "mg-slots.js",
+  "origin": "mini-game origin (middle of the slot row, jug bottoms at y 0)",
+  "size": [
+   6.22,
+   1.55,
+   1.415
+  ],
+  "triangles": 11110,
+  "drawCalls": 26,
+  "materials": [
+   "ChainBelt",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "StatusLamp"
+  ],
+  "movingParts": [
+   {
+    "object": "PusherBar",
+    "moves": "z, as the game moves its yellow bar"
+   },
+   {
+    "object": "HeadsLeakTester",
+    "moves": "show for the leak tester (with SidePostsLeakTester)"
+   },
+   {
+    "object": "HeadsFiller",
+    "moves": "show for the filler (with SidePostsFiller); y -0.3 on restart"
+   },
+   {
+    "object": "HeadLamp_01..12",
+    "moves": "colour, children of HeadsLeakTester"
+   }
+  ],
+  "gameStates": [
+   "leak tester / filler",
+   "head lamps"
+  ],
+  "placedBy": "mini-game scene at 0,0,0",
+  "empties": [
+   "LIVE_Slot_01",
+   "LIVE_Slot_02",
+   "LIVE_Slot_03",
+   "LIVE_Slot_04",
+   "LIVE_Slot_05",
+   "LIVE_Slot_06",
+   "LIVE_Slot_07",
+   "LIVE_Slot_08",
+   "LIVE_Slot_09",
+   "LIVE_Slot_10",
+   "LIVE_Slot_11",
+   "LIVE_Slot_12"
+  ],
+  "notes": "Built from the same test head and fill valve as the floor machines, 1.15 x size, slots 0.46 m apart. Water in the jugs stays the game's."
+ },
+ {
+  "name": "closeup-visual",
+  "glb": "closeup-visual.glb",
+  "what": "Visual check mini-game stage",
+  "gameSource": "mg-visual.js",
+  "origin": "mini-game origin",
+  "size": [
+   6.0,
+   2.7,
+   1.35
+  ],
+  "triangles": 408,
+  "drawCalls": 5,
+  "materials": [
+   "ChainBelt",
+   "CloseUpLightPanel",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [
+   "CloseUpLightPanel glow colour"
+  ],
+  "placedBy": "mini-game scene at 0,0,0",
+  "empties": [
+   "LIVE_Bottle_1",
+   "LIVE_Bottle_2",
+   "LIVE_Bottle_3"
+  ],
+  "notes": "TRASH bin and sign are in the plant props set."
+ },
+ {
+  "name": "closeup-reject",
+  "glb": "closeup-reject.glb",
+  "what": "Reject lane mini-game kit",
+  "gameSource": "mg-reject.js",
+  "origin": "mini-game origin, middle of the lane",
+  "size": [
+   1.0,
+   0.762,
+   2.233
+  ],
+  "triangles": 524,
+  "drawCalls": 16,
+  "materials": [
+   "ChainBelt",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "movingParts": [
+   {
+    "object": "*_1m parts",
+    "moves": "scale.x = length: lane belt, dead plate, front rail = span; main belt = span + 1; push-back bar = span - 0.1"
+   },
+   {
+    "object": "EndStop",
+    "moves": "x = span / 2"
+   },
+   {
+    "object": "KickerBox",
+    "moves": "x = -span / 2 - 0.35"
+   },
+   {
+    "object": "CapTray",
+    "moves": "x = -span / 2 + 0.1; caps go on its PLACE_Cap_1..6 empties, which move with it"
+   },
+   {
+    "object": "PushBackBar_1m",
+    "moves": "z -1.23 and back"
+   }
+  ],
+  "gameStates": [
+   "length follows the number of jugs"
+  ],
+  "placedBy": "mini-game scene at 0,0,0",
+  "empties": [
+   "PLACE_Cap_1",
+   "PLACE_Cap_2",
+   "PLACE_Cap_3",
+   "PLACE_Cap_4",
+   "PLACE_Cap_5",
+   "PLACE_Cap_6"
+  ],
+  "notes": "span = max(3, jugs x 0.46 + 0.8). When a belt part is stretched, multiply its texture repeat by the same length. It must be laid out by the game or by an Unreal blueprint: out of the file every part sits in the middle."
+ },
+ {
+  "name": "closeup-dose",
+  "glb": "closeup-dose.glb",
+  "what": "Chemical dose panel: feed, tee, two glass branches, two tubs, green button",
+  "gameSource": "mg-dose.js",
+  "origin": "mini-game origin, floor plate top",
+  "size": [
+   4.4,
+   3.36,
+   1.67
+  ],
+  "triangles": 6008,
+  "drawCalls": 18,
+  "materials": [
+   "ChemicalRinseLiquid",
+   "ChemicalWashLiquid",
+   "ClearTub",
+   "DoseButtonGreen",
+   "FeedLiquid",
+   "GlassTube",
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "StatusLamp"
+  ],
+  "movingParts": [
+   {
+    "object": "DoseBothButton",
+    "moves": "z -0.05 when pushed"
+   },
+   {
+    "object": "TubLiquid_ChemicalWash / _ChemicalRinse",
+    "moves": "scale.y = 0.66 x level"
+   },
+   {
+    "object": "FeedLiquid, BranchLiquid_*, DropLiquid_*",
+    "moves": "scale.y 0 to 1 along the pipe, pivot where the flow starts; hide when empty"
+   },
+   {
+    "object": "BranchLamp_*, TubLevelRing_*",
+    "moves": "colour (give each its own copy of StatusLamp)"
+   }
+  ],
+  "gameStates": [
+   "flow in each branch",
+   "tub levels",
+   "lamp colours"
+  ],
+  "placedBy": "mini-game scene at 0,0,0",
+  "empties": [
+   "LIVE_Label_ChemicalWash",
+   "LIVE_ClickArea_ChemicalWash",
+   "LIVE_Label_ChemicalRinse",
+   "LIVE_ClickArea_ChemicalRinse",
+   "LIVE_Label_DoseBoth"
+  ],
+  "notes": "10 materials, over the 8 aimed for, because each liquid and the glass is see-through in its own colour. Signs stay the game's: LIVE_Label_DoseBoth (\"Dose both / Push\") and LIVE_Label_ChemicalWash / _ChemicalRinse (tank name + %)."
+ }
+]

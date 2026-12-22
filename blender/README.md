@@ -37,5 +37,5 @@ Except for the first row (whose notes are below), every folder has `photos/` (ol
 - **Jug:** `jug-hi` holds body, cap, water and dirt as separate objects: show only the ones a state needs. Caps are always white. Mid and lo are up to 6 mm wider at their corners, about 3 mm too much for a rack hole at .85 scale: trim before use in racks. Lo is always drawn with its cap.
 - **Rack:** posts have a 20 mm stacking pad. In the browser game leave `RACK_H` at 1.92.
 - **Washer:** one 20 m piece. In the browser game it goes on the first washer section at x +7.5. Moving or changing parts: `ChainBed`, `LevelFill_*`, `LevelRings_*`, `WindowGlass`.
-- **Forklift:** the forks now go into the rack's pockets. In the browser game use `FK_PKLO` .095 and `FK_PKHI` -.056.
+- **Forklift:** the forks now go into the rack's pockets. In the browser game use `FK_PKLO` .094 and `FK_PKHI` -.056.
 - Files called `make_*.py` rebuild the models; no hand work is needed.

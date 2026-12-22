@@ -24,9 +24,8 @@ def _():
         for k in range(3): a = 2.1 * k; bolt(.03 * math.cos(a), .0105, .03 * math.sin(a), '+y', .005, .004)
     for j, (n, m) in enumerate((('Green', 'LampGreen'), ('Amber', 'LampAmber'), ('Red', 'LampRed'))):
         y = .29 + j * .09; obj(f'Lamp_{n}', (0, y, 0), True)
-        p = [(.040, -.0425)]; q = 5 if HI else 3                                # stepped lens like a real tower light
-        for i in range(q): a = -.0425 + .085 * i / q; b = a + .085 / q; p += [(.0425, a + .004), (.0425, b - .004), (.0395, b)]
-        lathe(p, m, 0, y, 0, s=18 if HI else 14)
+        p = [(.0425, -.0425), (.0425, .0425)]                                     # one plain straight bulb, no ribs (the owner: that's how the real ones look)
+        lathe(p, m, 0, y, 0, s=32 if HI else 20)
         obj('Rings', (0, 0, 0)); lathe([(.030, y + .0415), (.045, y + .0415), (.045, y + .0485), (.030, y + .0485)], 'BlackPaint', 0, 0, 0, s=16)
     obj('Cap', (0, .525, 0)); lathe([(.045, .515), (.046, .52), (.046, .53), (.038, .5365), (0, .5385)], 'BlackPaint', 0, 0, 0, s=16)
 
@@ -74,9 +73,8 @@ def _():
 @asset('beacon-amber', 'BeaconAmber', True)
 def _():
     obj('Base'); lathe([(0, -.082), (.074, -.082), (.074, -.06), (.07, -.055), (.05, -.055)], 'BlackPaint', 0, 0, 0, s=18)
-    obj('Lamp', (0, 0, 0), True); p = [(.062, -.055)]
-    for i in range(4): a = -.052 + i * .024; p += [(.067, a), (.067, a + .02), (.063, a + .022)]
-    lathe(p + [(.063, .046), (.058, .066), (.04, .076), (0, .08)], 'LampAmber', 0, 0, 0, s=16)
+    obj('Lamp', (0, 0, 0), True); p = [(.067, -.055)]                 # smooth lens, no ribs
+    lathe(p + [(.067, .04), (.064, .056), (.055, .069), (.038, .077), (0, .08)], 'LampAmber', 0, 0, 0, s=32 if HI else 20)
 
 # ---------- gear motor: gearbox at the mount (mount face z = -.09), motor along +z, fan at the end ----------
 def gearbox():

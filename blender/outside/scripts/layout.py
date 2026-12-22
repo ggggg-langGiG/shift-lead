@@ -10,7 +10,7 @@ for q in (-1, 1): on(f, 'wall-light', q * 1.2, W, 2.15); on(f, 'bollard', q * 1.
 on(f, 'door-mat', 0, -.85, 0); on(f, 'entrance-bench', -1.6, W - .32, 0); on(f, 'trash-can', 1.72, W - .3, 0); on(f, 'ash-stand', 1.15, W - .28, 0)
 on(f, 'safety-sign-board', -2.75, W, 0); on(f, 'notice-board', 2.75, W, 0); on(f, 'bike-rack', 4.3, -1.4, YG); on(f, 'entrance-sign-board', 0, W, 2.55 + 1.32)
 on(s, 'butt-receptacle-wall', -1.3, W, 0); on(s, 'electrical-disconnect', -1.68, W, 0); on(s, 'smoking-sign-board', 2.72, W, 0); on(s, 'coffee-can', -1.78, -2.85, 0); on(s, 'milk-crate', -1.62, -2.12, 0, .35)
-on(s, 'smoke-shelter', -4.55, -.8, GY); on(s, 'butt-receptacle-post', -2.72, -3.0, GY); on(s, 'bucket', -5.4, -3.05, GY); on(s, 'ac-condenser', -7.2, -1.05, GY)
+on(s, 'smoke-shelter', -4.55, -.8, GY); on(s, 'butt-receptacle-post', -2.72, -3.0, GY); on(s, 'bucket', -6.375, -.85, GY); on(s, 'ac-condenser', -7.2, -1.05, GY)
 w0, w1 = ([w for w in j['weeds'] if w[0] == k] for k in (0, 1))
 for i in range(len(w0) // 3):
     g = w0[3 * i:3 * i + 3] + w1[2 * i:2 * i + 2]; x, z = (sum(q[c] for q in g) / 5 for c in (1, 3)); y = sum(q[2] - .12 * q[8] for q in g) / 5; put('weed-tuft-' + 'ab'[i % 2], x, y, z, i * 2.4, round(sum(q[8] for q in g) / 5, 3))

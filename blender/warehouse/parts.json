@@ -1,0 +1,1468 @@
+[
+ {
+  "name": "RackingFrame",
+  "glb": "racking-frame.glb",
+  "what": "Upright frame: two punched uprights .8 m apart, foot plates, zig-zag braces, and the short pieces of the two step beams between them",
+  "gameSource": "whRacking / whFrames / WHR (whbuild.js)",
+  "origin": "floor, on the lane boundary line, midway between its two uprights (z = into the lane)",
+  "size": [
+   0.22,
+   4.6,
+   1.0
+  ],
+  "triangles": 364,
+  "trianglesSource": 14568,
+  "materials": [
+   "PaintedParts",
+   "PunchedUprightSage"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "PaintedSteelOrange",
+   "PaintedSteelSage",
+   "RackFootPlate",
+   "UprightInside"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 105,
+  "placedBy": "layout.json pieces, part = RackingFrame",
+  "notes": "Kit: frames stand every 4.133 m along a boundary line, lines 2.6 m apart; step beams fill the gaps between frames, cross beams tie the lines over the lane fronts and backs. Clear lane 2.48 m."
+ },
+ {
+  "name": "RackingStepBeam",
+  "glb": "racking-step-beam.glb",
+  "what": "Orange step beam between two frames along a lane (3.23 m clear between uprights)",
+  "gameSource": "whRacking / whFrames / WHR (whbuild.js)",
+  "origin": "middle of the beam, beam centre height",
+  "size": [
+   0.112,
+   0.2,
+   3.233
+  ],
+  "triangles": 80,
+  "trianglesSource": 264,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "PaintedSteelOrange"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 180,
+  "placedBy": "layout.json pieces, part = RackingStepBeam",
+  "notes": "Heights 1.98 (between the two rack levels) and 4.2 m."
+ },
+ {
+  "name": "RackingCrossBeam",
+  "glb": "racking-cross-beam.glb",
+  "what": "Orange tie beam across the top of one lane (front or back), 2.6 m from upright to upright",
+  "gameSource": "whRacking / whFrames / WHR (whbuild.js)",
+  "origin": "middle of the beam, at the upright centre line",
+  "size": [
+   2.57,
+   0.22,
+   0.13
+  ],
+  "triangles": 148,
+  "trianglesSource": 428,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "PaintedSteelOrange"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 28,
+  "placedBy": "layout.json pieces, part = RackingCrossBeam",
+  "notes": "2.6 m module: end lugs of neighbours meet on the upright."
+ },
+ {
+  "name": "LaneTag",
+  "glb": "racking-lane-tag.glb",
+  "what": "Signs on the front upright of each lane: location tag with arrow and barcode, big lane number (live), yellow Do Not Exceed 2 plate",
+  "gameSource": "whRackTex + whRacking (whbuild.js)",
+  "origin": "middle of the sign column (1.2375 m up), on the upright front face",
+  "size": [
+   0.106,
+   1.142,
+   0.003
+  ],
+  "triangles": 263,
+  "trianglesSource": 767,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "SignBlack",
+   "SignGreen",
+   "SignWhite",
+   "SignYellow"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 14,
+  "placedBy": "layout.json pieces, part = LaneTag",
+  "notes": "LIVE_LaneNumber = 1..14 (white, .115 m high); LIVE_LocationCode = L01-A1 .. L14-A1. Texts per lane in layout.json."
+ },
+ {
+  "name": "DriveOpening",
+  "glb": "drive-opening.glb",
+  "what": "Trim of the 8 x 4.8 m forklift opening: striped posts and header on both faces, corner angles, floor plate",
+  "gameSource": "whOpening 'drive' (whbuild.js), WH_DRIVE (whlayout.js)",
+  "origin": "floor, middle of the opening, wall centre line; +x = the end with the posts",
+  "size": [
+   8.38,
+   5.102,
+   1.36
+  ],
+  "triangles": 1054,
+  "trianglesSource": 2426,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BlackPaint",
+   "BoltSteel",
+   "GalvanizedSteel",
+   "YellowPaint"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = DriveOpening",
+  "notes": "No door in it: always open. Posts stand only at the end away from the dock wall."
+ },
+ {
+  "name": "WalkDoorway",
+  "glb": "walk-doorway.glb",
+  "what": "Frame of the 1.8 x 3 m walk-through doorway: dark steel frame, threshold",
+  "gameSource": "whOpening 'walk' (whbuild.js), WH_WALK (whlayout.js)",
+  "origin": "floor, middle of the opening, wall centre line",
+  "size": [
+   2.094,
+   3.17,
+   0.66
+  ],
+  "triangles": 360,
+  "trianglesSource": 1148,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "BrushedThreshold",
+   "DarkFrameSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = WalkDoorway",
+  "notes": "No door leaf in the game: always open."
+ },
+ {
+  "name": "FloorSlab_6x6",
+  "glb": "floor-slab.glb",
+  "what": "Polished concrete floor slab, 6 x 6 m, with a sawn joint round it (8 x 9 of them make the floor)",
+  "gameSource": "buildWarehouse floor (whbuild.js), floorTex",
+  "origin": "middle of the slab, floor surface",
+  "size": [
+   6.0,
+   0.008,
+   6.0
+  ],
+  "triangles": 10,
+  "trianglesSource": 10,
+  "materials": [
+   "ConcreteFloor"
+  ],
+  "sourceMaterials": [
+   "ConcreteFloor"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 72,
+  "placedBy": "layout.json pieces, part = FloorSlab_6x6",
+  "notes": "8 x 9 slabs make the 48 x 54 m floor."
+ },
+ {
+  "name": "WallPier_7400",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 7.4 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   7.4,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 288,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = WallPier_7400",
+  "notes": ""
+ },
+ {
+  "name": "WallPier_4400",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 4.4 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   4.4,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 200,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 6,
+  "placedBy": "layout.json pieces, part = WallPier_4400",
+  "notes": ""
+ },
+ {
+  "name": "WallPier_9000",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 9 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   9.0,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 288,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = WallPier_9000",
+  "notes": ""
+ },
+ {
+  "name": "WallPier_6000",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 6 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   6.0,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 200,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 8,
+  "placedBy": "layout.json pieces, part = WallPier_6000",
+  "notes": ""
+ },
+ {
+  "name": "WallPier_3000",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 3 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   3.0,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 200,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = WallPier_3000",
+  "notes": ""
+ },
+ {
+  "name": "WallPier_2400",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 2.4 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   2.4,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 112,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = WallPier_2400",
+  "notes": ""
+ },
+ {
+  "name": "WallPier_1500",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall piece 1.5 m wide, 11 m high, .6 m thick",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   1.5,
+   11.0,
+   0.6
+  ],
+  "triangles": 24,
+  "trianglesSource": 112,
+  "materials": [
+   "ConcreteWall"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteWall"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = WallPier_1500",
+  "notes": ""
+ },
+ {
+  "name": "WallDoorHeader_4600",
+  "glb": "wall-pieces.glb",
+  "what": "Concrete wall over a dock door: 4.6 m wide, 4.8 to 11 m up",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   4.6,
+   6.208,
+   0.616
+  ],
+  "triangles": 68,
+  "trianglesSource": 172,
+  "materials": [
+   "ConcreteWall",
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "ConcreteWall",
+   "GalvanizedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 8,
+  "placedBy": "layout.json pieces, part = WallDoorHeader_4600",
+  "notes": ""
+ },
+ {
+  "name": "WallJointStrip",
+  "glb": "wall-pieces.glb",
+  "what": "Sealed joint strip between two wall pieces, both sides",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "floor level, middle of its width, wall centre line",
+  "size": [
+   0.05,
+   11.0,
+   0.612
+  ],
+  "triangles": 16,
+  "trianglesSource": 32,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "ConcreteSealant"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": true,
+  "count": 9,
+  "placedBy": "layout.json pieces, part = WallJointStrip",
+  "notes": ""
+ },
+ {
+  "name": "Foundation_6000",
+  "glb": "foundation.glb",
+  "what": "Foundation wall under the walls, 6 m long, from just under the floor to the yard 1.2 m below",
+  "gameSource": "buildWarehouse wall() (whbuild.js)",
+  "origin": "middle of its length, floor level, wall centre line",
+  "size": [
+   6.0,
+   1.24,
+   0.618
+  ],
+  "triangles": 26,
+  "trianglesSource": 42,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "ConcreteFoundation",
+   "ConcreteSealant"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 26,
+  "placedBy": "layout.json pieces, part = Foundation_6000",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_ShippingDock",
+  "glb": "signs.glb",
+  "what": "Hanging, double-sided sign board 3.2 x 0.8 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   3.2,
+   0.8,
+   0.06
+  ],
+  "triangles": 160,
+  "trianglesSource": 288,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "SignBlue",
+   "SignFrame",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 8,
+  "placedBy": "layout.json pieces, part = SignBoard_ShippingDock",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock1",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 1",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.686,
+   0.323,
+   0.054
+  ],
+  "triangles": 416,
+  "trianglesSource": 1274,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock1",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock2",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 2",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.682,
+   0.323,
+   0.054
+  ],
+  "triangles": 438,
+  "trianglesSource": 1398,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock2",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock3",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 3",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.683,
+   0.323,
+   0.054
+  ],
+  "triangles": 452,
+  "trianglesSource": 1448,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock3",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock4",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 4",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.688,
+   0.323,
+   0.054
+  ],
+  "triangles": 432,
+  "trianglesSource": 1308,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock4",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock5",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 5",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.686,
+   0.323,
+   0.054
+  ],
+  "triangles": 436,
+  "trianglesSource": 1378,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock5",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock6",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 6",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.683,
+   0.323,
+   0.054
+  ],
+  "triangles": 446,
+  "trianglesSource": 1442,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock6",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock7",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 7",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.681,
+   0.323,
+   0.054
+  ],
+  "triangles": 418,
+  "trianglesSource": 1318,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock7",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ShippingDock8",
+  "glb": "signs.glb",
+  "what": "Lettering: Shipping Dock 8",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.685,
+   0.323,
+   0.054
+  ],
+  "triangles": 464,
+  "trianglesSource": 1496,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ShippingDock8",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_Dock",
+  "glb": "signs.glb",
+  "what": "Wall sign board 1.6 x 0.5 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.6,
+   0.5,
+   0.106
+  ],
+  "triangles": 150,
+  "trianglesSource": 254,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "GalvanizedSteel",
+   "SignBlue",
+   "SignFrame",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 8,
+  "placedBy": "layout.json pieces, part = SignBoard_Dock",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock1",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 1",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.966,
+   0.223,
+   0.0
+  ],
+  "triangles": 63,
+  "trianglesSource": 177,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock1",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock2",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 2",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.963,
+   0.223,
+   0.0
+  ],
+  "triangles": 74,
+  "trianglesSource": 239,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock2",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock3",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 3",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.964,
+   0.223,
+   0.0
+  ],
+  "triangles": 81,
+  "trianglesSource": 264,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock3",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock4",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 4",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.973,
+   0.223,
+   0.0
+  ],
+  "triangles": 71,
+  "trianglesSource": 194,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock4",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock5",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 5",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.966,
+   0.223,
+   0.0
+  ],
+  "triangles": 73,
+  "trianglesSource": 229,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock5",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock6",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 6",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.964,
+   0.223,
+   0.0
+  ],
+  "triangles": 78,
+  "trianglesSource": 261,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock6",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock7",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 7",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.962,
+   0.223,
+   0.0
+  ],
+  "triangles": 64,
+  "trianglesSource": 199,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock7",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Dock8",
+  "glb": "signs.glb",
+  "what": "Lettering: Dock 8",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   0.966,
+   0.223,
+   0.0
+  ],
+  "triangles": 87,
+  "trianglesSource": 288,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Dock8",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_Lanes",
+  "glb": "signs.glb",
+  "what": "Hanging, double-sided sign board 3.0 x 0.8 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   3.0,
+   0.8,
+   0.06
+  ],
+  "triangles": 160,
+  "trianglesSource": 288,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "SignFrame",
+   "SignGreen",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 4,
+  "placedBy": "layout.json pieces, part = SignBoard_Lanes",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Lanes17",
+  "glb": "signs.glb",
+  "what": "Lettering: Lanes 1 - 7",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.233,
+   0.308,
+   0.054
+  ],
+  "triangles": 250,
+  "trianglesSource": 784,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = SignText_Lanes17",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Lanes814",
+  "glb": "signs.glb",
+  "what": "Lettering: Lanes 8 - 14",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.288,
+   0.287,
+   0.054
+  ],
+  "triangles": 330,
+  "trianglesSource": 1014,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = SignText_Lanes814",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_OutboundStaging",
+  "glb": "signs.glb",
+  "what": "Hanging, double-sided sign board 3.6 x 0.8 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   3.6,
+   0.8,
+   0.06
+  ],
+  "triangles": 160,
+  "trianglesSource": 288,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "SignBlue",
+   "SignFrame",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = SignBoard_OutboundStaging",
+  "notes": ""
+ },
+ {
+  "name": "SignText_OutboundStaging",
+  "glb": "signs.glb",
+  "what": "Lettering: Outbound Staging",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   3.024,
+   0.329,
+   0.054
+  ],
+  "triangles": 612,
+  "trianglesSource": 1944,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = SignText_OutboundStaging",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_PutAwayAisle",
+  "glb": "signs.glb",
+  "what": "Hanging, double-sided sign board 3.2 x 0.8 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   3.2,
+   0.8,
+   0.06
+  ],
+  "triangles": 160,
+  "trianglesSource": 288,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "SignFrame",
+   "SignGreen",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignBoard_PutAwayAisle",
+  "notes": ""
+ },
+ {
+  "name": "SignText_PutAwayAisle",
+  "glb": "signs.glb",
+  "what": "Lettering: Put-Away Aisle",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.636,
+   0.345,
+   0.054
+  ],
+  "triangles": 400,
+  "trianglesSource": 1048,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_PutAwayAisle",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_ForkliftTraffic",
+  "glb": "signs.glb",
+  "what": "Hanging, double-sided sign board 2.4 x 1.0 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.4,
+   1.0,
+   0.06
+  ],
+  "triangles": 160,
+  "trianglesSource": 288,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "SignBlack",
+   "SignFrame",
+   "YellowPaint"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = SignBoard_ForkliftTraffic",
+  "notes": ""
+ },
+ {
+  "name": "SignText_CautionForkliftTraffic",
+  "glb": "signs.glb",
+  "what": "Lettering: Caution / Forklift Traffic",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.609,
+   0.678,
+   0.054
+  ],
+  "triangles": 628,
+  "trianglesSource": 1768,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignBlack"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 2,
+  "placedBy": "layout.json pieces, part = SignText_CautionForkliftTraffic",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_PedestrianWalkway",
+  "glb": "signs.glb",
+  "what": "Wall sign board 2.4 x 0.55 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.4,
+   0.55,
+   0.076
+  ],
+  "triangles": 150,
+  "trianglesSource": 254,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "GalvanizedSteel",
+   "SignBlack",
+   "SignFrame",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignBoard_PedestrianWalkway",
+  "notes": ""
+ },
+ {
+  "name": "SignText_PedestrianWalkway",
+  "glb": "signs.glb",
+  "what": "Lettering: Pedestrian Walkway",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.016,
+   0.197,
+   0.0
+  ],
+  "triangles": 331,
+  "trianglesSource": 973,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignBlack"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_PedestrianWalkway",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_ForkliftsOnly",
+  "glb": "signs.glb",
+  "what": "Wall sign board 2.2 x 0.5 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   2.2,
+   0.5,
+   0.106
+  ],
+  "triangles": 150,
+  "trianglesSource": 254,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "GalvanizedSteel",
+   "SignBlack",
+   "SignFrame",
+   "YellowPaint"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignBoard_ForkliftsOnly",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ForkliftsOnly",
+  "glb": "signs.glb",
+  "what": "Lettering: Forklifts Only",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.621,
+   0.237,
+   0.0
+  ],
+  "triangles": 163,
+  "trianglesSource": 463,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignBlack"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ForkliftsOnly",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_Warehouse",
+  "glb": "signs.glb",
+  "what": "Wall sign board 1.5 x 0.36 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.5,
+   0.36,
+   0.076
+  ],
+  "triangles": 150,
+  "trianglesSource": 254,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "GalvanizedSteel",
+   "SignFrame",
+   "SignGreenBright",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignBoard_Warehouse",
+  "notes": ""
+ },
+ {
+  "name": "SignText_Warehouse",
+  "glb": "signs.glb",
+  "what": "Lettering: Warehouse",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.17,
+   0.16,
+   0.0
+  ],
+  "triangles": 178,
+  "trianglesSource": 577,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_Warehouse",
+  "notes": ""
+ },
+ {
+  "name": "SignBoard_ProductionFloor",
+  "glb": "signs.glb",
+  "what": "Wall sign board 1.9 x 0.36 m",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.9,
+   0.36,
+   0.076
+  ],
+  "triangles": 150,
+  "trianglesSource": 254,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "GalvanizedSteel",
+   "SignFrame",
+   "SignGreenBright",
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignBoard_ProductionFloor",
+  "notes": ""
+ },
+ {
+  "name": "SignText_ProductionFloor",
+  "glb": "signs.glb",
+  "what": "Lettering: Production Floor",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "middle of the board / lettering",
+  "size": [
+   1.533,
+   0.141,
+   0.0
+  ],
+  "triangles": 203,
+  "trianglesSource": 635,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "SignWhite"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 1,
+  "placedBy": "layout.json pieces, part = SignText_ProductionFloor",
+  "notes": ""
+ },
+ {
+  "name": "SignHangerClip",
+  "glb": "signs.glb",
+  "what": "Eye bracket on top of a hanging board (origin: the board's top edge)",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "top edge of the board",
+  "size": [
+   0.05,
+   0.055,
+   0.05
+  ],
+  "triangles": 56,
+  "trianglesSource": 168,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "BoltSteel",
+   "GalvanizedSteel"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 34,
+  "placedBy": "layout.json pieces, part = SignHangerClip",
+  "notes": ""
+ },
+ {
+  "name": "SignHangerRod",
+  "glb": "signs.glb",
+  "what": "Hanger rod, 1 m: scale its height to reach the roof (origin at the bottom)",
+  "gameSource": "whSign / whSignTex (whbuild.js)",
+  "origin": "bottom end",
+  "size": [
+   0.018,
+   1.0,
+   0.016
+  ],
+  "triangles": 12,
+  "trianglesSource": 20,
+  "materials": [
+   "PaintedParts"
+  ],
+  "sourceMaterials": [
+   "RoofSteelDark"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "solid": false,
+  "count": 34,
+  "placedBy": "layout.json pieces, part = SignHangerRod",
+  "notes": "Scale its height (y) to reach the roof, values in layout.json."
+ }
+]

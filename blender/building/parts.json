@@ -1565,7 +1565,7 @@
    "blink"
   ],
   "placedBy": "layout.json (1 placed)",
-  "notes": "Eyelids shut = as built. Live: lids turn 1.05 rad and it blinks."
+  "notes": "Eyelids shut = as built. Live: lids turn 1.05 rad and it blinks. The white is painted (textures/eye-white.jpg, make_eye_texture.py: yellowed, veins, pinker at the back; 1024 px in the GLB, 2048 in the .blend) and turns with the ball."
  },
  {
   "name": "WallText_TheEyeIs",

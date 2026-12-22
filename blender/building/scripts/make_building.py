@@ -273,7 +273,10 @@ def cap(r0, a, b, mat, s, n):
     """A slice of a sphere round +z from angle a to b (radians)."""
     lathe([(r0 * math.sin(a + (b - a) * k / n) if a + (b - a) * k / n > 1e-6 else 0, r0 * math.cos(a + (b - a) * k / n)) for k in range(n, -1, -1)], mat, 0, 0, 0, rot=FZ, s=s, crease=.5)
 obj('WatcherEye_Ball', (0, 0, 0)); R = .5 * K
-cap(R, .46, math.pi, WH_, 36, 18)
+cap(R, .46, math.pi, WH_, 48 if HI else 36, 24 if HI else 18)
+b_ = OBJ['WatcherEye_Ball']                            # the painted white is laid on looking straight at the pupil: angle from the pupil = distance from the picture's middle
+for i, q_ in enumerate(b_.v):
+    t_, p_ = math.acos(max(-1, min(1, q_.z / q_.length))), math.atan2(q_.y, q_.x); r_ = .15 + .85 * .98 * min(1, (t_ - .46) / 1.84); b_.uv[i] = (.5 + .5 * r_ * math.cos(p_), .5 + .5 * r_ * math.sin(p_))
 lathe([(R * math.sin(.46), R * math.cos(.46)), (R * 1.012 * math.sin(.455), R * 1.012 * math.cos(.455)), (R * 1.012 * math.sin(.40), R * 1.012 * math.cos(.40))], 'EyePupil', 0, 0, 0, rot=FZ, s=36)
 q = 48; ri, rp = R * 1.012 * math.sin(.40), R * math.sin(.21); zi, zp = R * 1.012 * math.cos(.40), R * .985                    # iris: a shallow dish of fibres
 import random; rnd = random.Random(7); vs, ns, f1, f2 = [], [], [], []
@@ -349,7 +352,7 @@ B = lambda p: (p[0], -p[2], p[1])
 SPEC = {CON: ('concrete-wall.jpg', 0, .93), FLR: ('concrete-floor.jpg', 0, .52), 'FoundationConcrete': ('#7d807e', 0, .95), YEL: ('#f2c200', .15, .42), SAF: ('#ffc21a', .1, .45), DK: ('#1a1c1f', .4, .6),
     'RoofDeckDark': ('#101317', .3, .75), 'RoofMembrane': ('#4a4d50', 0, .95), FRM_: ('#1b2025', .5, .4), GAL: ('#a9afb4', .7, .42), CW: ('#4a4f53', .4, .55), GR: ('#5d6266', .5, .5), 'LampHousing': ('#3a3f45', .6, .4),
     LAMP: ('#fff0cc', 0, 1, 1, 1), 'FanBlade': ('#d9dde0', .5, .4), 'WindowGlass': ('#d8ecff', .2, .05, .12), RUB: ('#15181b', 0, .75), 'LabelYellow': ('#e2a403', 0, .5), 'BlackPaint': ('#17191c', .1, .5), 'RedHandle': ('#c0281e', .1, .45),
-    AL: ('#2d3136', .7, .35), CN: ('#a3a5a1', 0, .95), GL: ('#9fc4dc', .3, .05, .28), 'DoorPaintGrey': ('#5d666e', .4, .45), E1: ('#1aa64a', 0, 1, 1, 1), LID: ('#33383f', .6, .35), WH_: ('#f3efe6', 0, .22), 'EyeIrisRed': ('#b8321f', 0, .3, 1, .08), 'EyeIrisInner': ('#c8501e', 0, .3, 1, .1),
+    AL: ('#2d3136', .7, .35), CN: ('#a3a5a1', 0, .95), GL: ('#9fc4dc', .3, .05, .28), 'DoorPaintGrey': ('#5d666e', .4, .45), E1: ('#1aa64a', 0, 1, 1, 1), LID: ('#33383f', .6, .35), WH_: ('eye-white.jpg', 0, .13), 'EyeIrisRed': ('#b8321f', 0, .3, 1, .08), 'EyeIrisInner': ('#c8501e', 0, .3, 1, .1),
     'WallPaintRed': ('#5c0f0b', 0, .9), 'EyePupil': ('#050505', 0, .12), 'EyeLampRed': ('#2a0805', 0, .25), ST: ('brushed-steel.png', .86, .3), SD: ('brushed-steel.png', .82, .38)}
 TILES = {CON: 2.4, FLR: 4.0, ST: 1.25, SD: 1.25}
 def image(f):
@@ -357,6 +360,7 @@ def image(f):
     if not im:
         im = bpy.data.images.load(os.path.join(OUT, 'textures', f)); im.name = f
         if 'steel' in f and not HI: im.scale(256, 256)
+        if 'eye' in f and not HI: im.scale(1024, 1024)
         im.pack()
     return im
 MATS = {}
@@ -428,6 +432,6 @@ else:
     def export(f, objs):
         bpy.ops.object.select_all(action='DESELECT')
         for o in objs: o.select_set(True)
-        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f + '.glb'), export_format='GLB', use_selection=True, export_yup=True, export_image_format='JPEG', export_jpeg_quality=80)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f + '.glb'), export_format='GLB', use_selection=True, export_yup=True, export_image_format='JPEG', export_jpeg_quality=88 if f == 'watcher-eye' else 80)
     for f in dict.fromkeys(o['file'] for o in ORDER.values()): export(f, [q for n, o in ORDER.items() if o['file'] == f for q in (KIT[n], *KIT[n].children)])
     export('hall-assembled', list(hall.objects))

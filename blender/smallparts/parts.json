@@ -1,0 +1,1098 @@
+[
+ {
+  "name": "stack-light",
+  "glb": "stack-light.glb",
+  "what": "Three-colour tower light on a short pole",
+  "gameSource": "parts.js stackLight(), render.js setStack()",
+  "origin": "bottom of the pole",
+  "size": [
+   0.092,
+   0.5385,
+   0.092
+  ],
+  "boxMin": [
+   -0.046,
+   0,
+   -0.046
+  ],
+  "triangles": 1460,
+  "materials": [
+   "MachinePaint",
+   "LampAmber",
+   "LampGreen",
+   "LampRed"
+  ],
+  "objects": [
+   "Scene",
+   "StackLight",
+   "StackLight_Body",
+   "StackLight_Lamp_Amber",
+   "StackLight_Lamp_Green",
+   "StackLight_Lamp_Red"
+  ],
+  "movingParts": [
+   {
+    "object": "Lamp_Green / Lamp_Amber / Lamp_Red",
+    "moves": "change colour, do not move"
+   }
+  ],
+  "gameStates": "One lamp lit, the others dark (off colours #0c2a14, #33240a, #330c0a). Green running, amber attention, red down; blinks. When the decapper is down with full bins, red and amber are both on. Hopper: green >= 35 caps, amber < 35, red blinking at 0.",
+  "placedBy": "machines.js makeStation (each machine's o.lampAt, y - .2); scene.js cap hopper at (.95,3.3,.95) scale 1.1; washer LIVE_StackLight empties",
+  "empties": [],
+  "notes": "Dark poles longer than .22 m belong to each machine."
+ },
+ {
+  "name": "photo-eye",
+  "glb": "photo-eye.glb",
+  "what": "Orange photo eye; lens looks along +x",
+  "gameSource": "parts.js photoEye()",
+  "origin": "middle of the housing",
+  "size": [
+   0.095,
+   0.1255,
+   0.06
+  ],
+  "boxMin": [
+   -0.065,
+   -0.07,
+   -0.03
+  ],
+  "triangles": 420,
+  "materials": [
+   "MachinePaint",
+   "LampGreen"
+  ],
+  "objects": [
+   "Scene",
+   "PhotoEye",
+   "PhotoEye_Body",
+   "PhotoEye_StatusLed"
+  ],
+  "movingParts": [
+   {
+    "object": "StatusLed",
+    "moves": "changes colour"
+   }
+  ],
+  "gameStates": "Green = clear, amber = a bottle in front.",
+  "placedBy": "parts.js beltEye (end of every belt section, y 1.12, .29 m beside the belt middle); machines.js at every machine; reject lane",
+  "empties": [],
+  "notes": "Pairs with reflector across the belt."
+ },
+ {
+  "name": "reflector",
+  "glb": "reflector.glb",
+  "what": "Round reflector, facing +x",
+  "gameSource": "parts.js reflector()",
+  "origin": "middle of the disc",
+  "size": [
+   0.0182,
+   0.108,
+   0.08
+  ],
+  "boxMin": [
+   -0.012,
+   -0.054,
+   -0.04
+  ],
+  "triangles": 322,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "Reflector",
+   "Reflector_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "parts.js beltEye (.27 m the other side of the belt, y 1.12), machines.js",
+  "empties": [],
+  "notes": "The facets are flat geometry, no texture."
+ },
+ {
+  "name": "eye-post",
+  "glb": "eye-post.glb",
+  "what": "Floor post carrying a photo eye at 1.12 m",
+  "gameSource": "machines.js mRobot, unload zone",
+  "origin": "floor, middle of the post",
+  "size": [
+   0.09,
+   1.079,
+   0.09
+  ],
+  "boxMin": [
+   -0.045,
+   0,
+   -0.045
+  ],
+  "triangles": 64,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "EyePost",
+   "EyePost_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "machines.js mRobot (end of each lane)",
+  "empties": [
+   "PLACE_PhotoEye"
+  ],
+  "notes": "PLACE_PhotoEye shows where the eye goes."
+ },
+ {
+  "name": "eye-post-short",
+  "glb": "eye-post-short.glb",
+  "what": "Short post for the reject lane's eye and reflector",
+  "gameSource": "machines.js mRej",
+  "origin": "foot of the post",
+  "size": [
+   0.09,
+   0.224,
+   0.09
+  ],
+  "boxMin": [
+   -0.045,
+   0,
+   -0.045
+  ],
+  "triangles": 64,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "EyePostShort",
+   "EyePostShort_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "machines.js mRej: lane-local (+-.33, -.045, LANE_EYE)",
+  "empties": [
+   "PLACE_PhotoEye"
+  ],
+  "notes": "The game post is a .03 x .25 bar centred at y .08; the eye sits .265 above this foot."
+ },
+ {
+  "name": "overhead-sensor",
+  "glb": "overhead-sensor.glb",
+  "what": "Orange sensor on the overhead bar, looks down",
+  "gameSource": "machines.js mRobot (unload, \"bar\")",
+  "origin": "middle of the housing",
+  "size": [
+   0.147,
+   0.1025,
+   0.08
+  ],
+  "boxMin": [
+   -0.081,
+   -0.0425,
+   -0.04
+  ],
+  "triangles": 242,
+  "materials": [
+   "MachinePaint",
+   "LampGreen"
+  ],
+  "objects": [
+   "Scene",
+   "OverheadSensor",
+   "OverheadSensor_Body",
+   "OverheadSensor_StatusLed"
+  ],
+  "movingParts": [
+   {
+    "object": "StatusLed",
+    "moves": "changes colour"
+   }
+  ],
+  "gameStates": "Green / amber like a photo eye.",
+  "placedBy": "machines.js mRobot, two per unload zone at y 1.99",
+  "empties": [],
+  "notes": "The bar itself belongs to the robot zone."
+ },
+ {
+  "name": "gear-motor",
+  "glb": "gear-motor.glb",
+  "what": "Grey gear motor: mount face at z = -.09, motor along +z",
+  "gameSource": "parts.js gearMotor(); lamp from mg-motor.js lampOf()",
+  "origin": "middle of the gearbox",
+  "size": [
+   0.2256,
+   0.305,
+   0.532
+  ],
+  "boxMin": [
+   -0.1181,
+   -0.111,
+   -0.09
+  ],
+  "triangles": 2126,
+  "materials": [
+   "MachinePaint",
+   "LampGreen"
+  ],
+  "objects": [
+   "Scene",
+   "GearMotor",
+   "GearMotor_Body",
+   "GearMotor_Lamp"
+  ],
+  "movingParts": [
+   {
+    "object": "Lamp",
+    "moves": "changes colour"
+   },
+   {
+    "object": "whole motor",
+    "moves": "shakes about 8 mm while tripped"
+   }
+  ],
+  "gameStates": "Lamp green #27d14a running; blinks #ff2a1a / #4a0905 when tripped; smoke puffs and a red ! above it. Hide Lamp on robot-zone motors: the game has none there.",
+  "placedBy": "scene.js buildRackConveyor (RACK_MOTORS: 5 on the straight, 2 on each leg, 2 turn tables at scale 1.3); machines.js mRobot (2 per robot zone, no mounting plate)",
+  "empties": [],
+  "notes": "Same model as motor-closeup."
+ },
+ {
+  "name": "motor-mount-roller",
+  "glb": "motor-mount-roller.glb",
+  "what": "Mounting plate, bolts and the roller's drive shaft",
+  "gameSource": "scene.js buildRackConveyor motor()",
+  "origin": "floor at the conveyor's centre line, +z out through the rail",
+  "size": [
+   0.34,
+   0.27,
+   0.184
+  ],
+  "boxMin": [
+   -0.17,
+   0.145,
+   0.845
+  ],
+  "triangles": 388,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "MotorMountRoller",
+   "MotorMountRoller_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "scene.js RACK_MOTORS (straight and legs)",
+  "empties": [
+   "PLACE_GearMotor"
+  ],
+  "notes": "PLACE_GearMotor = (0, .30, 1.10)."
+ },
+ {
+  "name": "motor-mount-turn",
+  "glb": "motor-mount-turn.glb",
+  "what": "Mounting block of a turn table's bigger motor",
+  "gameSource": "scene.js buildRackConveyor, transfer tables",
+  "origin": "floor under the table's middle, moved sideways by xs",
+  "size": [
+   0.42,
+   0.37,
+   0.12
+  ],
+  "boxMin": [
+   -0.21,
+   0.045,
+   0.993
+  ],
+  "triangles": 348,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "MotorMountTurn",
+   "MotorMountTurn_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "scene.js, two turn tables: table-local (xs, 0, 0)",
+  "empties": [
+   "PLACE_GearMotor_Scale1_3"
+  ],
+  "notes": "PLACE_GearMotor_Scale1_3: put gear-motor there at scale 1.3."
+ },
+ {
+  "name": "motor-closeup",
+  "glb": "motor-closeup.glb",
+  "what": "The gear motor opened up for the repair mini-game: conveyor frame, bench, guard and every part you handle",
+  "gameSource": "mg-motor.js MINI.motor.start",
+  "origin": "the mini-game rig's origin (floor is y = -1)",
+  "size": [
+   3.7638,
+   1.911,
+   0.695
+  ],
+  "boxMin": [
+   -1.5,
+   -1.006,
+   -0.32
+  ],
+  "triangles": 23319,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "ShrinkWrap",
+   "LampRed"
+  ],
+  "objects": [
+   "Scene",
+   "MotorCloseup",
+   "MotorCloseup_Backdrop",
+   "MotorCloseup_Body",
+   "MotorCloseup_Coupling",
+   "MotorCloseup_Debris_Cap",
+   "MotorCloseup_Debris_ShrinkWrap",
+   "MotorCloseup_DriveBelt",
+   "MotorCloseup_DriveBelt_Snapped",
+   "MotorCloseup_DriveChain",
+   "MotorCloseup_DriveChain_Snapped",
+   "MotorCloseup_DrivenPulley_Belt",
+   "MotorCloseup_DrivenSprocket_Chain",
+   "MotorCloseup_DrivePulley_Belt",
+   "MotorCloseup_DriveSprocket_Chain",
+   "MotorCloseup_Fan",
+   "MotorCloseup_GuardBolt_1",
+   "MotorCloseup_GuardBolt_1_1",
+   "MotorCloseup_GuardBolt_1_2",
+   "MotorCloseup_GuardBolt_2",
+   "MotorCloseup_GuardBolt_2_1",
+   "MotorCloseup_GuardBolt_2_2",
+   "MotorCloseup_GuardBolt_3",
+   "MotorCloseup_GuardBolt_3_1",
+   "MotorCloseup_GuardBolt_3_2",
+   "MotorCloseup_GuardBolt_4",
+   "MotorCloseup_GuardBolt_4_1",
+   "MotorCloseup_GuardBolt_4_2",
+   "MotorCloseup_GuardCover",
+   "MotorCloseup_OverloadLamp",
+   "MotorCloseup_ResetButton",
+   "MotorCloseup_SpareBelt",
+   "MotorCloseup_SpareChain"
+  ],
+  "movingParts": [
+   {
+    "object": "GuardBolt_1..4",
+    "moves": "unscrew 2.5 turns about z and .07 m out, fly to PLACE_BoltTray_n, and back"
+   },
+   {
+    "object": "GuardCover",
+    "moves": "lifts off and lies on the floor in front (position (-.5,-.9,.75), rotation (-1.5,0,.12)); back again"
+   },
+   {
+    "object": "Coupling",
+    "moves": "loose: x -.035, z rotation .22; tightening turns it once about x; spins about x when running"
+   },
+   {
+    "object": "DrivePulley_Belt / DriveSprocket_Chain",
+    "moves": "spin about z at 14 rad/s; show the pair that matches the drive"
+   },
+   {
+    "object": "DrivenPulley_Belt / DrivenSprocket_Chain",
+    "moves": "spin about z at 14 x .08/.13 rad/s"
+   },
+   {
+    "object": "Fan",
+    "moves": "spins about the motor's axis (x)"
+   },
+   {
+    "object": "ResetButton",
+    "moves": "popped out .035 in z when tripped; pushes back in"
+   },
+   {
+    "object": "OverloadLamp",
+    "moves": "blinks red #ff2a1a / #4a0905 if tripped, #7a1a10 off, green #27d14a running"
+   },
+   {
+    "object": "DriveBelt / DriveChain",
+    "moves": "the good one; show one, by drive"
+   },
+   {
+    "object": "DriveBelt_Snapped / DriveChain_Snapped",
+    "moves": "hangs off the top pulley; falls away when clicked"
+   },
+   {
+    "object": "SpareBelt / SpareChain",
+    "moves": "fly from the bench to the pulleys, then are swapped for DriveBelt / DriveChain"
+   },
+   {
+    "object": "Debris_Cap / Debris_ShrinkWrap",
+    "moves": "one of them, jammed at PLACE_DebrisInDrive; flies out"
+   }
+  ],
+  "gameStates": "Bolts -> cover -> fix 1 to 3 faults (snapped belt or chain, loose coupling, jammed cap or shrink wrap, tripped overload) -> cover -> bolts -> runs. Hide everything a fault does not need.",
+  "placedBy": "mg-motor.js",
+  "empties": [
+   "PLACE_BoltTray_1",
+   "PLACE_BoltTray_2",
+   "PLACE_BoltTray_3",
+   "PLACE_BoltTray_4",
+   "PLACE_CoverAside",
+   "PLACE_DebrisInDrive"
+  ],
+  "notes": "The gear motor is gear-motor at 1.65, its motor half pulled .19 m back for the coupling. The pulleys, belt and chain run in the plane z = .105 (the game: .06 / .095), clear of the gearbox cover, so the spare should fly to z .105. Room floor and back wall are plain planes (y -1, z -.9): not modelled."
+ },
+ {
+  "name": "panel-lamp",
+  "glb": "panel-lamp.glb",
+  "what": "Round status lamp in a dark collar, eye level",
+  "gameSource": "parts.js panelLight(); dose lamps in machines.js mWash use it a little bigger",
+  "origin": "middle of the lamp",
+  "size": [
+   0.1,
+   0.08,
+   0.1
+  ],
+  "boxMin": [
+   -0.05,
+   -0.045,
+   -0.05
+  ],
+  "triangles": 294,
+  "materials": [
+   "MachinePaint",
+   "LampGreen"
+  ],
+  "objects": [
+   "Scene",
+   "PanelLamp",
+   "PanelLamp_Body",
+   "PanelLamp_Lamp"
+  ],
+  "movingParts": [
+   {
+    "object": "Lamp",
+    "moves": "changes colour"
+   }
+  ],
+  "gameStates": "lit #36ff7a green / #ffb21a amber / #ff2d20 red",
+  "placedBy": "machines.js makeStation (o.panelAt); PLACE_PanelLamp empties of the panels here; washer LIVE_PanelLamp / LIVE_DoseLamp empties (dose lamps: scale 1.29)",
+  "empties": [],
+  "notes": "Never turned in the game, so it looks the same from all sides."
+ },
+ {
+  "name": "beacon-amber",
+  "glb": "beacon-amber.glb",
+  "what": "Purge beacon on the sniffer",
+  "gameSource": "machines.js mSniff (bm)",
+  "origin": "middle of the lamp",
+  "size": [
+   0.148,
+   0.162,
+   0.1458
+  ],
+  "boxMin": [
+   -0.074,
+   -0.082,
+   -0.0729
+  ],
+  "triangles": 622,
+  "materials": [
+   "MachinePaint",
+   "LampAmber"
+  ],
+  "objects": [
+   "Scene",
+   "BeaconAmber",
+   "BeaconAmber_Body",
+   "BeaconAmber_Lamp"
+  ],
+  "movingParts": [
+   {
+    "object": "Lamp",
+    "moves": "flashes"
+   }
+  ],
+  "gameStates": "Glow 2 / .1 flashing about 3 times a second during a purge, .1 otherwise.",
+  "placedBy": "machines.js mSniff at (0, 3.15, .25)",
+  "empties": [],
+  "notes": ""
+ },
+ {
+  "name": "touch-panel",
+  "glb": "touch-panel.glb",
+  "what": "Touchscreen on a side arm with an e-stop",
+  "gameSource": "machines.js touchPanel()",
+  "origin": "floor below the cabinet's side wall, +z out from the wall",
+  "size": [
+   0.58,
+   0.435,
+   0.411
+  ],
+  "boxMin": [
+   -0.29,
+   1.405,
+   0
+  ],
+  "triangles": 1268,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "Screen"
+  ],
+  "objects": [
+   "Scene",
+   "TouchPanel",
+   "TouchPanel_Body",
+   "TouchPanel_EStop_Button",
+   "TouchPanel_LIVE_Screen"
+  ],
+  "movingParts": [
+   {
+    "object": "EStop_Button",
+    "moves": "static in the game; pushes in along z"
+   }
+  ],
+  "gameStates": "Screen is a plain lit blue in the game.",
+  "placedBy": "machines.js mSlots: leak tester and filler (sx side, wall at x = sx*hw, z = -(hl-.7))",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": "On the sx = -1 side move EStop_Button to x +.2 (its yellow base is in the source as its own part). LIVE_Screen has UV 0..1."
+ },
+ {
+  "name": "control-box-robot",
+  "glb": "control-box-robot.glb",
+  "what": "Control box on a post by a robot cell",
+  "gameSource": "machines.js mRobot",
+  "origin": "floor under the post, front +z",
+  "size": [
+   0.34,
+   1.67,
+   0.206
+  ],
+  "boxMin": [
+   -0.17,
+   0,
+   -0.09
+  ],
+  "triangles": 1314,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "Screen"
+  ],
+  "objects": [
+   "Scene",
+   "ControlBoxRobot",
+   "ControlBoxRobot_Body",
+   "ControlBoxRobot_EStop_Button",
+   "ControlBoxRobot_LIVE_Screen"
+  ],
+  "movingParts": [
+   {
+    "object": "EStop_Button",
+    "moves": "static in the game"
+   }
+  ],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mRobot at (cx1-.7, 0, cz0-.22), front toward -z",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": "E-stop and buttons are new detail; the game shows a box and a screen."
+ },
+ {
+  "name": "control-box-reject",
+  "glb": "control-box-reject.glb",
+  "what": "Small control box on a post at the reject lane",
+  "gameSource": "machines.js mRej",
+  "origin": "floor under the post, front +z",
+  "size": [
+   0.22,
+   1.61,
+   0.181
+  ],
+  "boxMin": [
+   -0.11,
+   0,
+   -0.09
+  ],
+  "triangles": 684,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "Scene",
+   "ControlBoxReject",
+   "ControlBoxReject_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mRej at (-.62, 0, side*.62)",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": ""
+ },
+ {
+  "name": "panel-sniffer",
+  "glb": "panel-sniffer.glb",
+  "what": "Screen box on its own post",
+  "gameSource": "machines.js mSniff",
+  "origin": "floor under the post, front +z",
+  "size": [
+   0.42,
+   1.71,
+   0.2
+  ],
+  "boxMin": [
+   -0.21,
+   0,
+   -0.1
+  ],
+  "triangles": 820,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "Screen"
+  ],
+  "objects": [
+   "Scene",
+   "PanelSniffer",
+   "PanelSniffer_Body",
+   "PanelSniffer_LIVE_Screen"
+  ],
+  "movingParts": [],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mSniff at (sx*.95, 0, pz), front toward sx",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": "PLACE_PanelLamp goes on the downstream edge: mirror its x when fz = -1."
+ },
+ {
+  "name": "panel-decapper",
+  "glb": "panel-decapper.glb",
+  "what": "Tall steel panel with a screen",
+  "gameSource": "machines.js mDecap",
+  "origin": "floor below the machine's wall face, front +z",
+  "size": [
+   0.52,
+   1.234,
+   0.396
+  ],
+  "boxMin": [
+   -0.26,
+   0.676,
+   0
+  ],
+  "triangles": 1658,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark",
+   "Screen"
+  ],
+  "objects": [
+   "Scene",
+   "PanelDecapper",
+   "PanelDecapper_Body",
+   "PanelDecapper_EStop_Button",
+   "PanelDecapper_LIVE_Screen"
+  ],
+  "movingParts": [
+   {
+    "object": "EStop_Button",
+    "moves": "static in the game"
+   }
+  ],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mDecap at (sx*DW, 0, -(DL-.3)), front toward sx",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": "Stands .05 off the wall, like the game."
+ },
+ {
+  "name": "panel-capper",
+  "glb": "panel-capper.glb",
+  "what": "Tall steel panel without a screen, .6 m wide",
+  "gameSource": "machines.js mCap (ax = 1)",
+  "origin": "floor below the machine's wall face, front +z",
+  "size": [
+   0.62,
+   1.234,
+   0.396
+  ],
+  "boxMin": [
+   -0.31,
+   0.676,
+   0
+  ],
+  "triangles": 1536,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "Scene",
+   "PanelCapper",
+   "PanelCapper_Body",
+   "PanelCapper_EStop_Button"
+  ],
+  "movingParts": [
+   {
+    "object": "EStop_Button",
+    "moves": "static in the game"
+   }
+  ],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mCap at (hw-.4, 0, sg*hl)",
+  "empties": [
+   "PLACE_PanelLamp_Narrow"
+  ],
+  "notes": ""
+ },
+ {
+  "name": "panel-capper-wide",
+  "glb": "panel-capper-wide.glb",
+  "what": "The same, .9 m wide, for the capper's other orientation",
+  "gameSource": "machines.js mCap (ax = 0)",
+  "origin": "floor below the machine's wall face, front +z",
+  "size": [
+   0.92,
+   1.234,
+   0.396
+  ],
+  "boxMin": [
+   -0.46,
+   0.676,
+   0
+  ],
+  "triangles": 1536,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "Scene",
+   "PanelCapperWide",
+   "PanelCapperWide_Body",
+   "PanelCapperWide_EStop_Button"
+  ],
+  "movingParts": [
+   {
+    "object": "EStop_Button",
+    "moves": "static in the game"
+   }
+  ],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mCap at (sg*hw, 0, hl-.45)",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": ""
+ },
+ {
+  "name": "status-box",
+  "glb": "status-box.glb",
+  "what": "Small box with the status lamp on the visual window's right post",
+  "gameSource": "machines.js mVis",
+  "origin": "floor below the box's back, front +z",
+  "size": [
+   0.28,
+   0.394,
+   0.12
+  ],
+  "boxMin": [
+   -0.14,
+   1.396,
+   -0.002
+  ],
+  "triangles": 538,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "Scene",
+   "StatusBox",
+   "StatusBox_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "Lamp: see panel-lamp.",
+  "placedBy": "machines.js mVis at (2.05, 0, -.49)",
+  "empties": [
+   "PLACE_PanelLamp"
+  ],
+  "notes": ""
+ },
+ {
+  "name": "e-stop",
+  "glb": "e-stop.glb",
+  "what": "Red mushroom button on a yellow plate",
+  "gameSource": "machines.js touchPanel()",
+  "origin": "back of the plate, facing +z",
+  "size": [
+   0.12,
+   0.12,
+   0.046
+  ],
+  "boxMin": [
+   -0.06,
+   -0.06,
+   0
+  ],
+  "triangles": 494,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "EStop",
+   "EStop_Body",
+   "EStop_Button"
+  ],
+  "movingParts": [
+   {
+    "object": "Button",
+    "moves": "static in the game; pushes in along z"
+   }
+  ],
+  "gameStates": "-",
+  "placedBy": "Loose part: already on the panels that have one",
+  "empties": [],
+  "notes": ""
+ },
+ {
+  "name": "lockout-switch",
+  "glb": "lockout-switch.glb",
+  "what": "Grey switch box with a red handle",
+  "gameSource": "machines.js mWash",
+  "origin": "middle of the back, on the wall, facing +z",
+  "size": [
+   0.132,
+   0.21,
+   0.1037
+  ],
+  "boxMin": [
+   -0.066,
+   -0.105,
+   0.008
+  ],
+  "triangles": 434,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "LockoutSwitch",
+   "LockoutSwitch_Body",
+   "LockoutSwitch_Handle"
+  ],
+  "movingParts": [
+   {
+    "object": "Handle",
+    "moves": "static in the game; turns about z"
+   }
+  ],
+  "gameStates": "-",
+  "placedBy": "Washer front, x -.45 and 1.3 of each section, y 1.45 (the washer model has its own)",
+  "empties": [],
+  "notes": "Loose part for any other machine."
+ },
+ {
+  "name": "junction-box",
+  "glb": "junction-box.glb",
+  "what": "Grey junction box with cable glands",
+  "gameSource": "no source in the game: an extra for dressing walls in Unreal",
+  "origin": "middle of the back, on the wall, facing +z",
+  "size": [
+   0.206,
+   0.3089,
+   0.1049
+  ],
+  "boxMin": [
+   -0.103,
+   -0.155,
+   0
+  ],
+  "triangles": 216,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "JunctionBox",
+   "JunctionBox_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "Nowhere in the game",
+  "empties": [],
+  "notes": ""
+ },
+ {
+  "name": "pipe-valve-130",
+  "glb": "pipe-valve-130.glb",
+  "what": "Flanged valve with a red handwheel for the .13 m pipe",
+  "gameSource": "plant.js buildFillPipes",
+  "origin": "middle of the pipe, wheel toward +z",
+  "size": [
+   0.35,
+   0.32,
+   0.47
+  ],
+  "boxMin": [
+   -0.175,
+   -0.16,
+   -0.175
+  ],
+  "triangles": 1154,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "PipeValve130",
+   "PipeValve130_Body",
+   "PipeValve130_HandWheel"
+  ],
+  "movingParts": [
+   {
+    "object": "HandWheel",
+    "moves": "static in the game; turns about z"
+   }
+  ],
+  "gameStates": "-",
+  "placedBy": "plant.js buildFillPipes: product water riser, filler height + .55, wheel away from the walking area",
+  "empties": [],
+  "notes": ""
+ },
+ {
+  "name": "pipe-valve-110",
+  "glb": "pipe-valve-110.glb",
+  "what": "The same for the .11 m pipe",
+  "gameSource": "plant.js buildFillPipes",
+  "origin": "middle of the pipe, wheel toward +z",
+  "size": [
+   0.31,
+   0.32,
+   0.43
+  ],
+  "boxMin": [
+   -0.155,
+   -0.16,
+   -0.155
+  ],
+  "triangles": 1154,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Scene",
+   "PipeValve110",
+   "PipeValve110_Body",
+   "PipeValve110_HandWheel"
+  ],
+  "movingParts": [
+   {
+    "object": "HandWheel",
+    "moves": "static in the game; turns about z"
+   }
+  ],
+  "gameStates": "-",
+  "placedBy": "plant.js buildFillPipes: CIP return riser",
+  "empties": [],
+  "notes": ""
+ },
+ {
+  "name": "pump-skid",
+  "glb": "pump-skid.glb",
+  "what": "Blue pump and motor on a steel skid",
+  "gameSource": "machines.js mWash",
+  "origin": "floor, middle of the skid",
+  "size": [
+   1.2,
+   1.125,
+   0.65
+  ],
+  "boxMin": [
+   -0.6,
+   0,
+   -0.325
+  ],
+  "triangles": 1336,
+  "materials": [
+   "MachinePaint",
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "Scene",
+   "PumpSkid",
+   "PumpSkid_Body"
+  ],
+  "movingParts": [],
+  "gameStates": "-",
+  "placedBy": "Washer back, section-local (-.85, 0, -2.4) (the washer model has its own)",
+  "empties": [
+   "PLACE_PipeTop"
+  ],
+  "notes": "Loose copy for use elsewhere. The pipe ends open at PLACE_PipeTop."
+ },
+ {
+  "name": "name-tag-board",
+  "glb": "name-tag-board.glb",
+  "what": "Dark rounded board with a coloured rim",
+  "gameSource": "scene.js label() / setLabel()",
+  "origin": "middle of the board, facing +z",
+  "size": [
+   2.54,
+   0.7,
+   0.047
+  ],
+  "boxMin": [
+   -1.27,
+   -0.35,
+   -0.035
+  ],
+  "triangles": 254,
+  "materials": [
+   "MachinePaint",
+   "TagFrame",
+   "TagBoard"
+  ],
+  "objects": [
+   "Scene",
+   "NameTagBoard",
+   "NameTagBoard_Body",
+   "NameTagBoard_Frame",
+   "NameTagBoard_LIVE_Text"
+  ],
+  "movingParts": [
+   {
+    "object": "Frame",
+    "moves": "changes colour with the status"
+   },
+   {
+    "object": "LIVE_Text",
+    "moves": "live text"
+   }
+  ],
+  "gameStates": "Fades in when you walk up; rim and second line take the status colour.",
+  "placedBy": "machines.js makeStation (above every machine, o.labY), washer at scale 1.15, hopper and cap pallet at .77, dose tubs at .48",
+  "empties": [],
+  "notes": "Text: name (white, bold), status under it in the status colour. In the game it is a flat picture that always faces the camera, not a hanging sign: in Unreal use a billboard or widget."
+ }
+]

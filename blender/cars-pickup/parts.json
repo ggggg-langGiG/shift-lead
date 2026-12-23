@@ -1,0 +1,56 @@
+[
+ {
+  "name": "pickup",
+  "glb": "pickup.glb",
+  "source": "pickup-source.blend",
+  "what": "White full-size crew-cab work pickup, unit 07: cab and bed are two bodies with a gap, bed liner, tailgate, steel toolbox, hitch, all-terrain tyres, mud, dented rear bumper corner (driver's side)",
+  "origin": "on the ground under the middle of the car; +y up, nose +z, metres",
+  "size": [
+   2.14,
+   1.85,
+   5.34
+  ],
+  "sizeNote": "width with mirrors (body 1.85); length with the hitch ball (5.19 without); the whip aerial is inside the height",
+  "axles": {
+   "front_z": 1.47,
+   "rear_z": -1.68,
+   "wheel_x": 0.762,
+   "wheel_radius": 0.376
+  },
+  "nodes": {
+   "pickup_hi": "body, near view (child: pickup_glass)",
+   "pickup_mid": "body with its four wheels joined in (child: pickup_mid_glass)",
+   "pickup_lo": "the same for far away, dark opaque windows, no glass child",
+   "wheel_FL": "goes with pickup_hi",
+   "wheel_FR": "",
+   "wheel_RL": "",
+   "wheel_RR": ""
+  },
+  "movingParts": [
+   {
+    "object": "wheel_FL / wheel_FR / wheel_RL / wheel_RR",
+    "moves": "pivot at the axle; roll about x, steer the front ones about y (the right-hand wheels are the left one turned 180 degrees)"
+   }
+  ],
+  "sourceMovingParts": [
+   "DoorFrontL/R and DoorRearL/R: pivot at the front hinge edge",
+   "Tailgate: pivot at the bottom hinge",
+   "Wheel_FL..RR: pivot at the axle"
+  ],
+  "materials": [
+   "PickupAtlas (one 1024 colour / roughness-metal / normal set)",
+   "CarGlass (alpha blend, no texture)"
+  ],
+  "replaces": "the Pickup in the parked-car pack",
+  "placedBy": "intro.js carsFit (LOT.parked)",
+  "notes": "Show one of hi / mid / lo at a time. Plates and numbers are invented. Left and right share texture except the rear bumper, plates and numbers.",
+  "triangles": {
+   "pickup_hi": 5602,
+   "pickup_glass": 42,
+   "each wheel": 574,
+   "near version in all": 7940,
+   "pickup_mid": 2076,
+   "pickup_lo": 556
+  }
+ }
+]

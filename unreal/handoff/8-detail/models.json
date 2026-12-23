@@ -1,0 +1,6417 @@
+{
+"SM_0095_LaneTag": {
+"source": "warehouse: LaneTag",
+"old": 263,
+"new": 767,
+"copies": 14,
+"slots": [
+"PaintedParts_003"
+],
+"off_cm": 0.11,
+"box": [
+-5.3,
+0.08,
+-49.5,
+5.3,
+0.45,
+64.725
+],
+"sure": 0.953,
+"far_cm": 0.2,
+"map": {
+"SignWhite": [
+"PaintedParts_003",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"SignGreen": [
+"PaintedParts_003",
+[
+0.007,
+0.133,
+0.042,
+1.0
+]
+],
+"SignYellow": [
+"PaintedParts_003",
+[
+0.913,
+0.651,
+0.012,
+1.0
+]
+],
+"SignBlack": [
+"PaintedParts_003",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_003",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0110_SignBoard_Dock": {
+"source": "warehouse: SignBoard_Dock",
+"old": 150,
+"new": 254,
+"copies": 8,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-80.0,
+-6.3,
+-25.0,
+80.0,
+4.3,
+25.0
+],
+"sure": 0.998,
+"far_cm": 0.2,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignBlue": [
+"PaintedParts_008",
+[
+0.012,
+0.078,
+0.254,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+],
+"GalvanizedSteel": [
+"PaintedParts_008",
+[
+0.552,
+0.578,
+0.597,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0111_SignText_Dock1": {
+"source": "warehouse: SignText_Dock1",
+"old": 63,
+"new": 177,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.322,
+3.7,
+-11.419,
+48.322,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0112_SignBoard_ShippingDock": {
+"source": "warehouse: SignBoard_ShippingDock",
+"old": 160,
+"new": 288,
+"copies": 8,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.3,
+"box": [
+-160.0,
+-3.3,
+-40.0,
+160.0,
+3.3,
+40.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignBlue": [
+"PaintedParts_008",
+[
+0.012,
+0.078,
+0.254,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0113_SignText_ShippingDock1": {
+"source": "warehouse: SignText_ShippingDock1",
+"old": 416,
+"new": 1274,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.313,
+-2.7,
+-19.979,
+134.313,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0114_SignHangerClip": {
+"source": "warehouse: SignHangerClip",
+"old": 56,
+"new": 168,
+"copies": 34,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-2.5,
+-2.5,
+0.0,
+2.5,
+2.5,
+5.5
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"GalvanizedSteel": [
+"PaintedParts_008",
+[
+0.552,
+0.578,
+0.597,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0116_SignText_Dock2": {
+"source": "warehouse: SignText_Dock2",
+"old": 74,
+"new": 239,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.137,
+3.7,
+-11.419,
+48.137,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0117_SignText_ShippingDock2": {
+"source": "warehouse: SignText_ShippingDock2",
+"old": 438,
+"new": 1398,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.102,
+-2.7,
+-19.979,
+134.102,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0118_SignText_Dock3": {
+"source": "warehouse: SignText_Dock3",
+"old": 81,
+"new": 264,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.196,
+3.7,
+-11.464,
+48.196,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0119_SignText_ShippingDock3": {
+"source": "warehouse: SignText_ShippingDock3",
+"old": 452,
+"new": 1448,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.169,
+-2.7,
+-19.979,
+134.169,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0120_SignText_Dock4": {
+"source": "warehouse: SignText_Dock4",
+"old": 71,
+"new": 194,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.663,
+3.7,
+-11.419,
+48.663,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0121_SignText_ShippingDock4": {
+"source": "warehouse: SignText_ShippingDock4",
+"old": 432,
+"new": 1308,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.4,
+-2.7,
+-19.934,
+134.4,
+2.7,
+12.341
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0122_SignText_Dock5": {
+"source": "warehouse: SignText_Dock5",
+"old": 73,
+"new": 229,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.322,
+3.7,
+-11.419,
+48.322,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0123_SignText_ShippingDock5": {
+"source": "warehouse: SignText_ShippingDock5",
+"old": 436,
+"new": 1378,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.313,
+-2.7,
+-19.979,
+134.313,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0124_SignText_Dock6": {
+"source": "warehouse: SignText_Dock6",
+"old": 78,
+"new": 261,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.196,
+3.7,
+-11.419,
+48.196,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0125_SignText_ShippingDock6": {
+"source": "warehouse: SignText_ShippingDock6",
+"old": 446,
+"new": 1442,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.169,
+-2.7,
+-19.979,
+134.169,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0126_SignText_Dock7": {
+"source": "warehouse: SignText_Dock7",
+"old": 64,
+"new": 199,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.077,
+3.7,
+-11.419,
+48.077,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0127_SignText_ShippingDock7": {
+"source": "warehouse: SignText_ShippingDock7",
+"old": 418,
+"new": 1318,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.035,
+-2.7,
+-19.979,
+134.035,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0128_SignText_Dock8": {
+"source": "warehouse: SignText_Dock8",
+"old": 87,
+"new": 288,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-48.278,
+3.7,
+-11.419,
+48.278,
+3.7,
+10.867
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0129_SignText_ShippingDock8": {
+"source": "warehouse: SignText_ShippingDock8",
+"old": 464,
+"new": 1496,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-134.262,
+-2.7,
+-19.979,
+134.262,
+2.7,
+12.368
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0130_SignBoard_Lanes": {
+"source": "warehouse: SignBoard_Lanes",
+"old": 160,
+"new": 288,
+"copies": 4,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.3,
+"box": [
+-150.0,
+-3.3,
+-40.0,
+150.0,
+3.3,
+40.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignGreen": [
+"PaintedParts_008",
+[
+0.007,
+0.133,
+0.042,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0131_SignText_Lanes17": {
+"source": "warehouse: SignText_Lanes17",
+"old": 250,
+"new": 784,
+"copies": 2,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-111.672,
+-2.7,
+-16.615,
+111.672,
+2.7,
+14.195
+],
+"sure": 1.0,
+"far_cm": 0.4,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0132_SignText_Lanes814": {
+"source": "warehouse: SignText_Lanes814",
+"old": 330,
+"new": 1014,
+"copies": 2,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-114.402,
+-2.7,
+-15.23,
+114.402,
+2.7,
+13.427
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0133_SignBoard_OutboundStaging": {
+"source": "warehouse: SignBoard_OutboundStaging",
+"old": 160,
+"new": 288,
+"copies": 2,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.3,
+"box": [
+-180.0,
+-3.3,
+-40.0,
+180.0,
+3.3,
+40.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignBlue": [
+"PaintedParts_008",
+[
+0.012,
+0.078,
+0.254,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0134_SignText_OutboundStaging": {
+"source": "warehouse: SignText_OutboundStaging",
+"old": 612,
+"new": 1944,
+"copies": 2,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-151.2,
+-2.7,
+-20.31,
+151.2,
+2.7,
+12.574
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0135_SignBoard_PutAwayAisle": {
+"source": "warehouse: SignBoard_PutAwayAisle",
+"old": 160,
+"new": 288,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.3,
+"box": [
+-160.0,
+-3.3,
+-40.0,
+160.0,
+3.3,
+40.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignGreen": [
+"PaintedParts_008",
+[
+0.007,
+0.133,
+0.042,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0136_SignText_PutAwayAisle": {
+"source": "warehouse: SignText_PutAwayAisle",
+"old": 400,
+"new": 1048,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-131.8,
+-2.7,
+-21.243,
+131.8,
+2.7,
+13.252
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0137_SignBoard_ForkliftTraffic": {
+"source": "warehouse: SignBoard_ForkliftTraffic",
+"old": 160,
+"new": 288,
+"copies": 2,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.3,
+"box": [
+-120.0,
+-3.3,
+-50.0,
+120.0,
+3.3,
+50.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignAmber": [
+"PaintedParts_008",
+[
+1.0,
+0.539,
+0.01,
+1.0
+]
+],
+"SignBlack": [
+"PaintedParts_008",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0138_SignText_CautionForkliftTraffic": {
+"source": "warehouse: SignText_CautionForkliftTraffic",
+"old": 628,
+"new": 1768,
+"copies": 2,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-80.464,
+-2.7,
+-34.138,
+80.464,
+2.7,
+33.697
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignBlack": [
+"PaintedParts_008",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0139_SignBoard_PedestrianWalkway": {
+"source": "warehouse: SignBoard_PedestrianWalkway",
+"old": 150,
+"new": 254,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-120.0,
+-4.8,
+-27.5,
+120.0,
+2.8,
+27.5
+],
+"sure": 0.998,
+"far_cm": 0.2,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"SignBlack": [
+"PaintedParts_008",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+],
+"GalvanizedSteel": [
+"PaintedParts_008",
+[
+0.552,
+0.578,
+0.597,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0140_SignText_PedestrianWalkway": {
+"source": "warehouse: SignText_PedestrianWalkway",
+"old": 331,
+"new": 973,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-100.8,
+2.2,
+-12.127,
+100.8,
+2.2,
+7.565
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"SignBlack": [
+"PaintedParts_008",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0141_SignBoard_ForkliftsOnly": {
+"source": "warehouse: SignBoard_ForkliftsOnly",
+"old": 150,
+"new": 254,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-110.0,
+-6.3,
+-25.0,
+110.0,
+4.3,
+25.0
+],
+"sure": 0.998,
+"far_cm": 0.2,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignAmber": [
+"PaintedParts_008",
+[
+1.0,
+0.539,
+0.01,
+1.0
+]
+],
+"SignBlack": [
+"PaintedParts_008",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+],
+"GalvanizedSteel": [
+"PaintedParts_008",
+[
+0.552,
+0.578,
+0.597,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0142_SignText_ForkliftsOnly": {
+"source": "warehouse: SignText_ForkliftsOnly",
+"old": 163,
+"new": 463,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-81.072,
+3.7,
+-14.605,
+81.072,
+3.7,
+9.111
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"SignBlack": [
+"PaintedParts_008",
+[
+0.007,
+0.007,
+0.007,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0143_SignBoard_Warehouse": {
+"source": "warehouse: SignBoard_Warehouse",
+"old": 150,
+"new": 254,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-75.0,
+-4.8,
+-18.0,
+75.0,
+2.8,
+18.0
+],
+"sure": 0.997,
+"far_cm": 0.2,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignGreenBright": [
+"PaintedParts_008",
+[
+0.01,
+0.381,
+0.068,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+],
+"GalvanizedSteel": [
+"PaintedParts_008",
+[
+0.552,
+0.578,
+0.597,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0144_SignText_Warehouse": {
+"source": "warehouse: SignText_Warehouse",
+"old": 178,
+"new": 577,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-58.504,
+2.2,
+-8.222,
+58.504,
+2.2,
+7.824
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0145_SignBoard_ProductionFloor": {
+"source": "warehouse: SignBoard_ProductionFloor",
+"old": 150,
+"new": 254,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-95.0,
+-4.8,
+-18.0,
+95.0,
+2.8,
+18.0
+],
+"sure": 0.998,
+"far_cm": 0.2,
+"map": {
+"SignFrame": [
+"PaintedParts_008",
+[
+0.165,
+0.184,
+0.209,
+1.0
+]
+],
+"SignGreenBright": [
+"PaintedParts_008",
+[
+0.01,
+0.381,
+0.068,
+1.0
+]
+],
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+],
+"BoltSteel": [
+"PaintedParts_008",
+[
+0.6039215922355652,
+0.6313725709915161,
+0.658823549747467,
+1.0
+]
+],
+"GalvanizedSteel": [
+"PaintedParts_008",
+[
+0.552,
+0.578,
+0.597,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0146_SignText_ProductionFloor": {
+"source": "warehouse: SignText_ProductionFloor",
+"old": 203,
+"new": 635,
+"copies": 1,
+"slots": [
+"PaintedParts_008"
+],
+"off_cm": 0.0,
+"box": [
+-76.642,
+2.2,
+-7.234,
+76.642,
+2.2,
+6.885
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SignWhite": [
+"PaintedParts_008",
+[
+0.905,
+0.905,
+0.871,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0005_ColumnYellow_13": {
+"source": "building: ColumnYellow_13",
+"old": 214,
+"new": 690,
+"copies": 15,
+"slots": [
+"FoundationConcrete",
+"GalvanisedSteel",
+"PaintedSteelYellow"
+],
+"off_cm": 0.0,
+"box": [
+-47.0,
+-47.0,
+0.0,
+47.0,
+47.0,
+1300.0
+],
+"sure": 1.0,
+"far_cm": 24.5,
+"map": {
+"PaintedSteelYellow.001": [
+"PaintedSteelYellow",
+null
+],
+"FoundationConcrete.001": [
+"FoundationConcrete",
+null
+],
+"GalvanisedSteel.001": [
+"GalvanisedSteel",
+null
+]
+},
+"unused": []
+},
+"SM_0010_CatwalkLadder": {
+"source": "building: CatwalkLadder",
+"old": 664,
+"new": 888,
+"copies": 3,
+"slots": [
+"CatwalkSteel",
+"SafetyYellow_001"
+],
+"off_cm": 0.01,
+"box": [
+-38.297,
+0.0,
+0.0,
+38.297,
+100.297,
+730.0
+],
+"sure": 1.0,
+"far_cm": 0.6,
+"map": {
+"SafetyYellow.001": [
+"SafetyYellow_001",
+null
+],
+"CatwalkSteel.001": [
+"CatwalkSteel",
+null
+]
+},
+"unused": []
+},
+"SM_0014_SideDoor_Leaf": {
+"source": "building: SideDoor_Leaf",
+"old": 414,
+"new": 1231,
+"copies": 1,
+"slots": [
+"DoorPaintGrey",
+"RedHandle",
+"StainlessSteel_001",
+"StainlessSteelDark_003"
+],
+"off_cm": 0.07,
+"box": [
+-178.5,
+-10.379,
+2.5,
+1.5,
+20.642,
+299.0
+],
+"sure": 1.0,
+"far_cm": 1.0,
+"map": {
+"DoorPaintGrey.001": [
+"DoorPaintGrey",
+null
+],
+"StainlessSteel.001": [
+"StainlessSteel_001",
+null
+],
+"RedHandle.001": [
+"RedHandle",
+null
+],
+"StainlessSteelDark.001": [
+"StainlessSteelDark_003",
+null
+]
+},
+"unused": []
+},
+"SM_0079_WallText_TheEyeIs": {
+"source": "building: WallText_TheEyeIs",
+"old": 455,
+"new": 629,
+"copies": 1,
+"slots": [
+"WallPaintRed"
+],
+"off_cm": 0.0,
+"box": [
+-479.818,
+0.4,
+-107.808,
+480.182,
+0.44,
+140.0
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"WallPaintRed.001": [
+"WallPaintRed",
+null
+]
+},
+"unused": []
+},
+"SM_0080_WallText_AlwaysWatching": {
+"source": "building: WallText_AlwaysWatching",
+"old": 1014,
+"new": 1485,
+"copies": 1,
+"slots": [
+"WallPaintRed"
+],
+"off_cm": 0.29,
+"box": [
+-797.404,
+0.4,
+-98.922,
+792.596,
+0.44,
+139.714
+],
+"sure": 1.0,
+"far_cm": 1.2,
+"map": {
+"WallPaintRed.001": [
+"WallPaintRed",
+null
+]
+},
+"unused": []
+},
+"SM_0109_ColumnYellow_11": {
+"source": "building: ColumnYellow_11",
+"old": 214,
+"new": 646,
+"copies": 4,
+"slots": [
+"FoundationConcrete",
+"GalvanisedSteel",
+"PaintedSteelYellow"
+],
+"off_cm": 0.0,
+"box": [
+-47.0,
+-47.0,
+0.0,
+47.0,
+47.0,
+1100.0
+],
+"sure": 1.0,
+"far_cm": 24.5,
+"map": {
+"PaintedSteelYellow.001": [
+"PaintedSteelYellow",
+null
+],
+"FoundationConcrete.001": [
+"FoundationConcrete",
+null
+],
+"GalvanisedSteel.001": [
+"GalvanisedSteel",
+null
+]
+},
+"unused": []
+},
+"SM_0333_GuideRails_1200": {
+"source": "conveyors: GuideRails_1200",
+"old": 252,
+"new": 1040,
+"copies": 51,
+"slots": [
+"AluminiumBrushed",
+"BlackPaint_001",
+"StainlessSteel_028"
+],
+"off_cm": 0.3,
+"box": [
+0.0,
+-28.95,
+97.0,
+120.0,
+28.95,
+141.6
+],
+"sure": 0.969,
+"far_cm": 0.4,
+"map": {
+"AluminiumBrushed.001": [
+"AluminiumBrushed",
+null
+],
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteel_028",
+null
+]
+},
+"unused": []
+},
+"SM_0335_BeltFrame_Bend90": {
+"source": "conveyors: BeltFrame_Bend90",
+"old": 600,
+"new": 1400,
+"copies": 5,
+"slots": [
+"StainlessSteel_028",
+"WearStripPlastic"
+],
+"off_cm": 0.0,
+"box": [
+0.0,
+-21.5,
+86.0,
+171.5,
+150.0,
+103.6
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"WearStripPlastic.001": [
+"WearStripPlastic",
+null
+],
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+]
+},
+"unused": []
+},
+"SM_0336_GuideRails_Bend90": {
+"source": "conveyors: GuideRails_Bend90",
+"old": 1144,
+"new": 3744,
+"copies": 5,
+"slots": [
+"AluminiumBrushed",
+"BlackPaint_001",
+"StainlessSteel_028"
+],
+"off_cm": 0.0,
+"box": [
+0.0,
+-23.7,
+97.0,
+173.7,
+150.0,
+141.6
+],
+"sure": 0.971,
+"far_cm": 0.4,
+"map": {
+"AluminiumBrushed.001": [
+"AluminiumBrushed",
+null
+],
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteel_028",
+null
+]
+},
+"unused": []
+},
+"SM_0340_BeltLegs": {
+"source": "conveyors: BeltLegs",
+"old": 212,
+"new": 540,
+"copies": 41,
+"slots": [
+"StainlessSteel_028",
+"StainlessSteelDark_032"
+],
+"off_cm": 0.3,
+"box": [
+-6.0,
+-21.169,
+0.0,
+6.0,
+21.169,
+85.9
+],
+"sure": 1.0,
+"far_cm": 0.8,
+"map": {
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_032",
+null
+]
+},
+"unused": []
+},
+"SM_0344_BeltJoint_SensorBrackets": {
+"source": "conveyors: BeltJoint_SensorBrackets",
+"old": 108,
+"new": 372,
+"copies": 16,
+"slots": [
+"StainlessSteel_028",
+"StainlessSteelDark_032"
+],
+"off_cm": 0.0,
+"box": [
+-2.5,
+-28.8,
+93.0,
+2.5,
+33.9,
+116.2
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_032",
+null
+]
+},
+"unused": []
+},
+"SM_0345_BeltJoint_SplicePlates": {
+"source": "conveyors: BeltJoint_SplicePlates",
+"old": 94,
+"new": 274,
+"copies": 16,
+"slots": [
+"StainlessSteel_028",
+"StainlessSteelDark_032"
+],
+"off_cm": 0.0,
+"box": [
+-9.0,
+-22.6,
+85.3,
+9.0,
+22.6,
+100.3
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_032",
+null
+]
+},
+"unused": []
+},
+"SM_0346_BeltSensorBracket": {
+"source": "conveyors: BeltSensorBracket",
+"old": 108,
+"new": 372,
+"copies": 4,
+"slots": [
+"StainlessSteel_028",
+"StainlessSteelDark_032"
+],
+"off_cm": 0.0,
+"box": [
+-2.5,
+-28.8,
+97.0,
+2.5,
+33.9,
+116.2
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"StainlessSteel.002": [
+"StainlessSteel_028",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_032",
+null
+]
+},
+"unused": []
+},
+"SM_0347_CrossoverStairs": {
+"source": "conveyors: CrossoverStairs",
+"old": 2202,
+"new": 7512,
+"copies": 2,
+"slots": [
+"StainlessSteelDark_033",
+"StairNosing",
+"StairTread",
+"YellowPaint"
+],
+"off_cm": 0.1,
+"box": [
+-283.5,
+-75.5,
+0.0,
+283.5,
+75.5,
+315.982
+],
+"sure": 0.993,
+"far_cm": 1.6,
+"map": {
+"StairTread.001": [
+"StairTread",
+null
+],
+"YellowPaint.001": [
+"YellowPaint",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_033",
+null
+],
+"StairNosing.001": [
+"StairNosing",
+null
+]
+},
+"unused": []
+},
+"SM_0348_FencePost_1100_Yellow": {
+"source": "conveyors: FencePost_1100_Yellow",
+"old": 62,
+"new": 122,
+"copies": 6,
+"slots": [
+"BlackPaint_002",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.2,
+"box": [
+-6.0,
+-5.0,
+0.2,
+6.0,
+5.0,
+110.2
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_002",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0349_FenceFrame_1100_YellowTop_W2400": {
+"source": "conveyors: FenceFrame_1100_YellowTop_W2400",
+"old": 80,
+"new": 240,
+"copies": 3,
+"slots": [
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.0,
+"box": [
+1.9,
+-1.6,
+6.75,
+238.1,
+1.6,
+108.25
+],
+"sure": 0.999,
+"far_cm": 0.2,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0351_FencePost_1100": {
+"source": "conveyors: FencePost_1100",
+"old": 62,
+"new": 122,
+"copies": 4,
+"slots": [
+"BlackPaint_002",
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034"
+],
+"off_cm": 0.2,
+"box": [
+-6.0,
+-5.0,
+0.2,
+6.0,
+5.0,
+110.2
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_002",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0353_FenceFrame_2100_W1200": {
+"source": "conveyors: FenceFrame_2100_W1200",
+"old": 80,
+"new": 240,
+"copies": 1,
+"slots": [
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034"
+],
+"off_cm": 0.0,
+"box": [
+1.9,
+-1.6,
+6.75,
+118.1,
+1.6,
+208.25
+],
+"sure": 0.999,
+"far_cm": 0.2,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0355_FencePost_2100": {
+"source": "conveyors: FencePost_2100",
+"old": 62,
+"new": 122,
+"copies": 9,
+"slots": [
+"BlackPaint_002",
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034"
+],
+"off_cm": 0.2,
+"box": [
+-6.0,
+-5.0,
+0.2,
+6.0,
+5.0,
+210.2
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_002",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0356_FenceFrame_2100_W2400": {
+"source": "conveyors: FenceFrame_2100_W2400",
+"old": 80,
+"new": 240,
+"copies": 7,
+"slots": [
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034"
+],
+"off_cm": 0.0,
+"box": [
+1.9,
+-1.6,
+6.75,
+238.1,
+1.6,
+208.25
+],
+"sure": 0.999,
+"far_cm": 0.2,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0358_FencePost_2000_Yellow": {
+"source": "conveyors: FencePost_2000_Yellow",
+"old": 62,
+"new": 122,
+"copies": 4,
+"slots": [
+"BlackPaint_002",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.2,
+"box": [
+-6.0,
+-5.0,
+0.2,
+6.0,
+5.0,
+200.2
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_002",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0359_FenceFrame_2000_YellowTop_W1270": {
+"source": "conveyors: FenceFrame_2000_YellowTop_W1270",
+"old": 80,
+"new": 240,
+"copies": 2,
+"slots": [
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.0,
+"box": [
+1.9,
+-1.6,
+6.75,
+125.1,
+1.6,
+198.25
+],
+"sure": 0.999,
+"far_cm": 0.2,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0361_FenceFrame_1100_YellowTop_W1200": {
+"source": "conveyors: FenceFrame_1100_YellowTop_W1200",
+"old": 80,
+"new": 240,
+"copies": 4,
+"slots": [
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.0,
+"box": [
+1.9,
+-1.6,
+6.75,
+118.1,
+1.6,
+108.25
+],
+"sure": 0.998,
+"far_cm": 0.2,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0363_CurtainPost_1900": {
+"source": "conveyors: CurtainPost_1900",
+"old": 170,
+"new": 562,
+"copies": 6,
+"slots": [
+"BlackPaint_002",
+"DarkLens",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.4,
+"box": [
+-11.1,
+-9.0,
+0.4,
+9.0,
+9.0,
+193.25
+],
+"sure": 0.984,
+"far_cm": 0.5,
+"map": {
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+],
+"DarkLens.001": [
+"DarkLens",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_002",
+null
+]
+},
+"unused": []
+},
+"SM_0365_CurtainPost_1100": {
+"source": "conveyors: CurtainPost_1100",
+"old": 170,
+"new": 442,
+"copies": 2,
+"slots": [
+"BlackPaint_002",
+"DarkLens",
+"StainlessSteelDark_034",
+"YellowPaint_001"
+],
+"off_cm": 0.4,
+"box": [
+-11.1,
+-9.0,
+0.4,
+9.0,
+9.0,
+113.25
+],
+"sure": 0.986,
+"far_cm": 0.5,
+"map": {
+"YellowPaint.001": [
+"YellowPaint_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+],
+"DarkLens.001": [
+"DarkLens",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_002",
+null
+]
+},
+"unused": []
+},
+"SM_0370_LightPole": {
+"source": "conveyors: LightPole",
+"old": 188,
+"new": 369,
+"copies": 2,
+"slots": [
+"PaintedSteelDarkGrey_001",
+"StainlessSteelDark_034"
+],
+"off_cm": 0.3,
+"box": [
+-8.0,
+-8.0,
+0.3,
+8.0,
+8.0,
+205.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"PaintedSteelDarkGrey": [
+"PaintedSteelDarkGrey_001",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_034",
+null
+]
+},
+"unused": []
+},
+"SM_0371_SafetyRailPost": {
+"source": "conveyors: SafetyRailPost",
+"old": 76,
+"new": 168,
+"copies": 35,
+"slots": [
+"BlackPaint_003",
+"SafetyYellow_003",
+"StainlessSteelDark_036"
+],
+"off_cm": 0.3,
+"box": [
+-10.0,
+-10.0,
+0.3,
+10.0,
+10.0,
+110.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"SafetyYellow.002": [
+"SafetyYellow_003",
+null
+],
+"BlackPaint.001": [
+"BlackPaint_003",
+null
+],
+"StainlessSteelDark.002": [
+"StainlessSteelDark_036",
+null
+]
+},
+"unused": []
+},
+"SM_0372_SafetyRailBay_2000": {
+"source": "conveyors: SafetyRailBay_2000",
+"old": 80,
+"new": 208,
+"copies": 32,
+"slots": [
+"SafetyYellow_003"
+],
+"off_cm": 0.0,
+"box": [
+5.0,
+-4.9,
+48.5,
+195.0,
+4.9,
+109.0
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SafetyYellow.002": [
+"SafetyYellow_003",
+null
+]
+},
+"unused": []
+},
+"SM_0289_Robot_Pedestal": {
+"source": "robots: Robot_Pedestal",
+"old": 1026,
+"new": 1374,
+"copies": 2,
+"slots": [
+"MachineMetal",
+"MachinePaint_034"
+],
+"off_cm": 0.0,
+"box": [
+-75.0,
+-75.0,
+0.0,
+75.0,
+75.0,
+105.0
+],
+"sure": 1.0,
+"far_cm": 0.9,
+"map": {
+"GalvanizedSteel.001": [
+"MachineMetal",
+[
+0.665,
+0.687,
+0.708,
+1.0
+]
+],
+"PaintedSteelGrey": [
+"MachinePaint_034",
+[
+0.485,
+0.521,
+0.558,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"BlackPaint.002": [
+"MachinePaint_034",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0290_Robot_Turntable": {
+"source": "robots: Robot_Turntable",
+"old": 3168,
+"new": 5715,
+"copies": 2,
+"slots": [
+"MachineMetal",
+"MachinePaint_034"
+],
+"off_cm": 0.39,
+"box": [
+-62.0,
+-59.963,
+0.0,
+62.0,
+77.0,
+107.5
+],
+"sure": 0.997,
+"far_cm": 1.5,
+"map": {
+"YellowPaint.002": [
+"MachinePaint_034",
+[
+0.947,
+0.761,
+0.0,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"PaintedSteelGrey": [
+"MachinePaint_034",
+[
+0.485,
+0.521,
+0.558,
+1.0
+]
+],
+"BlackPaint.002": [
+"MachinePaint_034",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0291_Robot_LowerArm": {
+"source": "robots: Robot_LowerArm",
+"old": 594,
+"new": 1062,
+"copies": 2,
+"slots": [
+"MachineMetal",
+"MachinePaint_034"
+],
+"off_cm": 0.12,
+"box": [
+-19.0,
+-22.377,
+-22.5,
+19.0,
+125.0,
+22.5
+],
+"sure": 0.998,
+"far_cm": 0.4,
+"map": {
+"YellowPaint.002": [
+"MachinePaint_034",
+[
+0.947,
+0.761,
+0.0,
+1.0
+]
+],
+"BlackPaint.002": [
+"MachinePaint_034",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0292_Robot_UpperArm": {
+"source": "robots: Robot_UpperArm",
+"old": 1946,
+"new": 15760,
+"copies": 2,
+"slots": [
+"MachineMetal",
+"MachinePaint_034"
+],
+"off_cm": 0.02,
+"box": [
+-25.0,
+-35.5,
+-22.0,
+38.5,
+156.477,
+22.0
+],
+"sure": 0.994,
+"far_cm": 0.9,
+"map": {
+"YellowPaint.002": [
+"MachinePaint_034",
+[
+0.947,
+0.761,
+0.0,
+1.0
+]
+],
+"PaintedSteelGrey": [
+"MachinePaint_034",
+[
+0.485,
+0.521,
+0.558,
+1.0
+]
+],
+"BlackPaint.002": [
+"MachinePaint_034",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"BlackRubber.001": [
+"MachinePaint_034",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0293_Robot_Wrist": {
+"source": "robots: Robot_Wrist",
+"old": 744,
+"new": 973,
+"copies": 2,
+"slots": [
+"MachineMetal",
+"MachinePaint_034"
+],
+"off_cm": 0.03,
+"box": [
+-17.0,
+-12.974,
+-44.5,
+17.0,
+12.974,
+13.0
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"PaintedSteelGrey": [
+"MachinePaint_034",
+[
+0.485,
+0.521,
+0.558,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0294_Robot_HeadTurn": {
+"source": "robots: Robot_HeadTurn",
+"old": 304,
+"new": 406,
+"copies": 2,
+"slots": [
+"MachineMetal"
+],
+"off_cm": 0.02,
+"box": [
+-15.0,
+-8.982,
+-3.4,
+15.0,
+8.982,
+10.4
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0295_Robot_Head": {
+"source": "robots: Robot_Head",
+"old": 6240,
+"new": 13744,
+"copies": 2,
+"slots": [
+"MachineMetal",
+"MachinePaint_034"
+],
+"off_cm": 0.0,
+"box": [
+-77.5,
+-40.0,
+-15.0,
+77.5,
+40.0,
+14.0
+],
+"sure": 0.985,
+"far_cm": 11.2,
+"map": {
+"Aluminium": [
+"MachineMetal",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"BlackPaint.002": [
+"MachinePaint_034",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"PaintedSteelGrey": [
+"MachinePaint_034",
+[
+0.485,
+0.521,
+0.558,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"BlackRubber.001": [
+"MachinePaint_034",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0297_DropZone_GuideRails": {
+"source": "robots: DropZone_GuideRails",
+"old": 744,
+"new": 2440,
+"copies": 1,
+"slots": [
+"MachineMetal_001",
+"StainlessSteel_026"
+],
+"off_cm": 0.1,
+"box": [
+-78.0,
+-60.7,
+88.0,
+145.0,
+24.5,
+141.0
+],
+"sure": 0.987,
+"far_cm": 0.4,
+"map": {
+"Aluminium": [
+"MachineMetal_001",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_001",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"StainlessSteel.003": [
+"StainlessSteel_026",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_001",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0301_DropZone_TransferRollers": {
+"source": "robots: DropZone_TransferRollers",
+"old": 408,
+"new": 988,
+"copies": 1,
+"slots": [
+"MachineMetal_001",
+"StainlessSteel_026"
+],
+"off_cm": 0.01,
+"box": [
+120.5,
+-18.9,
+86.0,
+148.0,
+18.9,
+101.989
+],
+"sure": 0.998,
+"far_cm": 0.3,
+"map": {
+"StainlessSteel.003": [
+"StainlessSteel_026",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_001",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_001",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0308_PickZone_GuideRails": {
+"source": "robots: PickZone_GuideRails",
+"old": 744,
+"new": 2440,
+"copies": 1,
+"slots": [
+"MachineMetal_002",
+"StainlessSteel_027"
+],
+"off_cm": 0.1,
+"box": [
+-145.0,
+-60.7,
+88.0,
+78.0,
+24.5,
+141.0
+],
+"sure": 0.987,
+"far_cm": 0.4,
+"map": {
+"Aluminium": [
+"MachineMetal_002",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_002",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"StainlessSteel.003": [
+"StainlessSteel_027",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_002",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0312_PickZone_SplitterPaddle": {
+"source": "robots: PickZone_SplitterPaddle",
+"old": 76,
+"new": 236,
+"copies": 1,
+"slots": [
+"MachineMetal_002",
+"StainlessSteel_027"
+],
+"off_cm": 0.04,
+"box": [
+-1.359,
+-1.7,
+-11.0,
+50.0,
+1.7,
+63.0
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"StainlessSteel.003": [
+"StainlessSteel_027",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_002",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_002",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0314_PickZone_TransferRollers": {
+"source": "robots: PickZone_TransferRollers",
+"old": 408,
+"new": 988,
+"copies": 1,
+"slots": [
+"MachineMetal_002",
+"StainlessSteel_027"
+],
+"off_cm": 0.01,
+"box": [
+-148.0,
+-18.9,
+86.0,
+-120.5,
+18.9,
+101.989
+],
+"sure": 0.998,
+"far_cm": 0.3,
+"map": {
+"StainlessSteel.003": [
+"StainlessSteel_027",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_002",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_002",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0315_Rack_Roller": {
+"source": "robots: Rack_Roller",
+"old": 180,
+"new": 332,
+"copies": 223,
+"slots": [
+"MachineMetal_003"
+],
+"off_cm": 0.07,
+"box": [
+-4.5,
+-99.9,
+-4.432,
+4.5,
+99.9,
+4.432
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"Aluminium": [
+"MachineMetal_003",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_003",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0316_RackSection_Leg": {
+"source": "robots: RackSection_Leg",
+"old": 428,
+"new": 748,
+"copies": 6,
+"slots": [
+"MachineMetal_004"
+],
+"off_cm": 0.0,
+"box": [
+-109.167,
+-100.1,
+0.0,
+109.167,
+100.1,
+31.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"GalvanizedSteel.001": [
+"MachineMetal_004",
+[
+0.665,
+0.687,
+0.708,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_004",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0317_RackSection_Straight": {
+"source": "robots: RackSection_Straight",
+"old": 428,
+"new": 748,
+"copies": 11,
+"slots": [
+"MachineMetal_005"
+],
+"off_cm": 0.0,
+"box": [
+-98.182,
+-100.1,
+0.0,
+98.182,
+100.1,
+31.0
+],
+"sure": 1.0,
+"far_cm": 0.3,
+"map": {
+"GalvanizedSteel.001": [
+"MachineMetal_005",
+[
+0.665,
+0.687,
+0.708,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_005",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0324_RackPusher_Frame": {
+"source": "robots: RackPusher_Frame",
+"old": 4476,
+"new": 11576,
+"copies": 1,
+"slots": [
+"MachineMetal_007",
+"MachinePaint_041"
+],
+"off_cm": 0.0,
+"box": [
+-103.0,
+64.55,
+0.0,
+103.0,
+160.5,
+251.2
+],
+"sure": 0.969,
+"far_cm": 1.0,
+"map": {
+"LightGreyPaint": [
+"MachinePaint_041",
+[
+0.617,
+0.644,
+0.672,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"PaintedSteelGrey": [
+"MachinePaint_041",
+[
+0.485,
+0.521,
+0.558,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_007",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_007",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"BlackPaint.002": [
+"MachinePaint_041",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0325_RackPusher_Row_1": {
+"source": "robots: RackPusher_Row_1",
+"old": 660,
+"new": 1904,
+"copies": 1,
+"slots": [
+"MachineMetal_007",
+"MachinePaint_041"
+],
+"off_cm": 0.23,
+"box": [
+-85.0,
+0.0,
+-9.977,
+85.0,
+89.25,
+9.977
+],
+"sure": 0.992,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.001": [
+"MachinePaint_041",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_007",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_007",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0326_RackPusher_Row_2": {
+"source": "robots: RackPusher_Row_2",
+"old": 660,
+"new": 1904,
+"copies": 1,
+"slots": [
+"MachineMetal_007",
+"MachinePaint_041"
+],
+"off_cm": 0.23,
+"box": [
+-85.0,
+0.0,
+-9.977,
+85.0,
+89.25,
+9.977
+],
+"sure": 0.992,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.001": [
+"MachinePaint_041",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_007",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_007",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0327_RackPusher_Row_3": {
+"source": "robots: RackPusher_Row_3",
+"old": 660,
+"new": 1904,
+"copies": 1,
+"slots": [
+"MachineMetal_007",
+"MachinePaint_041"
+],
+"off_cm": 0.23,
+"box": [
+-85.0,
+0.0,
+-9.977,
+85.0,
+89.25,
+9.977
+],
+"sure": 0.992,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.001": [
+"MachinePaint_041",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_007",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_007",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0328_RackPusher_Row_4": {
+"source": "robots: RackPusher_Row_4",
+"old": 660,
+"new": 1904,
+"copies": 1,
+"slots": [
+"MachineMetal_007",
+"MachinePaint_041"
+],
+"off_cm": 0.23,
+"box": [
+-85.0,
+0.0,
+-9.977,
+85.0,
+89.25,
+9.977
+],
+"sure": 0.992,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.001": [
+"MachinePaint_041",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_007",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_007",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0329_RackPusher_Row_5": {
+"source": "robots: RackPusher_Row_5",
+"old": 660,
+"new": 1904,
+"copies": 1,
+"slots": [
+"MachineMetal_007",
+"MachinePaint_041"
+],
+"off_cm": 0.23,
+"box": [
+-85.0,
+0.0,
+-9.977,
+85.0,
+89.25,
+9.977
+],
+"sure": 0.992,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.001": [
+"MachinePaint_041",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"Aluminium": [
+"MachineMetal_007",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"PlainSteel": [
+"MachineMetal_007",
+[
+0.708,
+0.73,
+0.745,
+1.0
+]
+],
+"DarkMetal": [
+"MachineMetal_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0187_HeadCarriage": {
+"source": "cabinets: HeadCarriage",
+"old": 3456,
+"new": 8204,
+"copies": 1,
+"slots": [
+"MachinePaint_011",
+"StainlessSteel_008",
+"StainlessSteelDark_011"
+],
+"off_cm": 0.02,
+"box": [
+-8.0,
+-232.177,
+-21.5,
+34.2,
+232.177,
+44.0
+],
+"sure": 0.987,
+"far_cm": 2.8,
+"map": {
+"StainlessSteel.004": [
+"StainlessSteel_008",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"Aluminium.001": [
+"StainlessSteel_008",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"HoseBlue": [
+"MachinePaint_011",
+[
+0.122,
+0.434,
+0.839,
+1.0
+]
+],
+"StainlessSteelDark.003": [
+"StainlessSteelDark_011",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.002": [
+"MachinePaint_011",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"BlackPaint.003": [
+"MachinePaint_011",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0193_Pusher": {
+"source": "cabinets: Pusher",
+"old": 204,
+"new": 508,
+"copies": 1,
+"slots": [
+"MachinePaint_011",
+"StainlessSteel_008",
+"StainlessSteelDark_011"
+],
+"off_cm": 0.0,
+"box": [
+-2.2,
+-216.0,
+-10.0,
+55.0,
+216.0,
+10.0
+],
+"sure": 0.773,
+"far_cm": 0.4,
+"map": {
+"StainlessSteelDark.003": [
+"StainlessSteelDark_011",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"WhitePlastic": [
+"MachinePaint_011",
+[
+0.913,
+0.93,
+0.965,
+1.0
+]
+],
+"StainlessSteel.004": [
+"StainlessSteel_008",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0207_HeadCarriage_001": {
+"source": "cabinets: HeadCarriage.001",
+"old": 5652,
+"new": 14048,
+"copies": 1,
+"slots": [
+"MachinePaint_017",
+"StainlessSteel_016",
+"StainlessSteelDark_018"
+],
+"off_cm": 0.02,
+"box": [
+-8.0,
+-232.177,
+-27.5,
+34.2,
+232.177,
+44.0
+],
+"sure": 0.973,
+"far_cm": 1.1,
+"map": {
+"StainlessSteel.004": [
+"StainlessSteel_016",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"Aluminium.001": [
+"StainlessSteel_016",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"StainlessSteelDark.003": [
+"StainlessSteelDark_018",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"HoseRed": [
+"MachinePaint_017",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+],
+"HoseBlue": [
+"MachinePaint_017",
+[
+0.122,
+0.434,
+0.839,
+1.0
+]
+],
+"HoseGreen": [
+"MachinePaint_017",
+[
+0.181,
+0.791,
+0.361,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0213_Pusher_001": {
+"source": "cabinets: Pusher.001",
+"old": 204,
+"new": 508,
+"copies": 1,
+"slots": [
+"MachinePaint_017",
+"StainlessSteel_016",
+"StainlessSteelDark_018"
+],
+"off_cm": 0.0,
+"box": [
+-2.2,
+-216.0,
+-10.0,
+55.0,
+216.0,
+10.0
+],
+"sure": 0.773,
+"far_cm": 0.4,
+"map": {
+"StainlessSteelDark.003": [
+"StainlessSteelDark_018",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"WhitePlastic": [
+"MachinePaint_017",
+[
+0.913,
+0.93,
+0.965,
+1.0
+]
+],
+"StainlessSteel.004": [
+"StainlessSteel_016",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0218_Kicker": {
+"source": "cabinets: Kicker",
+"old": 92,
+"new": 256,
+"copies": 1,
+"slots": [
+"MachinePaint_020",
+"StainlessSteel_019",
+"StainlessSteelDark_021"
+],
+"off_cm": 0.0,
+"box": [
+-25.0,
+-59.0,
+-12.0,
+25.0,
+1.4,
+6.0
+],
+"sure": 0.967,
+"far_cm": 0.3,
+"map": {
+"StainlessSteelDark.003": [
+"StainlessSteelDark_021",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"WhitePlastic": [
+"MachinePaint_020",
+[
+0.913,
+0.93,
+0.965,
+1.0
+]
+],
+"StainlessSteel.004": [
+"StainlessSteel_019",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0147_Carriage": {
+"source": "caps: Carriage",
+"old": 464,
+"new": 1074,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteel_003",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-10.0,
+-153.0,
+-7.0,
+10.5,
+153.0,
+7.25
+],
+"sure": 0.989,
+"far_cm": 0.7,
+"map": {
+"AluminiumBrushed.002": [
+"MachinePaint",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"BlackPaint.004": [
+"MachinePaint",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"StainlessSteel.005": [
+"StainlessSteel_003",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"RedHandle.002": [
+"MachinePaint",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0148_Claw1": {
+"source": "caps: Claw1",
+"old": 418,
+"new": 1092,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteel_003",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.07,
+"box": [
+-7.727,
+-9.384,
+-2.75,
+7.8,
+7.782,
+45.0
+],
+"sure": 0.916,
+"far_cm": 0.6,
+"map": {
+"StainlessSteel.005": [
+"StainlessSteel_003",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"AluminiumBrushed.002": [
+"MachinePaint",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"BlackPaint.004": [
+"MachinePaint",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0149_Claw1_Finger1": {
+"source": "caps: Claw1_Finger1",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0150_Claw1_Finger2": {
+"source": "caps: Claw1_Finger2",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0151_Claw1_Finger3": {
+"source": "caps: Claw1_Finger3",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0152_Claw2": {
+"source": "caps: Claw2",
+"old": 418,
+"new": 1092,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteel_003",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.07,
+"box": [
+-7.727,
+-9.384,
+-2.75,
+7.8,
+7.782,
+45.0
+],
+"sure": 0.916,
+"far_cm": 0.6,
+"map": {
+"StainlessSteel.005": [
+"StainlessSteel_003",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"AluminiumBrushed.002": [
+"MachinePaint",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"BlackPaint.004": [
+"MachinePaint",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0153_Claw2_Finger1": {
+"source": "caps: Claw2_Finger1",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0154_Claw2_Finger2": {
+"source": "caps: Claw2_Finger2",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0155_Claw2_Finger3": {
+"source": "caps: Claw2_Finger3",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0156_Claw3": {
+"source": "caps: Claw3",
+"old": 418,
+"new": 1092,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteel_003",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.07,
+"box": [
+-7.727,
+-9.384,
+-2.75,
+7.8,
+7.782,
+45.0
+],
+"sure": 0.916,
+"far_cm": 0.6,
+"map": {
+"StainlessSteel.005": [
+"StainlessSteel_003",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"AluminiumBrushed.002": [
+"MachinePaint",
+[
+0.807,
+0.823,
+0.847,
+1.0
+]
+],
+"BlackPaint.004": [
+"MachinePaint",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0157_Claw3_Finger1": {
+"source": "caps: Claw3_Finger1",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0158_Claw3_Finger2": {
+"source": "caps: Claw3_Finger2",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0159_Claw3_Finger3": {
+"source": "caps: Claw3_Finger3",
+"old": 80,
+"new": 160,
+"copies": 1,
+"slots": [
+"MachinePaint",
+"StainlessSteelDark_007"
+],
+"off_cm": 0.0,
+"box": [
+-0.4,
+-2.5,
+-9.6,
+2.7,
+2.5,
+1.2
+],
+"sure": 0.983,
+"far_cm": 0.1,
+"map": {
+"StainlessSteelDark.004": [
+"StainlessSteelDark_007",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0178_KickerPlate": {
+"source": "caps: KickerPlate",
+"old": 84,
+"new": 218,
+"copies": 1,
+"slots": [
+"MachinePaint_007",
+"StainlessSteel_006",
+"StainlessSteelDark_009"
+],
+"off_cm": 0.0,
+"box": [
+-56.0,
+-15.0,
+-11.0,
+1.0,
+15.0,
+11.0
+],
+"sure": 0.981,
+"far_cm": 0.3,
+"map": {
+"StainlessSteel.005": [
+"StainlessSteel_006",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_009",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0179_SamplingHead": {
+"source": "caps: SamplingHead",
+"old": 524,
+"new": 901,
+"copies": 1,
+"slots": [
+"MachinePaint_007",
+"StainlessSteel_006",
+"StainlessSteelDark_009"
+],
+"off_cm": 0.04,
+"box": [
+-11.5,
+-8.0,
+-15.5,
+13.695,
+8.6,
+72.0
+],
+"sure": 1.0,
+"far_cm": 0.8,
+"map": {
+"StainlessSteel.005": [
+"StainlessSteel_006",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_009",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+],
+"BlackPaint.004": [
+"MachinePaint_007",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"BlackRubber.003": [
+"MachinePaint_007",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"RedHandle.002": [
+"MachinePaint_007",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0250_PickupTube": {
+"source": "caps: PickupTube",
+"old": 168,
+"new": 396,
+"copies": 1,
+"slots": [
+"StainlessSteel_024",
+"StainlessSteelDark_026"
+],
+"off_cm": 0.09,
+"box": [
+-105.108,
+-8.863,
+-30.606,
+-16.0,
+62.862,
+11.0
+],
+"sure": 1.0,
+"far_cm": 1.9,
+"map": {
+"StainlessSteel.005": [
+"StainlessSteel_024",
+null
+],
+"StainlessSteelDark.004": [
+"StainlessSteelDark_026",
+null
+]
+},
+"unused": []
+},
+"SM_0254_StretchWrap": {
+"source": "plantprops: StretchWrap",
+"old": 528,
+"new": 2088,
+"copies": 1,
+"slots": [
+"StretchWrap"
+],
+"off_cm": 0.03,
+"box": [
+-64.099,
+-53.7,
+12.0,
+64.097,
+53.683,
+115.75
+],
+"sure": 1.0,
+"far_cm": 0.7,
+"map": {
+"StretchWrap.001": [
+"StretchWrap",
+null
+]
+},
+"unused": []
+},
+"SM_0262_Broom": {
+"source": "plantprops: Broom",
+"old": 1054,
+"new": 3044,
+"copies": 1,
+"slots": [
+"BareMetal",
+"MachinePaint_026",
+"MatteStuff_001"
+],
+"off_cm": 0.5,
+"box": [
+-22.264,
+-3.87,
+0.003,
+22.313,
+3.875,
+151.72
+],
+"sure": 1.0,
+"far_cm": 0.8,
+"map": {
+"BroomWood": [
+"MatteStuff_001",
+[
+0.539,
+0.386,
+0.22,
+1.0
+]
+],
+"Bristle": [
+"MatteStuff_001",
+[
+0.227,
+0.191,
+0.156,
+1.0
+]
+],
+"StainlessSteelDark.005": [
+"BareMetal",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+],
+"BlueHandle": [
+"MachinePaint_026",
+[
+0.184,
+0.434,
+0.723,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0263_Dustpan": {
+"source": "plantprops: Dustpan",
+"old": 328,
+"new": 942,
+"copies": 1,
+"slots": [
+"MatteStuff_002"
+],
+"off_cm": 0.01,
+"box": [
+-15.0,
+-32.3,
+0.0,
+15.0,
+13.5,
+10.484
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"DarkPlastic": [
+"MatteStuff_002",
+[
+0.144,
+0.156,
+0.171,
+1.0
+]
+],
+"BlackRubber.004": [
+"MatteStuff_002",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0266_InspectionClipboard": {
+"source": "plantprops: InspectionClipboard",
+"old": 314,
+"new": 822,
+"copies": 1,
+"slots": [
+"BareMetal_001",
+"MatteStuff_003"
+],
+"off_cm": 0.01,
+"box": [
+-3.69,
+-12.0,
+-32.0,
+0.4,
+12.0,
+3.085
+],
+"sure": 0.997,
+"far_cm": 0.3,
+"map": {
+"Hardboard": [
+"MatteStuff_003",
+[
+0.418,
+0.292,
+0.165,
+1.0
+]
+],
+"Paper": [
+"MatteStuff_003",
+[
+0.947,
+0.939,
+0.905,
+1.0
+]
+],
+"InkBlack": [
+"MatteStuff_003",
+[
+0.133,
+0.133,
+0.133,
+1.0
+]
+],
+"InkGrey": [
+"MatteStuff_003",
+[
+0.539,
+0.539,
+0.539,
+1.0
+]
+],
+"InkBlue": [
+"MatteStuff_003",
+[
+0.178,
+0.309,
+0.638,
+1.0
+]
+],
+"StainlessSteel.006": [
+"BareMetal_001",
+[
+0.776,
+0.791,
+0.807,
+1.0
+]
+],
+"StainlessSteelDark.005": [
+"BareMetal_001",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0267_HandJack_Forks": {
+"source": "plantprops: HandJack_Forks",
+"old": 390,
+"new": 618,
+"copies": 1,
+"slots": [
+"MachinePaint_028",
+"MatteStuff_004"
+],
+"off_cm": 0.0,
+"box": [
+-35.0,
+-49.0,
+0.9,
+35.0,
+72.5,
+36.5
+],
+"sure": 0.96,
+"far_cm": 0.0,
+"map": {
+"JackRed": [
+"MachinePaint_028",
+[
+0.638,
+0.168,
+0.125,
+1.0
+]
+],
+"BlackPaint.005": [
+"MachinePaint_028",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+],
+"SignWhite.001": [
+"MachinePaint_028",
+[
+0.956,
+0.956,
+0.939,
+1.0
+]
+],
+"InkBlack": [
+"MatteStuff_004",
+[
+0.133,
+0.133,
+0.133,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0268_HandJack_Handle": {
+"source": "plantprops: HandJack_Handle",
+"old": 472,
+"new": 978,
+"copies": 1,
+"slots": [
+"BareMetal_002",
+"MachinePaint_028",
+"MatteStuff_004"
+],
+"off_cm": 0.12,
+"box": [
+-12.941,
+-13.628,
+-2.165,
+12.941,
+2.602,
+99.639
+],
+"sure": 0.976,
+"far_cm": 1.8,
+"map": {
+"StainlessSteelDark.005": [
+"BareMetal_002",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+],
+"JackRed": [
+"MachinePaint_028",
+[
+0.638,
+0.168,
+0.125,
+1.0
+]
+],
+"BlackRubber.004": [
+"MatteStuff_004",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0269_HandJack_LoadRoller_Left": {
+"source": "plantprops: HandJack_LoadRoller_Left",
+"old": 312,
+"new": 536,
+"copies": 1,
+"slots": [
+"BareMetal_002",
+"MachinePaint_028"
+],
+"off_cm": 0.03,
+"box": [
+-5.75,
+-7.947,
+-3.5,
+5.75,
+7.947,
+3.5
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SafetyYellow.003": [
+"MachinePaint_028",
+[
+0.888,
+0.68,
+0.109,
+1.0
+]
+],
+"StainlessSteelDark.005": [
+"BareMetal_002",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0270_HandJack_LoadRoller_Right": {
+"source": "plantprops: HandJack_LoadRoller_Right",
+"old": 312,
+"new": 536,
+"copies": 1,
+"slots": [
+"BareMetal_002",
+"MachinePaint_028"
+],
+"off_cm": 0.03,
+"box": [
+-5.75,
+-7.947,
+-3.5,
+5.75,
+7.947,
+3.5
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"SafetyYellow.003": [
+"MachinePaint_028",
+[
+0.888,
+0.68,
+0.109,
+1.0
+]
+],
+"StainlessSteelDark.005": [
+"BareMetal_002",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0271_HandJack_PumpHead": {
+"source": "plantprops: HandJack_PumpHead",
+"old": 1092,
+"new": 1788,
+"copies": 1,
+"slots": [
+"BareMetal_002",
+"MachinePaint_028",
+"MatteStuff_004"
+],
+"off_cm": 0.04,
+"box": [
+-11.0,
+-10.5,
+-8.0,
+11.0,
+7.956,
+40.0
+],
+"sure": 0.981,
+"far_cm": 0.7,
+"map": {
+"StainlessSteel.006": [
+"BareMetal_002",
+[
+0.776,
+0.791,
+0.807,
+1.0
+]
+],
+"JackRed": [
+"MachinePaint_028",
+[
+0.638,
+0.168,
+0.125,
+1.0
+]
+],
+"StainlessSteelDark.005": [
+"BareMetal_002",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+],
+"BlackRubber.004": [
+"MatteStuff_004",
+[
+0.138,
+0.156,
+0.181,
+1.0
+]
+],
+"BlackPaint.005": [
+"MachinePaint_028",
+[
+0.091,
+0.098,
+0.109,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0410_HangingSign": {
+"source": "plantprops: HangingSign",
+"old": 356,
+"new": 688,
+"copies": 1,
+"slots": [
+"BareMetal_007",
+"MachinePaint_052"
+],
+"off_cm": 0.0,
+"box": [
+-134.0,
+-4.5,
+-4.0,
+134.0,
+4.5,
+156.687
+],
+"sure": 1.0,
+"far_cm": 0.4,
+"map": {
+"DarkSteel": [
+"BareMetal_007",
+[
+0.227,
+0.246,
+0.27,
+1.0
+]
+],
+"SignGreen.001": [
+"MachinePaint_052",
+[
+0.004,
+0.07,
+0.027,
+1.0
+]
+],
+"StainlessSteelDark.005": [
+"BareMetal_007",
+[
+0.546,
+0.578,
+0.61,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0258_Pallet": {
+"source": "dock: Pallet",
+"old": 276,
+"new": 1476,
+"copies": 3,
+"slots": [
+"MattePaint"
+],
+"off_cm": 0.08,
+"box": [
+-62.578,
+-52.5,
+0.0,
+62.603,
+52.5,
+14.58
+],
+"sure": 0.985,
+"far_cm": 0.3,
+"map": {
+"WoodDark": [
+"MattePaint",
+[
+0.558,
+0.418,
+0.22,
+1.0
+]
+],
+"WoodMid": [
+"MattePaint",
+[
+0.665,
+0.503,
+0.283,
+1.0
+]
+],
+"NailSteel": [
+"MattePaint",
+[
+0.558,
+0.418,
+0.22,
+1.0
+]
+],
+"WoodLight": [
+"MattePaint",
+[
+0.708,
+0.539,
+0.337,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0384_DockPost": {
+"source": "dock: DockPost",
+"old": 312,
+"new": 416,
+"copies": 26,
+"slots": [
+"ChromedSteel_001",
+"MachinePaint_045",
+"MattePaint_003"
+],
+"off_cm": 0.0,
+"box": [
+-22.0,
+-22.0,
+0.0,
+22.0,
+22.0,
+480.6
+],
+"sure": 0.993,
+"far_cm": 0.4,
+"map": {
+"YellowPaint.003": [
+"MachinePaint_045",
+[
+1.0,
+0.761,
+0.102,
+1.0
+]
+],
+"BlackPlastic.001": [
+"MattePaint_003",
+[
+0.082,
+0.082,
+0.082,
+1.0
+]
+],
+"PaintedSteelGrey.001": [
+"MachinePaint_045",
+[
+0.366,
+0.392,
+0.418,
+1.0
+]
+],
+"ChromedSteel.001": [
+"ChromedSteel_001",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0387_DockBumper": {
+"source": "dock: DockBumper",
+"old": 276,
+"new": 556,
+"copies": 16,
+"slots": [
+"ChromedSteel_003",
+"MachinePaint_047",
+"MattePaint_005"
+],
+"off_cm": 0.0,
+"box": [
+-13.1,
+0.0,
+-62.0,
+13.1,
+13.8,
+-12.0
+],
+"sure": 0.951,
+"far_cm": 2.0,
+"map": {
+"BlackRubber.005": [
+"MattePaint_005",
+[
+0.102,
+0.107,
+0.114,
+1.0
+]
+],
+"PaintedSteelGrey.001": [
+"MachinePaint_047",
+[
+0.366,
+0.392,
+0.418,
+1.0
+]
+],
+"ChromedSteel.001": [
+"ChromedSteel_003",
+[
+1.0,
+1.0,
+1.0,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0164_StackLight_Lamp_Amber": {
+"source": "smallparts: StackLight_Lamp_Amber",
+"old": 40,
+"new": 80,
+"copies": 14,
+"slots": [
+"LampAmber"
+],
+"off_cm": 0.0,
+"box": [
+-4.25,
+-4.25,
+-4.25,
+4.25,
+4.25,
+4.25
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"LampAmber.001": [
+"LampAmber",
+null
+]
+},
+"unused": []
+},
+"SM_0165_StackLight_Lamp_Green": {
+"source": "smallparts: StackLight_Lamp_Green",
+"old": 40,
+"new": 80,
+"copies": 14,
+"slots": [
+"LampGreen"
+],
+"off_cm": 0.0,
+"box": [
+-4.25,
+-4.25,
+-4.25,
+4.25,
+4.25,
+4.25
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"LampGreen.001": [
+"LampGreen",
+null
+]
+},
+"unused": []
+},
+"SM_0166_StackLight_Lamp_Red": {
+"source": "smallparts: StackLight_Lamp_Red",
+"old": 40,
+"new": 80,
+"copies": 14,
+"slots": [
+"LampRed"
+],
+"off_cm": 0.0,
+"box": [
+-4.25,
+-4.25,
+-4.25,
+4.25,
+4.25,
+4.25
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"LampRed.001": [
+"LampRed",
+null
+]
+},
+"unused": []
+},
+"SM_0168_PanelLamp_Lamp": {
+"source": "smallparts: PanelLamp_Lamp",
+"old": 182,
+"new": 234,
+"copies": 13,
+"slots": [
+"LampGreen_001"
+],
+"off_cm": 0.03,
+"box": [
+-3.5,
+-3.447,
+-1.4,
+3.5,
+3.447,
+3.5
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"LampGreen.001": [
+"LampGreen_001",
+null
+]
+},
+"unused": []
+},
+"SM_0170_PanelDecapper_EStop_Button": {
+"source": "smallparts: PanelDecapper_EStop_Button",
+"old": 286,
+"new": 364,
+"copies": 1,
+"slots": [
+"MachinePaint_003"
+],
+"off_cm": 0.05,
+"box": [
+-4.5,
+-0.6,
+-4.5,
+4.5,
+3.4,
+4.5
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"RedHandle.003": [
+"MachinePaint_003",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0182_BeaconAmber_Lamp": {
+"source": "smallparts: BeaconAmber_Lamp",
+"old": 180,
+"new": 360,
+"copies": 1,
+"slots": [
+"LampAmber_001"
+],
+"off_cm": 0.0,
+"box": [
+-6.7,
+-6.7,
+-5.5,
+6.7,
+6.7,
+8.0
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"LampAmber.001": [
+"LampAmber_001",
+null
+]
+},
+"unused": []
+},
+"SM_0195_TouchPanel_EStop_Button": {
+"source": "smallparts: TouchPanel_EStop_Button",
+"old": 286,
+"new": 364,
+"copies": 2,
+"slots": [
+"MachinePaint_012"
+],
+"off_cm": 0.05,
+"box": [
+-4.5,
+-0.6,
+-4.5,
+4.5,
+3.4,
+4.5
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"RedHandle.003": [
+"MachinePaint_012",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0217_PanelCapperWide_EStop_Button": {
+"source": "smallparts: PanelCapperWide_EStop_Button",
+"old": 286,
+"new": 364,
+"copies": 1,
+"slots": [
+"MachinePaint_019"
+],
+"off_cm": 0.05,
+"box": [
+-4.5,
+-0.6,
+-4.5,
+4.5,
+3.4,
+4.5
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"RedHandle.003": [
+"MachinePaint_019",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0368_ControlBoxRobot_EStop_Button": {
+"source": "smallparts: ControlBoxRobot_EStop_Button",
+"old": 286,
+"new": 364,
+"copies": 2,
+"slots": [
+"MachinePaint_043"
+],
+"off_cm": 0.05,
+"box": [
+-4.5,
+-0.6,
+-4.5,
+4.5,
+3.4,
+4.5
+],
+"sure": 1.0,
+"far_cm": 0.0,
+"map": {
+"RedHandle.003": [
+"MachinePaint_043",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0274_Mast_Outer": {
+"source": "vehicles: Mast_Outer",
+"old": 816,
+"new": 1880,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033"
+],
+"off_cm": 0.02,
+"box": [
+-43.0,
+-6.881,
+-23.0,
+43.0,
+11.2,
+210.0
+],
+"sure": 0.997,
+"far_cm": 0.7,
+"map": {
+"BlackPaint.006": [
+"MachinePaint_033",
+[
+0.107,
+0.117,
+0.133,
+1.0
+]
+],
+"StainlessSteelDark.006": [
+"BrightSteel",
+[
+0.539,
+0.591,
+0.638,
+1.0
+]
+],
+"BrightSteel.001": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0275_Carriage_001": {
+"source": "vehicles: Carriage",
+"old": 296,
+"new": 712,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033"
+],
+"off_cm": 0.02,
+"box": [
+-40.0,
+-11.58,
+13.0,
+40.0,
+1.5,
+60.0
+],
+"sure": 0.999,
+"far_cm": 0.4,
+"map": {
+"BlackPaint.006": [
+"MachinePaint_033",
+[
+0.107,
+0.117,
+0.133,
+1.0
+]
+],
+"StainlessSteelDark.006": [
+"BrightSteel",
+[
+0.539,
+0.591,
+0.638,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0276_SideShift": {
+"source": "vehicles: SideShift",
+"old": 440,
+"new": 776,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033"
+],
+"off_cm": 0.0,
+"box": [
+-48.0,
+-2.0,
+13.0,
+48.0,
+5.4,
+59.5
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"PaintedSteelGrey.002": [
+"MachinePaint_033",
+[
+0.638,
+0.658,
+0.672,
+1.0
+]
+]
+},
+"unused": [
+"BrightSteel"
+]
+},
+"SM_0277_Forks_Left": {
+"source": "vehicles: Forks_Left",
+"old": 404,
+"new": 948,
+"copies": 5,
+"slots": [
+"BrightSteel"
+],
+"off_cm": 0.0,
+"box": [
+-8.8,
+2.0,
+11.5,
+8.8,
+124.0,
+62.0
+],
+"sure": 1.0,
+"far_cm": 12.9,
+"map": {
+"ForkSteel": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0278_Forks_Right": {
+"source": "vehicles: Forks_Right",
+"old": 404,
+"new": 948,
+"copies": 5,
+"slots": [
+"BrightSteel"
+],
+"off_cm": 0.0,
+"box": [
+-8.8,
+2.0,
+11.5,
+8.8,
+124.0,
+62.0
+],
+"sure": 1.0,
+"far_cm": 12.9,
+"map": {
+"ForkSteel": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0283_Wheel_Steer_Left": {
+"source": "vehicles: Wheel_Steer_Left",
+"old": 576,
+"new": 1044,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033",
+"RubberPlastic"
+],
+"off_cm": 0.0,
+"box": [
+-6.25,
+-20.0,
+-20.0,
+6.25,
+20.0,
+20.0
+],
+"sure": 1.0,
+"far_cm": 0.4,
+"map": {
+"BlackRubber.006": [
+"RubberPlastic",
+[
+0.091,
+0.093,
+0.102,
+1.0
+]
+],
+"BrightSteel.001": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+],
+"BlackPaint.006": [
+"MachinePaint_033",
+[
+0.107,
+0.117,
+0.133,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0284_Wheel_Steer_Right": {
+"source": "vehicles: Wheel_Steer_Right",
+"old": 576,
+"new": 1044,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033",
+"RubberPlastic"
+],
+"off_cm": 0.0,
+"box": [
+-6.25,
+-20.0,
+-20.0,
+6.25,
+20.0,
+20.0
+],
+"sure": 1.0,
+"far_cm": 0.4,
+"map": {
+"BlackRubber.006": [
+"RubberPlastic",
+[
+0.091,
+0.093,
+0.102,
+1.0
+]
+],
+"BrightSteel.001": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+],
+"BlackPaint.006": [
+"MachinePaint_033",
+[
+0.107,
+0.117,
+0.133,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0285_Steering_Wheel": {
+"source": "vehicles: Steering_Wheel",
+"old": 864,
+"new": 2319,
+"copies": 5,
+"slots": [
+"MachinePaint_033",
+"RubberPlastic"
+],
+"off_cm": 0.12,
+"box": [
+-16.82,
+-4.0,
+-16.82,
+16.82,
+6.5,
+16.82
+],
+"sure": 0.994,
+"far_cm": 0.1,
+"map": {
+"BlackRubber.006": [
+"RubberPlastic",
+[
+0.091,
+0.093,
+0.102,
+1.0
+]
+],
+"BlackPlastic.002": [
+"RubberPlastic",
+[
+0.125,
+0.138,
+0.153,
+1.0
+]
+],
+"RedHandle.004": [
+"MachinePaint_033",
+[
+0.88,
+0.15,
+0.107,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0287_Wheel_Front_Left": {
+"source": "vehicles: Wheel_Front_Left",
+"old": 788,
+"new": 1721,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033",
+"RubberPlastic"
+],
+"off_cm": 0.0,
+"box": [
+-11.75,
+-30.0,
+-30.0,
+12.2,
+30.0,
+30.0
+],
+"sure": 0.999,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.006": [
+"RubberPlastic",
+[
+0.091,
+0.093,
+0.102,
+1.0
+]
+],
+"BrightSteel.001": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+],
+"BlackPaint.006": [
+"MachinePaint_033",
+[
+0.107,
+0.117,
+0.133,
+1.0
+]
+],
+"StainlessSteelDark.006": [
+"BrightSteel",
+[
+0.539,
+0.591,
+0.638,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0288_Wheel_Front_Right": {
+"source": "vehicles: Wheel_Front_Right",
+"old": 788,
+"new": 1721,
+"copies": 5,
+"slots": [
+"BrightSteel",
+"MachinePaint_033",
+"RubberPlastic"
+],
+"off_cm": 0.0,
+"box": [
+-12.2,
+-30.0,
+-30.0,
+11.75,
+30.0,
+30.0
+],
+"sure": 0.999,
+"far_cm": 0.6,
+"map": {
+"BlackRubber.006": [
+"RubberPlastic",
+[
+0.091,
+0.093,
+0.102,
+1.0
+]
+],
+"BrightSteel.001": [
+"BrightSteel",
+[
+0.791,
+0.807,
+0.831,
+1.0
+]
+],
+"BlackPaint.006": [
+"MachinePaint_033",
+[
+0.107,
+0.117,
+0.133,
+1.0
+]
+],
+"StainlessSteelDark.006": [
+"BrightSteel",
+[
+0.539,
+0.591,
+0.638,
+1.0
+]
+]
+},
+"unused": []
+},
+"SM_0492_Jug_Body_mid": {
+"source": "jug: Jug_Body_hi",
+"old": 588,
+"new": 2734,
+"copies": 157,
+"slots": [
+"ClearPlasticBlue"
+],
+"off_cm": 0.28,
+"box": [
+-16.275,
+-16.275,
+0.0,
+16.275,
+16.275,
+60.0
+],
+"sure": 1.0,
+"far_cm": 0.9,
+"map": {
+"ClearPlasticBlue.001": [
+"ClearPlasticBlue",
+null
+]
+},
+"unused": []
+},
+"SM_0493_Jug_Cap_mid": {
+"source": "jug: Jug_Cap_hi",
+"old": 164,
+"new": 978,
+"copies": 52,
+"slots": [
+"CapPlasticWhite"
+],
+"off_cm": 0.14,
+"box": [
+-5.533,
+-5.532,
+-5.779,
+5.5,
+6.079,
+2.05
+],
+"sure": 1.0,
+"far_cm": 0.2,
+"map": {
+"CapPlasticWhite.001": [
+"CapPlasticWhite",
+null
+]
+},
+"unused": []
+},
+"SM_0495_Jug_Body_lo": {
+"source": "jug: Jug_Body_hi",
+"old": 262,
+"new": 2734,
+"copies": 9360,
+"slots": [
+"ClearPlasticBlue_001"
+],
+"off_cm": 0.28,
+"box": [
+-16.275,
+-16.275,
+0.0,
+16.275,
+16.275,
+60.0
+],
+"sure": 1.0,
+"far_cm": 1.0,
+"map": {
+"ClearPlasticBlue.001": [
+"ClearPlasticBlue_001",
+null
+]
+},
+"unused": []
+},
+"SM_0497_Jug_Cap_lo": {
+"source": "jug: Jug_Cap_mid",
+"old": 76,
+"new": 164,
+"copies": 9120,
+"slots": [
+"CapPlasticWhite_001"
+],
+"off_cm": 0.07,
+"box": [
+-5.59,
+-5.45,
+-5.919,
+5.59,
+6.094,
+2.05
+],
+"sure": 1.0,
+"far_cm": 0.1,
+"map": {
+"CapPlasticWhite.001": [
+"CapPlasticWhite_001",
+null
+]
+},
+"unused": []
+}
+}

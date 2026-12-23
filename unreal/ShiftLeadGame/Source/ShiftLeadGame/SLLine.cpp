@@ -671,6 +671,7 @@ class FSLLine : public ISLSystem
 		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(A);
 		C->SetMobility(EComponentMobility::Movable); C->SetupAttachment(A->GetRootComponent()); C->SetStaticMesh(Mesh);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetCanEverAffectNavigation(false); C->SetCastShadow(bShadow);
+		C->bAffectDistanceFieldLighting = false; C->SetHasPerInstancePrevTransforms(true);                  // small moving things: not worth redrawing the hall's light map for; and the picture must know how each one moved, or it smears
 		C->RegisterComponent(); A->AddInstanceComponent(C); return C;
 	}
 	static void Show(UInstancedStaticMeshComponent* C, TArray<FTransform>& X)
@@ -681,7 +682,9 @@ class FSLLine : public ISLSystem
 		if (X.Num() > Have) { TArray<FTransform> More; More.Init(Spare, X.Num() - Have + 32); C->AddInstances(More, false, true, false); Have = C->GetInstanceCount(); }
 		if (!Have) return;
 		while (X.Num() < Have) X.Add(Spare);
-		C->BatchUpdateInstancesTransforms(0, X, true, true, true);
+		TArray<FTransform> Was; Was.SetNum(X.Num());                                                      // a jump over 15 cm is another bottle in this place, not a move
+		for (int32 K = 0; K < X.Num(); ++K) if (!C->GetInstanceTransform(K, Was[K], true) || FVector::DistSquared(Was[K].GetLocation(), X[K].GetLocation()) > 225) Was[K] = X[K];
+		C->BatchUpdateInstancesTransforms(0, X, Was, true, true, true);
 	}
 
 	void Publish(FSLState& S, double V)

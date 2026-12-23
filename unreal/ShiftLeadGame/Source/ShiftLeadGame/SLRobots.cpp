@@ -139,6 +139,8 @@ namespace SLRobots
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
 		C->SetCastShadow(bShadow);
+		C->bAffectDistanceFieldLighting = false;           // small moving things: not worth redrawing the hall's light map for
+		C->SetHasPerInstancePrevTransforms(true);          // the picture must know how each one moved, or it smears
 		C->SetupAttachment(Owner->GetRootComponent());
 		C->RegisterComponent();
 		Owner->AddInstanceComponent(C);
@@ -150,14 +152,20 @@ namespace SLRobots
 		bool bSame = Shown.Num() == T.Num();
 		for (int32 I = 0; bSame && I < T.Num(); ++I) bSame = T[I].Equals(Shown[I], 0.0001);
 		UInstancedStaticMeshComponent* C = Comp.Get();
-		if (C && !bSame)
+		if (C && (!bSame || bMoved))                       // once more after the last move, so the picture knows it has stopped
 		{
 			if (C->GetInstanceCount() != T.Num())
 			{
 				C->ClearInstances();
 				if (T.Num()) C->AddInstances(T, false, true, false);
 			}
-			else if (T.Num()) C->BatchUpdateInstancesTransforms(0, T, true, true, false);
+			else if (T.Num())
+			{
+				TArray<FTransform> Was = Shown.Num() == T.Num() ? Shown : T;
+				for (int32 I = 0; I < T.Num(); ++I) if (FVector::DistSquared(Was[I].GetLocation(), T[I].GetLocation()) > 225) Was[I] = T[I];      // over 15 cm: another piece in this place, not a move
+				C->BatchUpdateInstancesTransforms(0, T, Was, true, true, false);
+			}
+			bMoved = !bSame;
 			Shown = T;
 		}
 		T.Reset();

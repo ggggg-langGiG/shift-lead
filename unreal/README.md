@@ -3,7 +3,7 @@
 The first playable version: the whole plant from `blender/`, with the line, robots, shift, menus, mini-games and sound effects running in C++.
 
 ## Play it
-- On Justin's PC: double-click `Play Shift Lead.bat`. To quit, press Esc and close the window with the X. The game saves between shifts only.
+- On Justin's PC: double-click `Play Shift Lead.bat`. It opens full screen. To quit, press Esc and click Quit Game. The game saves between shifts only.
 - Or open `ShiftLeadGame/ShiftLeadGame.uproject` and press Play (there, a real Esc stops play instead of opening the pause menu).
 
 ## What is where
@@ -29,6 +29,6 @@ Crew and helper, forklifts, baler, smoke breaks, opening scene, tutorial, music 
 - Racks appear and vanish at the conveyor ends, because there are no forklifts yet.
 - The camera can sit behind thin posts.
 - Flat trash in the bottom of a bottle is hard to see in the visual inspection.
-- The Music slider only saves its value. There is no Quit button.
+- The Music slider only saves its value.
 - Uses the lighter `.glb` models, so some sign letters are slightly rough.
 - Not checked: a packaged game.

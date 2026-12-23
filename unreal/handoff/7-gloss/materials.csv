@@ -1,0 +1,380 @@
+group,material,kind,metal now,rough now,soft,medium,placed copies,square metres,where
+floor,ConcreteFloor,solid,0.0,0.52,0.32,0.26,80,3480.6,building
+floor,ConcreteFloor_001,solid,0.0,0.6,0.36,0.3,72,2597.7,warehouse
+floor,FloorPaintWhite,clear,0.0,0.65,0.42,0.34,189,157.1,floor paint
+floor,FloorCoatGrey,solid,0.0,0.95,0.44,0.36,2,108.6,floor paint
+floor,FloorPaintYellow,clear,0.0,0.65,0.42,0.34,46,35.7,floor paint
+floor,FloorTapeYellow,solid,0.0,0.6,0.42,0.34,12,1.2,floor paint
+steel,StainlessSteel_022,solid,0.5,0.45,0.4,0.35,1,708.7,machines
+steel,GratingSteel,solid,0.5,0.5,0.45,0.4,83,238.7,building
+steel,StainlessSteelDark_024,solid,0.5,0.45,0.4,0.35,1,189.5,machines
+steel,CatwalkSteel,solid,0.4,0.55,0.48,0.42,146,175.5,building
+steel,StainlessSteel_002,solid,0.5,0.45,0.4,0.35,53,173.2,building
+steel,StainlessSteel_015,solid,0.5,0.45,0.4,0.35,3,114.5,machines
+steel,StainlessSteel_009,solid,0.5,0.45,0.4,0.35,1,114.3,machines
+steel,StainlessSteel_028,solid,0.5,0.45,0.4,0.35,197,87.5,belt
+steel,StainlessSteel_003,solid,0.5,0.45,0.4,0.35,5,64.3,machines
+steel,StainlessSteel_017,solid,0.5,0.45,0.4,0.35,1,50.2,machines
+steel,StainlessSteelDark_006,solid,0.5,0.45,0.4,0.35,59,47.5,building
+steel,StainlessSteel_011,solid,0.5,0.45,0.4,0.35,1,40.3,machines
+steel,StainlessSteel_023,solid,0.5,0.45,0.4,0.35,1,24.7,props
+steel,StainlessSteelDark_012,solid,0.5,0.45,0.4,0.35,1,20.6,machines
+steel,StainlessSteelDark_017,solid,0.5,0.45,0.4,0.35,1,20.6,machines
+steel,StainlessSteelDark_007,solid,0.5,0.45,0.4,0.35,14,13.7,machines
+steel,StainlessSteel_020,solid,0.5,0.45,0.4,0.35,1,11.8,machines
+steel,StainlessSteelDark_019,solid,0.5,0.45,0.4,0.35,1,9.4,machines
+steel,StainlessSteel_006,solid,0.5,0.45,0.4,0.35,3,8.7,machines
+steel,StainlessSteel_026,solid,0.5,0.45,0.4,0.35,4,7.5,robots
+steel,StainlessSteel_027,solid,0.5,0.45,0.4,0.35,5,6.7,robots
+steel,StainlessSteel_016,solid,0.5,0.45,0.4,0.35,2,4.6,machines
+steel,StainlessSteel_018,solid,0.5,0.45,0.4,0.35,1,4.4,machines
+steel,StainlessSteel_025,solid,0.5,0.45,0.4,0.35,2,3.8,machines
+steel,StainlessSteelDark_011,solid,0.5,0.45,0.4,0.35,2,3.6,machines
+steel,StainlessSteelDark_018,solid,0.5,0.45,0.4,0.35,2,3.6,machines
+steel,StainlessSteel_001,solid,0.5,0.45,0.4,0.35,2,3.6,building
+steel,StainlessSteelDark_030,solid,0.5,0.45,0.4,0.35,2,3.4,robots
+steel,StainlessSteelDark_031,solid,0.5,0.45,0.4,0.35,1,3.3,robots
+steel,StainlessSteel_005,solid,0.5,0.45,0.4,0.35,1,2.8,machines
+steel,StainlessSteel_008,solid,0.5,0.45,0.4,0.35,2,2.7,machines
+steel,StainlessSteelDark_028,solid,0.5,0.45,0.4,0.35,4,2.6,machines
+steel,StainlessSteelDark_032,solid,0.5,0.45,0.4,0.35,77,2.2,belt
+steel,StainlessSteel,solid,0.5,0.45,0.4,0.35,2,2.1,building
+steel,StainlessSteel_010,solid,0.5,0.45,0.4,0.35,2,1.7,machines
+steel,StainlessSteelDark_014,solid,0.5,0.45,0.4,0.35,1,1.6,machines
+steel,StainlessSteelDark_022,solid,0.5,0.45,0.4,0.35,1,1.6,machines
+steel,StainlessSteelDark_009,solid,0.5,0.45,0.4,0.35,3,1.4,machines
+steel,StainlessSteelDark_029,solid,0.5,0.45,0.4,0.35,3,1.3,machines
+steel,StainlessSteelDark_025,solid,0.5,0.45,0.4,0.35,1,1.1,props
+steel,StainlessSteel_007,solid,0.5,0.45,0.4,0.35,1,1.1,machines
+steel,StainlessSteelDark,solid,0.5,0.45,0.4,0.35,80,1.0,roof hall / roof warehouse
+steel,StainlessSteelDark_020,solid,0.5,0.45,0.4,0.35,1,0.9,machines
+steel,StainlessSteel_024,solid,0.5,0.45,0.4,0.35,1,0.6,props
+steel,StainlessSteel_030,solid,0.5,0.45,0.4,0.35,4,0.6,cap feed
+steel,StainlessSteelDark_008,solid,0.5,0.45,0.4,0.35,1,0.5,machines
+steel,StainlessSteelDark_001,solid,0.5,0.45,0.4,0.35,2,0.4,building
+steel,StainlessSteelDark_013,solid,0.5,0.45,0.4,0.35,2,0.4,machines
+steel,StainlessSteelDark_034,solid,0.5,0.45,0.4,0.35,54,0.4,fence / robot cell
+steel,StainlessSteel_013,solid,0.5,0.45,0.4,0.35,1,0.4,machines
+steel,StainlessSteel_014,solid,0.5,0.45,0.4,0.35,1,0.4,machines
+steel,StainlessSteelDark_039,solid,0.5,0.45,0.4,0.35,1,0.3,cap feed
+steel,StainlessSteelDark_003,solid,0.5,0.45,0.4,0.35,1,0.2,building
+steel,StainlessSteelDark_021,solid,0.5,0.45,0.4,0.35,1,0.2,machines
+steel,StainlessSteelDark_002,solid,0.5,0.45,0.4,0.35,54,0.1,building
+steel,StainlessSteelDark_010,solid,0.5,0.45,0.4,0.35,1,0.1,machines
+steel,StainlessSteelDark_015,solid,0.5,0.45,0.4,0.35,1,0.1,machines
+steel,StainlessSteelDark_016,solid,0.5,0.45,0.4,0.35,1,0.1,machines
+steel,StainlessSteelDark_026,solid,0.5,0.45,0.4,0.35,1,0.1,props
+steel,StainlessSteelDark_027,solid,0.5,0.45,0.4,0.35,1,0.1,props
+steel,StainlessSteelDark_036,solid,0.5,0.45,0.4,0.35,35,0.1,safety rail
+steel,StainlessSteel_004,solid,0.5,0.45,0.4,0.35,1,0.1,machines
+steel,StainlessSteel_012,solid,0.5,0.45,0.4,0.35,1,0.1,machines
+steel,StainlessSteel_019,solid,0.5,0.45,0.4,0.35,1,0.1,machines
+steel,StainlessSteelDark_004,solid,0.5,0.45,0.4,0.35,2,0.0,roof hall
+steel,StainlessSteelDark_005,solid,0.5,0.45,0.4,0.35,1,0.0,building
+steel,StainlessSteelDark_023,solid,0.5,0.45,0.4,0.35,1,0.0,machines
+steel,StainlessSteelDark_033,solid,0.5,0.45,0.4,0.35,2,0.0,stairs
+steel,StainlessSteelDark_035,solid,0.5,0.45,0.4,0.35,2,0.0,robot cell
+steel,StainlessSteelDark_037,solid,0.5,0.45,0.4,0.35,1,0.0,cap feed
+steel,StainlessSteelDark_038,solid,0.5,0.45,0.4,0.35,4,0.0,cap feed
+steel,StainlessSteel_021,solid,0.5,0.45,0.4,0.35,1,0.0,machines
+steel,StainlessSteel_029,solid,0.5,0.45,0.4,0.35,2,0.0,robot cell
+paint,PaintedSteelYellow,solid,0.15,0.42,0.36,0.3,19,1071.8,building / warehouse
+paint,PunchedUprightSage,solid,0.3,0.6,0.52,0.46,105,533.1,warehouse
+paint,MachinePaint_044,solid,0.1,0.42,0.4,0.36,30,525.3,dock doors
+paint,PaintedParts_005,solid,0.2,0.55,0.48,0.42,26,508.5,warehouse
+paint,PaintedParts_001,solid,0.2,0.55,0.48,0.42,180,489.3,warehouse
+paint,PaintedParts_008,solid,0.2,0.55,0.48,0.42,126,242.9,warehouse
+paint,MachinePaint_033,solid,0.1,0.42,0.36,0.3,65,165.7,vehicles
+paint,MachinePaint_045,solid,0.1,0.42,0.4,0.36,26,158.6,dock doors
+paint,PaintedParts,solid,0.2,0.55,0.48,0.42,105,136.5,warehouse
+paint,SafetyYellow_001,solid,0.1,0.45,0.36,0.3,92,81.9,building
+paint,MachinePaint_032,solid,0.1,0.42,0.36,0.3,6,78.0,walls hall
+paint,WornPaint,solid,0.2,0.5,0.44,0.38,4,67.1,machines
+paint,SafetyYellow_003,solid,0.0,0.5,0.36,0.3,67,53.3,safety rail
+paint,PaintedParts_002,solid,0.2,0.55,0.48,0.42,28,50.8,warehouse
+paint,PaintedParts_004,solid,0.2,0.55,0.48,0.42,17,46.7,warehouse
+paint,PaintedParts_006,solid,0.2,0.55,0.48,0.42,1,41.8,warehouse
+paint,MachinePaint_034,solid,0.1,0.42,0.36,0.3,12,41.3,robots
+paint,YellowPaint,solid,0.1,0.42,0.36,0.3,2,38.1,stairs
+paint,StairTread,solid,0.35,0.55,0.48,0.42,2,35.1,stairs
+paint,MachinePaint_023,solid,0.1,0.42,0.36,0.3,1,29.6,machines
+paint,MachinePaint_025,solid,0.1,0.45,0.36,0.3,2,21.9,props
+paint,MachinePaint_031,solid,0.1,0.45,0.36,0.3,9,19.9,machines
+paint,MachinePaint_030,solid,0.1,0.45,0.36,0.3,1,19.4,machines
+paint,MachinePaint_006,solid,0.1,0.45,0.36,0.3,9,17.3,machines
+paint,MachinePaint_053,solid,0.1,0.45,0.36,0.3,1,16.3,cap feed
+paint,PaintedParts_007,solid,0.2,0.55,0.48,0.42,1,16.3,warehouse
+paint,MachinePaint_041,solid,0.1,0.42,0.36,0.3,6,14.6,robots
+paint,PaintedSteelDarkGrey_001,solid,0.5,0.45,0.4,0.36,36,14.1,fence / robot cell
+paint,MachinePaint_054,solid,0.1,0.45,0.36,0.3,4,13.7,cap feed
+paint,DoorPaintGrey,solid,0.4,0.45,0.4,0.36,1,11.0,building
+paint,MachinePaint_024,solid,0.1,0.45,0.36,0.3,2,10.2,props
+paint,YellowPaint_001,solid,0.1,0.42,0.36,0.3,27,8.4,fence
+paint,MachinePaint_052,solid,0.1,0.42,0.36,0.3,1,7.6,front door
+paint,MachinePaint_047,solid,0.1,0.42,0.36,0.3,16,7.5,dock doors
+paint,MachinePaint_010,solid,0.1,0.45,0.36,0.3,1,6.4,machines
+paint,MachinePaint_037,solid,0.15,0.42,0.36,0.3,7,5.9,robots
+paint,MachinePaint_040,solid,0.1,0.42,0.36,0.3,2,5.7,robots
+paint,MachinePaint_056,solid,0.1,0.45,0.36,0.3,1,5.4,cap feed
+paint,MachinePaint_039,solid,0.1,0.42,0.36,0.3,2,3.9,robots
+paint,MachinePaint_046,solid,0.1,0.42,0.36,0.3,8,3.9,dock doors
+paint,SafetyYellow_002,solid,0.1,0.45,0.36,0.3,1,3.8,building
+paint,BlackPaint,solid,0.1,0.5,0.46,0.4,20,3.5,building
+paint,MachinePaint,solid,0.1,0.45,0.36,0.3,14,2.5,machines
+paint,SafetyYellow,solid,0.1,0.45,0.36,0.3,1,2.3,building
+paint,MachinePaint_028,solid,0.1,0.42,0.36,0.3,5,2.2,props
+paint,MachinePaint_043,solid,0.15,0.42,0.36,0.3,4,2.1,robot cell
+paint,MachinePaint_017,solid,0.1,0.45,0.36,0.3,3,2.0,machines
+paint,MachinePaint_011,solid,0.1,0.45,0.36,0.3,3,1.9,machines
+paint,BlackPaint_001,solid,0.3,0.6,0.46,0.4,58,1.8,belt
+paint,MachinePaint_027,solid,0.1,0.42,0.36,0.3,2,1.4,props
+paint,PaintedParts_003,solid,0.2,0.55,0.48,0.42,14,1.4,warehouse
+paint,MachinePaint_051,solid,0.1,0.42,0.36,0.3,3,1.3,front door
+paint,MachinePaint_055,solid,0.1,0.45,0.36,0.3,2,1.3,cap feed
+paint,MachinePaint_001,solid,0.15,0.42,0.36,0.3,14,1.2,machines / robot cell / props
+paint,MachinePaint_004,solid,0.15,0.42,0.36,0.3,29,1.0,belt / machines / robots
+paint,BlackPaint_003,solid,0.3,0.6,0.46,0.4,35,0.9,safety rail
+paint,MachinePaint_020,solid,0.1,0.45,0.36,0.3,2,0.9,machines
+paint,MachinePaint_042,solid,0.15,0.42,0.36,0.3,3,0.9,robots
+paint,MachinePaint_029,solid,0.1,0.42,0.36,0.3,1,0.8,props
+paint,MachinePaint_021,solid,0.15,0.42,0.36,0.3,1,0.7,machines
+paint,MachinePaint_050,solid,0.1,0.42,0.36,0.3,3,0.6,front door
+paint,MachinePaint_007,solid,0.1,0.45,0.36,0.3,3,0.5,machines
+paint,MachinePaint_013,solid,0.1,0.45,0.36,0.3,1,0.5,machines
+paint,BlackPaint_002,solid,0.3,0.6,0.46,0.4,35,0.4,fence
+paint,MachinePaint_005,solid,0.15,0.42,0.36,0.3,27,0.4,belt / machines / robots
+paint,MachinePaint_016,solid,0.1,0.45,0.36,0.3,1,0.4,machines
+paint,MachinePaint_035,solid,0.1,0.42,0.36,0.3,1,0.4,robots
+paint,MachinePaint_002,solid,0.15,0.42,0.36,0.3,13,0.3,machines / robot cell
+paint,MachinePaint_036,solid,0.15,0.42,0.36,0.3,2,0.3,robots
+paint,MachinePaint_012,solid,0.15,0.42,0.36,0.3,4,0.2,machines
+paint,MachinePaint_018,solid,0.1,0.45,0.36,0.3,1,0.2,machines
+paint,RedHandle_001,solid,0.1,0.45,0.36,0.3,2,0.2,building
+paint,MachinePaint_003,solid,0.15,0.42,0.36,0.3,2,0.1,machines
+paint,MachinePaint_009,solid,0.15,0.42,0.36,0.3,1,0.1,machines
+paint,MachinePaint_014,solid,0.1,0.45,0.36,0.3,1,0.1,machines
+paint,MachinePaint_019,solid,0.15,0.42,0.36,0.3,2,0.1,machines
+paint,MachinePaint_022,solid,0.15,0.42,0.36,0.3,2,0.1,machines
+paint,MachinePaint_026,solid,0.1,0.42,0.36,0.3,1,0.1,props
+paint,MachinePaint_038,solid,0.15,0.42,0.36,0.3,2,0.1,robots
+paint,MachinePaint_008,solid,0.15,0.42,0.36,0.3,1,0.0,machines
+paint,MachinePaint_015,solid,0.15,0.42,0.36,0.3,1,0.0,machines
+paint,RedHandle,solid,0.1,0.45,0.36,0.3,1,0.0,building
+plastic,BlackPlastic,solid,0.0,0.5,0.44,0.4,229,9909.5,storage racks / wall racks / trailer racks
+plastic,CapPlasticWhite_001,solid,0.0,0.45,0.38,0.32,9120,197.4,storage racks / wall racks / trailer racks
+plastic,WearStripPlastic,solid,0.0,0.45,0.4,0.36,62,9.4,belt
+plastic,CapPlasticWhite,solid,0.0,0.45,0.38,0.32,52,1.6,jugs
+bottles,ClearPlasticBlue_001,clear,0.0,0.06,0.18,0.13,9360,4364.4,storage racks / wall racks / trailer racks
+bottles,ClearPlasticBlue,clear,0.0,0.06,0.18,0.13,157,104.4,jugs
+bottles,WaterBlue,clear,0.0,0.06,0.18,0.13,31,17.8,jugs
+bottles,FillWater,clear,0.0,0.1,0.18,0.13,12,11.2,machines
+left alone,Grass,solid,0.0,0.9,,,1,3504384.0,landscape
+left alone,Foliage_003,cut-out,0.0,0.9,,,2339,1874632.4,landscape
+left alone,FoliageFar,cut-out,0.0,0.9,,,2673,852998.6,landscape
+left alone,WoodedHill,solid,0.0,1.0,,,16,623673.0,landscape
+left alone,ForestFloor,clear,0.0,1.0,,,1,96760.0,landscape
+left alone,TreeLine,cut-out,0.0,0.6,,,2,80939.7,landscape
+left alone,Cloud,solid,0.0,1.0,,,12,48529.6,landscape
+left alone,AsphaltLane,solid,0.0,0.93,,,252,15876.0,outside
+left alone,Bark,solid,0.0,0.9,,,1141,13215.4,landscape
+left alone,Asphalt,solid,0.0,0.93,,,1,11097.0,outside
+left alone,RoofDeckDark,solid,0.3,0.75,,,84,7968.2,roof hall / roof warehouse
+left alone,GrassTuft,cut-out,0.0,0.9,,,2428,6486.0,landscape
+left alone,RoofMembrane,solid,0.0,0.95,,,84,6172.8,roof hall / roof warehouse
+left alone,ConcreteWall,solid,0.0,0.93,,,55,6018.0,walls hall
+left alone,MachinePaint_048,solid,0.1,0.42,,,54,5137.6,trailers
+left alone,RoofSteelDark,solid,0.4,0.6,,,778,3407.0,roof hall / roof warehouse
+left alone,ConcreteWall_002,solid,0.0,0.92,,,21,2910.8,warehouse
+left alone,MattePaint_006,solid,0.0,0.85,,,27,2722.9,trailers
+left alone,AsphaltLot,solid,0.0,0.93,,,1,874.9,outside
+left alone,FoundationConcrete,solid,0.0,0.95,,,63,819.3,building / warehouse
+left alone,WindowGlass,clear,0.2,0.05,,,5,770.1,walls hall
+left alone,WindowFrameDark_001,solid,0.5,0.4,,,5,759.9,walls hall
+left alone,WindowFrameDark,solid,0.5,0.4,,,72,615.3,roof hall / roof warehouse
+left alone,TruckCabPaint,solid,0.4,0.35,,,27,605.3,trailers
+left alone,ConcreteWall_001,solid,0.0,0.92,,,8,556.5,warehouse
+left alone,MachinePaint_049,solid,0.1,0.42,,,72,513.8,trailers
+left alone,Rock,solid,0.0,0.93,,,64,197.8,landscape
+left alone,LampHousing_001,solid,0.6,0.4,,,136,174.5,roof hall / roof warehouse
+left alone,ChromedSteel_005,solid,0.9,0.2,,,63,162.7,trailers
+left alone,OutdoorMatte_023,solid,0.0,0.82,,,252,157.8,outside
+left alone,BlackRubberTyre_001,solid,0.0,0.9,,,36,133.8,trailers
+left alone,MachineMetal_003,solid,0.7,0.36,,,223,114.8,robots
+left alone,BlackRubberTyre,solid,0.0,0.9,,,18,107.0,trailers
+left alone,TruckGlass,solid,0.6,0.1,,,9,79.4,trailers
+left alone,EyeLidMetal,solid,0.6,0.35,,,4,72.7,building
+left alone,MattePaint_003,solid,0.0,0.85,,,26,70.7,dock doors
+left alone,ChainBelt_002,solid,0.72,0.3,,,1,68.0,machines
+left alone,OutdoorMatte_022,solid,0.0,0.82,,,1,60.1,outside
+left alone,WarmLamp_002,solid,0.0,1.0,,,136,60.0,roof hall / roof warehouse
+left alone,MattePaint_004,solid,0.0,0.85,,,8,58.3,dock doors
+left alone,OutdoorMetal_016,solid,0.55,0.42,,,8,55.0,outside
+left alone,FenceMesh,cut-out,0.5,0.5,,,17,47.7,fence
+left alone,AnodisedDark,solid,0.7,0.35,,,2,40.6,building
+left alone,RubberPlastic,solid,0.0,0.8,,,40,38.1,vehicles
+left alone,CardboardBrown,solid,0.0,0.85,,,20,37.9,dock wall pallets
+left alone,FacePoster,solid,0.0,0.75,,,6,37.1,walls hall
+left alone,StepConcrete_001,solid,0.0,0.95,,,1,35.6,building
+left alone,MachineMetal_005,solid,0.7,0.36,,,11,35.4,robots
+left alone,MachineMetal_006,solid,0.7,0.36,,,12,29.8,robots
+left alone,StepConcrete,solid,0.0,0.95,,,1,29.7,building
+left alone,AluminiumBrushed,solid,0.78,0.28,,,58,25.8,belt
+left alone,Cardboard,solid,0.0,0.85,,,12,25.8,props
+left alone,MattePaint_001,solid,0.0,0.85,,,1,25.8,props
+left alone,ChainBelt_005,solid,0.72,0.3,,,62,25.6,belt
+left alone,EyeWhite,solid,0.0,0.13,,,1,25.2,building
+left alone,FanBlade,solid,0.5,0.4,,,2,23.8,roof hall
+left alone,MachineMetal_004,solid,0.7,0.36,,,6,20.8,robots
+left alone,GalvanisedSteel_004,solid,0.7,0.42,,,84,19.6,building
+left alone,GalvanisedSteel_001,solid,0.7,0.42,,,136,19.0,roof hall / roof warehouse
+left alone,MachineMetal,solid,0.7,0.36,,,14,18.2,robots
+left alone,MattePaint_007,solid,0.0,0.85,,,9,18.1,trailers
+left alone,WallPaintRed,solid,0.0,0.9,,,2,16.9,walls hall
+left alone,BrightSteel,solid,0.8,0.3,,,75,14.8,vehicles
+left alone,CabinetGlass,clear,0.0,0.04,,,1,14.0,machines
+left alone,CabinetGlass_001,clear,0.0,0.04,,,1,14.0,machines
+left alone,WindowGlass_003,clear,0.1,0.05,,,1,13.1,machines
+left alone,MattePaint,solid,0.0,0.85,,,3,12.9,dock wall pallets / props
+left alone,WindowFrameDark_002,solid,0.5,0.4,,,1,12.7,building
+left alone,LabelYellow,solid,0.0,0.5,,,20,11.9,building
+left alone,MattePaint_005,solid,0.0,0.85,,,16,11.7,dock doors
+left alone,OutdoorMetal_012,solid,0.55,0.42,,,1,11.6,outside
+left alone,OutdoorMatte_015,solid,0.0,0.82,,,1,10.9,outside
+left alone,ChromedSteel_004,solid,0.9,0.2,,,45,9.9,trailers
+left alone,WindowGlass_001,clear,0.0,0.04,,,1,9.9,machines
+left alone,Foliage,solid,0.0,0.82,,,2,9.5,outside
+left alone,WindowGlass_002,clear,0.0,0.04,,,1,8.7,machines
+left alone,FaceSign,solid,0.0,0.75,,,2,7.4,front door
+left alone,StairNosing,solid,0.0,0.8,,,2,6.9,stairs
+left alone,OutdoorMetal_015,solid,0.55,0.42,,,2,6.8,outside
+left alone,MachineMetal_007,solid,0.7,0.36,,,6,6.7,robots
+left alone,InteriorLight,solid,0.0,1.0,,,1,6.6,machines
+left alone,OutdoorMetal_017,solid,0.55,0.42,,,1,6.6,outside
+left alone,CorrugatedPolycarbonate,clear,0.0,0.35,,,1,6.5,outside
+left alone,LevelLight,solid,0.0,1.0,,,4,6.5,machines
+left alone,OutdoorMatte_002,solid,0.0,0.82,,,2,6.3,outside
+left alone,StretchWrap,clear,0.0,0.18,,,1,5.2,props
+left alone,DoorGlass,clear,0.3,0.05,,,1,5.1,building
+left alone,RoofSteelDark_004,solid,0.4,0.6,,,4,5.0,roof hall
+left alone,ClearPolycarbonate,clear,0.0,0.15,,,1,4.7,outside
+left alone,BareMetal_004,solid,0.72,0.36,,,6,4.6,walls hall
+left alone,OutdoorMatte_018,solid,0.0,0.82,,,1,4.6,outside
+left alone,BacklitPanel,solid,0.0,1.0,,,1,4.5,machines
+left alone,WoodPallet,solid,0.0,0.9,,,1,4.1,props
+left alone,TapeBlue,solid,0.0,0.6,,,20,4.0,dock wall pallets
+left alone,CabinetGlass_002,clear,0.0,0.04,,,1,3.8,machines
+left alone,ClearPolycarbonate_001,clear,0.0,0.15,,,1,3.8,outside
+left alone,BareMetal_003,solid,0.72,0.36,,,1,3.6,props
+left alone,RoofSteelDark_003,solid,0.4,0.6,,,136,3.6,roof hall / roof warehouse
+left alone,RoofSteelDark_005,solid,0.4,0.6,,,3,3.5,building
+left alone,ChainBelt,solid,0.72,0.3,,,2,3.0,machines
+left alone,ChainBelt_001,solid,0.72,0.3,,,2,3.0,machines
+left alone,LampLens,solid,0.0,0.4,,,8,2.6,outside
+left alone,MachineMetal_002,solid,0.7,0.36,,,8,2.6,robots
+left alone,MachineMetal_001,solid,0.7,0.36,,,6,2.2,robots
+left alone,MattePaint_002,solid,0.0,0.85,,,4,2.2,dock doors
+left alone,GalvanisedSteel_002,solid,0.7,0.42,,,4,2.1,roof hall
+left alone,StretchWrapBand,clear,0.0,0.18,,,3,2.0,props
+left alone,GalvanisedSteel_003,solid,0.7,0.42,,,2,1.8,building
+left alone,OutdoorMatte_003,solid,0.0,0.82,,,1,1.8,outside
+left alone,OutdoorMatte_005,solid,0.0,0.82,,,1,1.8,outside
+left alone,BareMetal_007,solid,0.72,0.36,,,1,1.6,front door
+left alone,OutdoorMatte_001,solid,0.0,0.82,,,2,1.6,outside
+left alone,OutdoorMatte_004,solid,0.0,0.82,,,1,1.6,outside
+left alone,OutdoorMatte_008,solid,0.0,0.82,,,1,1.6,outside
+left alone,WoodPalletDark,solid,0.0,0.9,,,1,1.6,props
+left alone,EyeCornea,clear,1.0,0.05,,,1,1.5,building
+left alone,ChainBelt_003,solid,0.72,0.3,,,2,1.3,robots
+left alone,ChainBelt_004,solid,0.72,0.3,,,2,1.3,robots
+left alone,ChromedSteel_002,solid,0.9,0.2,,,8,1.2,dock doors
+left alone,OutdoorMetal_006,solid,0.55,0.42,,,1,1.1,outside
+left alone,OutdoorMetal_009,solid,0.55,0.42,,,1,1.1,outside
+left alone,PackingTape,solid,0.0,0.4,,,12,1.1,props
+left alone,EyeIris,solid,0.0,0.5,,,1,1.0,building
+left alone,OutdoorMatte_009,solid,0.0,0.82,,,1,0.9,outside
+left alone,DarkLens,solid,0.1,0.12,,,8,0.8,fence
+left alone,EyeLampRed,solid,0.0,0.25,,,1,0.8,building
+left alone,LampRed_002,solid,0.0,1.0,,,9,0.8,trailers
+left alone,OutdoorMatte_014,solid,0.0,0.82,,,1,0.8,outside
+left alone,OutdoorMetal_001,solid,0.55,0.42,,,1,0.8,outside
+left alone,BlackRubber,solid,0.0,0.75,,,1,0.7,building
+left alone,LampAmber_003,solid,0.0,1.0,,,18,0.7,trailers
+left alone,OutdoorMatte,solid,0.0,0.82,,,2,0.7,outside
+left alone,OutdoorMatte_007,solid,0.0,0.82,,,1,0.7,outside
+left alone,OutdoorMetal_013,solid,0.55,0.42,,,1,0.7,outside
+left alone,OutdoorMetal_018,solid,0.55,0.42,,,1,0.7,outside
+left alone,BareMetal_008,solid,0.72,0.36,,,2,0.6,front door
+left alone,ChromedSteel_003,solid,0.9,0.2,,,16,0.6,dock doors
+left alone,MatteStuff_001,solid,0.0,0.85,,,1,0.6,props
+left alone,PaperLabel,solid,0.0,0.7,,,12,0.5,props
+left alone,RoofSteelDark_001,solid,0.4,0.6,,,1,0.5,building
+left alone,GalvanisedSteel,solid,0.7,0.42,,,19,0.4,building / warehouse
+left alone,OutdoorMatte_017,solid,0.0,0.82,,,1,0.4,outside
+left alone,OutdoorMetal_003,solid,0.55,0.42,,,1,0.4,outside
+left alone,OutdoorMetal_007,solid,0.55,0.42,,,1,0.4,outside
+left alone,BareMetal_002,solid,0.72,0.36,,,4,0.3,props
+left alone,LampAmber,solid,0.0,1.0,,,14,0.3,machines / robot cell / props
+left alone,LampAmber_002,solid,0.0,1.0,,,9,0.3,trailers
+left alone,LampGreen,solid,0.0,1.0,,,14,0.3,machines / robot cell / props
+left alone,LampLens_001,solid,0.0,0.4,,,1,0.3,outside
+left alone,LampRed,solid,0.0,1.0,,,14,0.3,machines / robot cell / props
+left alone,LampRed_003,solid,0.0,1.0,,,9,0.3,trailers
+left alone,MatteStuff_002,solid,0.0,0.85,,,1,0.3,props
+left alone,MatteStuff_003,solid,0.0,0.85,,,2,0.3,props
+left alone,MatteStuff_007,solid,0.0,0.85,,,3,0.3,front door
+left alone,OutdoorMatte_012,solid,0.0,0.82,,,1,0.3,outside
+left alone,OutdoorMetal_002,solid,0.55,0.42,,,1,0.3,outside
+left alone,OutdoorMetal_008,solid,0.55,0.42,,,1,0.3,outside
+left alone,PrintBlack,solid,0.0,0.8,,,12,0.3,props
+left alone,WarmLamp,solid,0.0,1.0,,,1,0.3,building
+left alone,Foliage_001,solid,0.0,0.82,,,6,0.2,outside
+left alone,LampWhite,solid,0.0,0.3,,,5,0.2,vehicles
+left alone,OutdoorMetal_004,solid,0.55,0.42,,,1,0.2,outside
+left alone,RejectsLabel,solid,0.0,0.75,,,1,0.2,machines
+left alone,RoofSteelDark_002,solid,0.4,0.6,,,1,0.2,building
+left alone,ScreenGlow,solid,0.0,0.2,,,5,0.2,vehicles
+left alone,Screen_002,solid,0.1,0.2,,,2,0.2,machines
+left alone,WallLampLens,solid,0.0,0.4,,,2,0.2,outside
+left alone,BareMetal_001,solid,0.72,0.36,,,3,0.1,props
+left alone,BareMetal_005,solid,0.72,0.36,,,1,0.1,front door
+left alone,BeaconAmber,solid,0.0,0.4,,,5,0.1,vehicles
+left alone,CardboardEdge,solid,0.0,0.9,,,12,0.1,props
+left alone,ChromedSteel,solid,0.9,0.2,,,13,0.1,dock doors
+left alone,ChromedSteel_001,solid,0.9,0.2,,,26,0.1,dock doors
+left alone,ExitGreen,solid,0.0,1.0,,,1,0.1,building
+left alone,Foliage_002,solid,0.0,0.82,,,5,0.1,outside
+left alone,LampAmber_001,solid,0.0,1.0,,,1,0.1,machines
+left alone,LampGreen_001,solid,0.0,1.0,,,13,0.1,machines / robot cell
+left alone,LampGreen_002,solid,0.0,1.0,,,29,0.1,belt / machines / robots
+left alone,LampGreen_003,solid,0.0,1.0,,,7,0.1,robots
+left alone,LampHousing,solid,0.6,0.4,,,1,0.1,building
+left alone,LampRed_001,solid,0.0,0.4,,,5,0.1,vehicles
+left alone,MatteStuff,solid,0.0,0.85,,,1,0.1,props
+left alone,MatteStuff_004,solid,0.0,0.85,,,3,0.1,props
+left alone,MatteStuff_005,solid,0.0,0.85,,,1,0.1,props
+left alone,MatteStuff_006,solid,0.0,0.85,,,1,0.1,front door
+left alone,OutdoorMatte_006,solid,0.0,0.82,,,1,0.1,outside
+left alone,OutdoorMatte_013,solid,0.0,0.82,,,1,0.1,outside
+left alone,OutdoorMatte_016,solid,0.0,0.82,,,1,0.1,outside
+left alone,OutdoorMatte_019,solid,0.0,0.82,,,36,0.1,outside
+left alone,OutdoorMatte_020,solid,0.0,0.82,,,8,0.1,outside
+left alone,OutdoorMetal_005,solid,0.55,0.42,,,1,0.1,outside
+left alone,OutdoorMetal_010,solid,0.55,0.42,,,1,0.1,outside
+left alone,OutdoorMetal_011,solid,0.55,0.42,,,1,0.1,outside
+left alone,PrintBlack_001,solid,0.0,0.8,,,20,0.1,dock wall pallets
+left alone,Screen,solid,0.1,0.2,,,1,0.1,machines
+left alone,Screen_001,solid,0.1,0.2,,,1,0.1,machines
+left alone,Screen_003,solid,0.1,0.2,,,2,0.1,robot cell
+left alone,WarmLamp_001,solid,0.0,1.0,,,1,0.1,building
+left alone,BareMetal,solid,0.72,0.36,,,1,0.0,props
+left alone,BareMetal_006,solid,0.72,0.36,,,1,0.0,front door
+left alone,GloveBoxFront,solid,0.0,0.75,,,1,0.0,machines
+left alone,LampGreen_004,solid,0.0,1.0,,,2,0.0,robots
+left alone,LampOff,solid,0.0,0.4,,,12,0.0,machines
+left alone,LampRed_004,solid,0.0,0.4,,,1,0.0,front door
+left alone,OutdoorMatte_010,solid,0.0,0.82,,,1,0.0,outside
+left alone,OutdoorMatte_011,solid,0.0,0.82,,,1,0.0,outside
+left alone,OutdoorMatte_021,solid,0.0,0.82,,,1,0.0,outside
+left alone,OutdoorMetal,solid,0.55,0.42,,,2,0.0,outside
+left alone,OutdoorMetal_014,solid,0.55,0.42,,,1,0.0,outside
+left alone,StatusLED,solid,0.0,1.0,,,8,0.0,fence

@@ -16,6 +16,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Styling/CoreStyle.h"
@@ -95,7 +96,7 @@ using namespace SLUi;
 
 namespace
 {
-enum class EPage : uint8 { None, Start, Pause, Controls, Settings, Saves, NewGame, Credits, Report };
+enum class EPage : uint8 { None, Start, Pause, Controls, Settings, Saves, NewGame, Credits, Report, Quit };
 struct FMark { FVector At; bool bShow = false, bRed = false; FVector2D Px{ 0, 0 }; };
 struct FAlertLine { FString T; int32 Level = 0; };       // 0 fine, 1 soon, 2 now
 constexpr int32 NumMarks = 17;                           // 13 machines, the cap hopper, 3 motors
@@ -120,7 +121,7 @@ public:
 	TWeakObjectPtr<UWorld> World; EPage Page = EPage::Start; bool bDrawer = false, bDirty = true, bFps = false, bAutoStart = false, bBuilt = false;
 	TSharedPtr<SOverlay> Root; TSharedPtr<SBox> PageBox, DrawerBox; TSharedPtr<SVerticalBox> AlertBox; TSharedPtr<SScrollBox> LogBox; TSharedPtr<FSLScreenKeys> Keys;
 	FDelegateHandle Ended; int32 Applied = -1; FMark Marks[NumMarks]; FString AlertKey, LogKey; FSLSettings Set, Draft; int32 Muted = -1; float Clock = 0, Fps = 60;
-	int32 AutoLevel = 3; bool bAutoDone = false; float AutoWarm = 0, AutoT = 0; int32 AutoN = 0;
+	int32 AutoLevel = 3, AutoSize = 100; bool bAutoDone = false; float AutoWarm = 0, AutoT = 0; int32 AutoN = 0;
 
 	UWorld* W() const { return World.Get(); }
 	USLSim* Sim() const { UWorld* X = W(); return X ? X->GetSubsystem<USLSim>() : nullptr; }
@@ -138,11 +139,13 @@ public:
 		bAutoStart = FParse::Param(FCommandLine::Get(), TEXT("SLAutoStart"));
 		if (FSlateApplication::IsInitialized()) { Keys = MakeShared<FSLScreenKeys>(); FSlateApplication::Get().RegisterInputPreProcessor(Keys); }
 		Quality(Set.Graphics > 0 ? Set.Graphics : AutoLevel);        // Auto too: the engine remembers the last level by itself, so an old Medium stayed on under "Auto (High)"
+		FillScreen(InWorld);
 	}
 	virtual void End() override
 	{
 		if (UWorld* X = W()) SLShift::OnShiftEnded(X).Remove(Ended);
 		if (Keys.IsValid() && FSlateApplication::IsInitialized()) FSlateApplication::Get().UnregisterInputPreProcessor(Keys);
+		if (GIsEditor) for (const TCHAR* N : LensStuff) if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(N)) C->Unset(ECVF_SetByCode); if (GIsEditor) if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Tonemapper.Sharpen"))) C->Unset(ECVF_SetByCode);      // the editor gets its own values back after Play
 		Keys.Reset(); if (Root.IsValid()) { if (UGameViewportClient* V = View()) V->RemoveViewportWidgetContent(Root.ToSharedRef()); Root.Reset(); } if (GScreens == this) GScreens = nullptr;
 	}
 	virtual void ResetShift(FSLState&) override { bDrawer = false; Go(EPage::None); }
@@ -153,6 +156,8 @@ public:
 	void Resume() { SLShift::SetPaused(W(), false); Go(EPage::None); }
 	void PauseNow() { bDrawer = false; SLShift::SetPaused(W(), true); Go(EPage::Pause); }
 	void ClockIn() { SLShift::SetPaused(W(), false); SLShift::StartShift(W()); }
+	void AskQuit() { if (Running()) { SLShift::SetPaused(W(), true); Go(EPage::Quit); } else { Save(SLShift::Settings(W())); Leave(); } }      // between shifts the career is already saved; this writes the file once more
+	void Leave() { UKismetSystemLibrary::QuitGame(W(), PC(), EQuitPreference::Quit, false); }                                               // in the editor this only stops Play
 	void Click() { if (USLSim* X = Sim()) X->OnSound.Broadcast(ESLSound::Click); }
 	void Save(const FSLSettings& New) { SLShift::SetSettings(W(), New); Set = SLShift::Settings(W()); }
 
@@ -165,7 +170,7 @@ public:
 		if (K == EKeys::Escape)
 		{
 			if (!bFirst) return true;
-			if (Page == EPage::Pause) Resume(); else if (Page == EPage::None) { if (bDrawer) { bDrawer = false; bDirty = true; } else if (Running()) PauseNow(); } else if (Page != EPage::Start && Page != EPage::Report) Go(Home());
+			if (Page == EPage::Pause || (Page == EPage::Quit && Running())) Resume(); else if (Page == EPage::None) { if (bDrawer) { bDrawer = false; bDirty = true; } else if (Running()) PauseNow(); } else if (Page != EPage::Start && Page != EPage::Report) Go(Home());
 			return true;
 		}
 		if (K == EKeys::P) { if (bFirst && Playing()) { bDrawer = !bDrawer; bDirty = true; } return true; }
@@ -180,19 +185,32 @@ public:
 
 	// ---- graphics: Low, Medium, High are the engine's own quality levels 1, 2, 3 (level 0 looks broken here)
 	void Mute() { if (Muted == (int32)Set.bMute) return; Muted = Set.bMute; if (FAudioDeviceHandle A = W()->GetAudioDevice()) A->SetTransientPrimaryVolume(Set.bMute ? 0.f : 1.f); }
+	static constexpr const TCHAR* LensStuff[] = { TEXT("r.MotionBlurQuality"), TEXT("r.DepthOfFieldQuality"), TEXT("r.FilmGrain"), TEXT("r.LensFlareQuality"), TEXT("r.SceneColorFringeQuality") };
 	void Quality(int32 Level)
 	{
-		if (UGameUserSettings* G = UGameUserSettings::GetGameUserSettings()) { G->SetOverallScalabilityLevel(FMath::Clamp(Level, 1, 3)); G->ApplyNonResolutionSettings(); }
-		if (Level < 3) return;          // High: the engine picks the sharpness for the screen size, as before any choice; its own 100% costs half as much time again
-		Scalability::FQualityLevels Q = Scalability::GetQualityLevels(); Q.ResolutionQuality = 0; Scalability::SetQualityLevels(Q, true);
-		if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) C->Set(0.f, ECVF_SetByScalability);
+		UGameUserSettings* G = UGameUserSettings::GetGameUserSettings(); if (!G) return; Level = FMath::Clamp(Level, 1, 3); G->SetOverallScalabilityLevel(Level);
+		float Size = Level == 3 ? 100.f : float(G->ScalabilityQuality.ResolutionQuality); if (Set.Graphics == 0) Size = FMath::Min(Size, float(AutoSize));      // percent of the window; Medium and Low: the engine's own
+		G->ScalabilityQuality.ResolutionQuality = Size; G->ApplyNonResolutionSettings(); Scalability::SetQualityLevels(G->ScalabilityQuality, true);
+		IConsoleManager& M = IConsoleManager::Get(); if (IConsoleVariable* C = M.FindConsoleVariable(TEXT("r.ScreenPercentage"))) C->Set(Size, ECVF_SetByScalability);      // weak on purpose: a value typed in the console wins
+		for (const TCHAR* N : LensStuff) if (IConsoleVariable* C = M.FindConsoleVariable(N)) C->Set(0, ECVF_SetByCode);                                                    // stronger than the quality levels, so they stay off
+		if (IConsoleVariable* C = M.FindConsoleVariable(TEXT("r.Tonemapper.Sharpen"))) C->Set(.4f, ECVF_SetByCode);                                                        // a light sharpen: crisper signs and grilles, no halos
+		UE_LOG(LogTemp, Display, TEXT("SL Quality: Level %d, Size %.0f%%"), Level, Size);
 	}
-	void AutoQuality(float Dt)                            // starts on High; under 45 frames a second it steps down, never up
+	void AutoQuality(float Dt)                            // starts on High at full size; under 45 frames a second first the size goes down (100, 85, 75), then the level; never up
 	{
 		if (Set.Graphics != 0 || bAutoDone) return; if (!Playing()) { AutoWarm = AutoT = 0; AutoN = 0; return; }
 		if (AutoWarm < 5) { AutoWarm += Dt; return; } AutoT += FMath::Min(Dt, .25f); AutoN++; if (AutoT < 8) return;
-		if (AutoN / AutoT < 45 && AutoLevel > 1) Quality(--AutoLevel); else bAutoDone = true;
+		if (AutoN / AutoT >= 45) bAutoDone = true; else if (AutoSize > 75) { AutoSize = AutoSize > 85 ? 85 : 75; Quality(AutoLevel); } else if (AutoLevel > 1) Quality(--AutoLevel); else bAutoDone = true;
 		AutoWarm = AutoT = 0; AutoN = 0;
+	}
+	static void FillScreen(const UWorld& In)              // the game's own window covers the main monitor at its own size, unless the command line asks for something else
+	{
+		static bool bDone = false; if (bDone || GIsEditor || In.WorldType != EWorldType::Game) return; bDone = true;
+		const TCHAR* L = FCommandLine::Get(); FString V; for (const TCHAR* N : { TEXT("Windowed"), TEXT("FullScreen"), TEXT("SimMobile"), TEXT("RenderOffScreen") }) if (FParse::Param(L, N)) return;
+		for (const TCHAR* N : { TEXT("Res="), TEXT("ResX="), TEXT("ResY=") }) if (FParse::Value(L, N, V)) return;
+		UGameUserSettings* G = UGameUserSettings::GetGameUserSettings(); if (!G) return; G->SetDisplayProperties(FString(), INDEX_NONE); const FIntPoint D = G->GetDesktopResolution(); if (D.X <= 0 || D.Y <= 0) return;
+		G->SetFullscreenMode(EWindowMode::WindowedFullscreen); G->SetScreenResolution(D); G->ApplyResolutionSettings(false); G->ConfirmVideoMode(); G->SaveSettings();
+		UE_LOG(LogTemp, Display, TEXT("SL Window: Borderless %d x %d"), D.X, D.Y);
 	}
 
 	virtual void Draw(FSLState& S, float Dt) override
@@ -377,6 +395,9 @@ public:
 			Wide = 760; Title(TEXT("Credits")); Row(Text(TEXT("Game"), 20, Yellow), 2); Row(Text(TEXT("Shift Lead, Made By Justin"), 18, Ink, false, true)); Row(Text(TEXT("Cars In The Parking Lot"), 20, Yellow), 2);
 			Row(Text(TEXT("\"Generic Passenger Car Pack\" By Comrade1280, Licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0), Changed: Scaled Up, And The Car You Arrive In Has A Door That Opens And A Cabin."), 18, Ink, false, true));
 			Row(Text(TEXT("Worker Animations"), 20, Yellow), 2); Row(Text(TEXT("Mixamo"), 18, Ink, false, true), 16); Row(Btn(TEXT("Back"), Back, EBtn::Go, 22)); break;
+		case EPage::Quit:
+			Wide = 680; Title(TEXT("Quit Now?")); Row(Text(TEXT("This Shift Will Not Be Saved."), 20, Ink, false, true, true), 16);
+			Row(Btn(TEXT("Quit"), [this] { Leave(); }, EBtn::Red, 22)); Row(Btn(TEXT("Keep Playing"), [this] { if (Running()) Resume(); else Go(Home()); }, EBtn::Go, 22)); break;
 		default: Wide = 1560; MakeReport(Row); break;
 		}
 		return SNew(SBorder).BorderImage(Box(EBox::Dim)).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0, 66, 0, 10))
@@ -386,7 +407,7 @@ public:
 	void Menu(FRow Row)
 	{
 		Row(Btn(TEXT("Save / Load Game"), [this] { Go(EPage::Saves); }), 10); Row(Btn(TEXT("Controls"), [this] { Go(EPage::Controls); }), 10); Row(Btn(TEXT("Settings"), [this] { Go(EPage::Settings); }), 10);
-		Row(Btn(TEXT("New Game"), [this] { Go(EPage::NewGame); }), 10); Row(Btn(TEXT("Credits"), [this] { Go(EPage::Credits); }), 10);
+		Row(Btn(TEXT("New Game"), [this] { Go(EPage::NewGame); }), 10); Row(Btn(TEXT("Credits"), [this] { Go(EPage::Credits); }), 10); Row(Btn(TEXT("Quit Game"), [this] { AskQuit(); }), 10);
 	}
 	TSharedRef<SWidget> MakeControls()
 	{
@@ -424,7 +445,7 @@ public:
 		Row(SliderRow(TEXT("Mouse Sensitivity"), 0, 1, [this] { return (Draft.Sensitivity - .05f) / 1.95f; }, [this](float X) { Draft.Sensitivity = .05f + 1.95f * X; }, [this] { return FString::Printf(TEXT("%.2f"), (Draft.Sensitivity - .05f) / 1.95f); }), 12);
 		Row(SliderRow(TEXT("First-Person View (FOV)"), 50, 120, [this] { return Draft.Fov; }, [this](float X) { Draft.Fov = FMath::RoundToFloat(X); }, [this] { return FString::FromInt(FMath::RoundToInt(Draft.Fov)); }), 12);
 		static const TCHAR* Lv[] = { TEXT(""), TEXT("Low"), TEXT("Medium"), TEXT("High") };
-		Row(Choice(TEXT("Graphics Quality"), { Draft.Graphics == 0 ? FString::Printf(TEXT("Auto (%s)"), Lv[AutoLevel]) : FString(TEXT("Auto")), TEXT("Low"), TEXT("Medium"), TEXT("High") }, Draft.Graphics, [this](int32 k) { Draft.Graphics = k; Save(Draft); if (k) Quality(k); else { AutoLevel = 3; bAutoDone = false; Quality(3); } }), 12);
+		Row(Choice(TEXT("Graphics Quality"), { Draft.Graphics == 0 ? FString::Printf(TEXT("Auto (%s)"), Lv[AutoLevel]) : FString(TEXT("Auto")), TEXT("Low"), TEXT("Medium"), TEXT("High") }, Draft.Graphics, [this](int32 k) { Draft.Graphics = k; Save(Draft); if (k) Quality(k); else { AutoLevel = 3; AutoSize = 100; bAutoDone = false; AutoWarm = AutoT = 0; AutoN = 0; Quality(3); } }), 12);
 		Row(Choice(TEXT("Camera"), { TEXT("Third Person"), TEXT("First Person") }, Draft.bFirstPerson ? 1 : 0, [this](int32 k) { Draft.bFirstPerson = k == 1; Save(Draft); }), 12);
 		Row(Choice(TEXT("Creator Mode"), { TEXT("Off"), TEXT("On") }, Set.bCreator ? 1 : 0, [this](int32 k) { SLShift::SetCreator(W(), k == 1); Set = SLShift::Settings(W()); }, !Running()), 12);
 		Row(Text(TEXT("Creator Mode: No Write-Ups, Free Upgrades, Nothing Saved. It Can Only Change Between Shifts. Settings Save By Themselves."), 16, Grey, false, true), 14);
@@ -449,7 +470,7 @@ public:
 		Row(SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 30, 0)[Text(FString::Chr(R.Grade), 130, C)] + SHorizontalBox::Slot().FillWidth(.8f).Padding(0, 0, 34, 0)[L] + SHorizontalBox::Slot().FillWidth(1.3f)[Shop], 16);
 		Row(Btn(R.bFired ? FString::Printf(TEXT("Try Again  ·  Shift %d"), R.NextShift) : FString::Printf(TEXT("Clock In For Shift %d"), R.NextShift), [this] { ClockIn(); }, EBtn::Go, 26), 10);
 		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox); auto M = [this, &H](const TCHAR* N, EPage P) { H->AddSlot().FillWidth(1).Padding(4, 0)[Btn(N, [this, P] { Go(P); }, EBtn::Normal, 17)]; };
-		M(TEXT("Save / Load Game"), EPage::Saves); M(TEXT("Controls"), EPage::Controls); M(TEXT("Settings"), EPage::Settings); M(TEXT("New Game"), EPage::NewGame); M(TEXT("Credits"), EPage::Credits); Row(H, 0);
+		M(TEXT("Save / Load Game"), EPage::Saves); M(TEXT("Controls"), EPage::Controls); M(TEXT("Settings"), EPage::Settings); M(TEXT("New Game"), EPage::NewGame); M(TEXT("Credits"), EPage::Credits); H->AddSlot().FillWidth(1).Padding(4, 0)[Btn(TEXT("Quit Game"), [this] { AskQuit(); }, EBtn::Normal, 17)]; Row(H, 0);
 	}
 
 	// ---- the Panels drawer
@@ -477,13 +498,13 @@ SL_REGISTER(40, FSLScreensSystem)
 
 bool FSLScreenKeys::HandleKeyDownEvent(FSlateApplication&, const FKeyEvent& E) { return GScreens && GScreens->Key(E); }
 
-FAutoConsoleCommandWithWorldAndArgs CmdScreen(TEXT("SL.Screen"), TEXT("Show a page: none start pause controls settings saves new credits report drawer hud"), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* W)
+FAutoConsoleCommandWithWorldAndArgs CmdScreen(TEXT("SL.Screen"), TEXT("Show a page: none start pause controls settings saves new credits report quit drawer hud"), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* W)
 {
 	if (!GScreens || GScreens->W() != W || !A.Num()) return; const FString K = A[0].ToLower(); FSLScreensSystem& G = *GScreens;
 	if (K == TEXT("drawer")) { if (G.Playing()) { G.bDrawer = !G.bDrawer; G.bDirty = true; } return; }
 	if (K == TEXT("none")) { if (G.Running()) G.Resume(); return; }
 	if (K == TEXT("pause")) { if (G.Running()) G.PauseNow(); return; }
-	static const TCHAR* N[] = { TEXT("none"), TEXT("start"), TEXT("pause"), TEXT("controls"), TEXT("settings"), TEXT("saves"), TEXT("new"), TEXT("credits"), TEXT("report") };
+	static const TCHAR* N[] = { TEXT("none"), TEXT("start"), TEXT("pause"), TEXT("controls"), TEXT("settings"), TEXT("saves"), TEXT("new"), TEXT("credits"), TEXT("report"), TEXT("quit") };
 	for (int32 k = 0; k < UE_ARRAY_COUNT(N); k++) if (K == N[k]) { if (G.Running()) SLShift::SetPaused(W, true); G.Go((EPage)k); }
 }));
 }

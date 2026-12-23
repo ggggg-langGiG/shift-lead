@@ -73,7 +73,7 @@ namespace SLRobots
 		void Make(AActor* Owner, UStaticMesh* Mesh, bool bShadow);
 		void Flush();          // puts T on screen (only if something moved) and empties it
 	private:
-		TArray<FTransform> Shown;
+		TArray<FTransform> Shown; bool bMoved = false;
 	};
 	AActor* MakeHolder(UWorld& World, const TCHAR* Label);
 }

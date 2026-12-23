@@ -7,4 +7,4 @@ if not exist "%UE%" (
   pause
   exit /b 1
 )
-start "" "%UE%" "%~dp0ShiftLeadGame\ShiftLeadGame.uproject" -game -windowed -ResX=1600 -ResY=900
+start "" "%UE%" "%~dp0ShiftLeadGame\ShiftLeadGame.uproject" -game

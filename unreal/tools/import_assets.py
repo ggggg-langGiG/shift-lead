@@ -5,6 +5,9 @@ SRC = f'{R}/build/{SET}'; DST = '/Game/ShiftLead/' + ('Plant' if SET == 'full' e
 D = json.load(open(SRC + '/plant.json'))
 AT = unreal.AssetToolsHelpers.get_asset_tools(); EA = unreal.EditorAssetLibrary; ML = unreal.MaterialEditingLibrary
 say = lambda *a: print('SL', *a)
+# the finer pictures and shapes (handoff/8-detail) go back to the plain ones first, and come in again at the very end
+if SET == 'full' and EA.does_asset_exist(DST + '/Meshes/SM_0495_Jug_Body_lo'):
+    import runpy; os.environ['SL_DETAIL'] = 'old'; os.environ['SL_PARTS'] = 'pictures,shapes,jugs'; runpy.run_path(R + '/handoff/8-detail/apply.py', run_name='__main__')
 
 # ------------------------------------------------ pictures
 def png(path, rgb):
@@ -133,3 +136,7 @@ for n, i in D['meshes'].items():
     s.set_editor_property('fallback_percent_triangles', 1.0); s.set_editor_property('fallback_relative_error', 0.0)
     SM.set_nanite_settings(a, s, True); EA.save_loaded_asset(a)
 say('sizes wrong', bad, 'of', len(D['meshes'])); say('DONE')
+# last of all, or this import would undo them: finer pictures and shapes, then the gloss (strength: "use" in gloss.json)
+if SET == 'full':
+    import runpy; os.environ['SL_DETAIL'] = 'new'; os.environ['SL_PARTS'] = 'pictures,shapes,jugs'; runpy.run_path(R + '/handoff/8-detail/apply.py', run_name='__main__')
+    runpy.run_path(R + '/handoff/7-gloss/gloss.py', run_name='__main__')

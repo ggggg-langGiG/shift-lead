@@ -1,0 +1,18 @@
+wait 2
+SL.State
+SL.AutoFix 1
+SL.Warm 58
+wait 5
+SL.Go 740 -330 14
+wait 3
+shot gloss_after_1
+SL.Go 300 -950 270
+wait 3
+shot gloss_after_2
+SL.Go 800 300 60
+wait 3
+shot gloss_after_3
+SL.Go 330 740 128
+wait 3
+shot gloss_after_4
+quit

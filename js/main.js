@@ -6,7 +6,7 @@ let last=performance.now();
 // at most, then it fades anyway.
 const BOOT={n:0,t0:performance.now(),done:false},BOOT_OK=12,BOOT_MS=40,BOOT_MAX=8;
 function bootTick(ms){if(BOOT.done)return;const el=$('boot');if(!el){BOOT.done=true;return}
- const cars=(CAR.scene||!window.CAR_GLB_B64)&&(CARS.list||!window.CARS_GLB_B64);
+ const cars=(CAR.scene||!window.CAR_GLB_B64)&&(CARS.list||!window.CARS_GLB_B64)&&!woodsBusy();
  BOOT.n=cars&&ms<BOOT_MS?BOOT.n+1:0; if(BOOT.n>=BOOT_OK||performance.now()-BOOT.t0>BOOT_MAX*1000){BOOT.done=true;el.classList.add('off');setTimeout(()=>el.remove(),1200)}}
 // FPS counter (Justin, Dec 20 2026: the frames felt choppy; F toggles it). Every half second: average frames a second,
 // and the slowest frame in that time (a stutter shows there even when the average looks fine).

@@ -68,7 +68,7 @@ function gfxApply(){const q=gfxLvl(),dpr=window.devicePixelRatio||1;
  ren.setPixelRatio(q==='high'?Math.min(2,dpr):q==='med'?Math.min(1.25,dpr):Math.min(1,dpr)*.8);
  const s=q==='high'?4096:q==='med'?2048:1024;
  if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.needsUpdate=true}
- FX.skip=q==='low';fitW=0;fitH=0} // fit() resizes the canvas and the bloom buffers on the next frame
+ FX.skip=q==='low';woodsLow(q==='low');fitW=0;fitH=0} // fit() resizes the canvas and the bloom buffers on the next frame
 gfxApply();
 
 // ---------- open / close ----------

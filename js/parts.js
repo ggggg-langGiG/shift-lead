@@ -39,7 +39,7 @@ function fxSize(w,h){if(!FX.on)return;FX.c.setPixelRatio(Math.min(1.25,ren.getPi
 // Anything else that must force a redraw sets sun.shadow.needsUpdate (pause.js gfxApply does).
 const SHADOW_HZ=60;let shadowT=-1e9;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
 function shadowTick(){const n=performance.now();if(n-shadowT>=1000/SHADOW_HZ-.5){shadowT=n;sun.shadow.needsUpdate=true}}
-function drawMain(){shadowTick();if(typeof whCull==='function')whCull(); /* warehouse racks nobody can see aren't drawn (warehouse.js) */if(FX.on&&!FX.skip){try{FX.c.render();return}catch(e){FX.on=false}}ren.render(scene,cam)} // FX.skip: bloom turned off by the Low graphics setting (pause.js)
+function drawMain(){shadowTick();if(typeof whCull==='function')whCull(); /* warehouse racks nobody can see aren't drawn (warehouse.js) */woodsTick(); /* the woods: near / mid / far models round the camera (woods.js) */if(FX.on&&!FX.skip){try{FX.c.render();return}catch(e){FX.on=false}}ren.render(scene,cam)} // FX.skip: bloom turned off by the Low graphics setting (pause.js)
 
 // ---------- materials ----------
 // brushed stainless: fine horizontal streaks and a few faint water spots

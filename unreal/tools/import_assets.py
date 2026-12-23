@@ -11,8 +11,8 @@ def png(path, rgb):
     ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
     raw = b''.join(b'\0' + bytes(rgb) * 4 for _ in range(4))
     open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', 4, 4, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b''))
-def texture(file, dest, name, normal=False):
-    if EA.does_asset_exist(f'{dest}/{name}'): return unreal.load_asset(f'{dest}/{name}')
+def texture(file, dest, name, normal=False, fresh=False):
+    if not fresh and EA.does_asset_exist(f'{dest}/{name}'): return unreal.load_asset(f'{dest}/{name}')
     t = unreal.AssetImportTask(); t.filename = file; t.destination_path = dest; t.destination_name = name; t.automated = True; t.save = False; t.replace_existing = True
     AT.import_asset_tasks([t]); a = unreal.load_asset(f'{dest}/{name}')
     if not a: say('PICTURE FAILED', file); return None
@@ -28,8 +28,9 @@ WHITE = texture(f'{R}/build/base/white.png', MAT, 'T_White'); FLAT = texture(f'{
 # ------------------------------------------------ four base materials; every plant material is a small copy of one
 def master(name, blend):
     p = f'{MAT}/{name}'
-    if EA.does_asset_exist(p): return unreal.load_asset(p)
-    m = AT.create_asset(name, MAT, unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty
+    m = unreal.load_asset(p) if EA.does_asset_exist(p) else AT.create_asset(name, MAT, unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty
+    if 'ScrollU' in [str(n) for n in ML.get_scalar_parameter_names(m)]: return m          # up to date; an older one is drawn again in place
+    ML.delete_all_material_expressions(m)
     m.set_editor_property('blend_mode', blend); clear = blend == unreal.BlendMode.BLEND_TRANSLUCENT
     if clear: m.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
     row = [0]
@@ -48,6 +49,11 @@ def master(name, blend):
         if not ML.connect_material_property(n, o, prop): say('OUTPUT FAILED', name, prop)
     tex = node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='Picture', texture=WHITE)
     nor = node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name='NormalPicture', texture=FLAT, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    # where on the picture: (own place + ScrollU along U) x TileU, TileV. ScrollU 1 = once round, so a belt can wrap 0..1
+    pair = lambda a, b: (lambda n: (link(a, '', n, 'A'), link(b, '', n, 'B'), n)[2])(node(unreal.MaterialExpressionAppendVector))
+    slide = node(unreal.MaterialExpressionAdd); link(node(unreal.MaterialExpressionTextureCoordinate), '', slide, 'A'); link(pair(sc('ScrollU', 0), node(unreal.MaterialExpressionConstant, r=0.0)), '', slide, 'B')
+    where = mul(slide, '', pair(sc('TileU', 1), sc('TileV', 1)), '')
+    for s in (tex, nor): link(where, '', s, 'UVs')
     vc = node(unreal.MaterialExpressionVertexColor)
     tint = node(unreal.MaterialExpressionPerInstanceCustomData3Vector); tint.set_editor_property('const_default_value', unreal.LinearColor(1, 1, 1, 1))
     c = mul(ve('Colour', (1, 1, 1, 1)), '', tex, 'RGB')
@@ -64,10 +70,21 @@ def master(name, blend):
 B = unreal.BlendMode
 MASTER = dict(solid=master('M_Solid', B.BLEND_OPAQUE), cut=master('M_CutOut', B.BLEND_MASKED), clear=master('M_Clear', B.BLEND_TRANSLUCENT))
 
+# Steel this shiny and this metallic only shows what it mirrors, and a dark hall has little to mirror: it went near black, and its
+# mirror rays (traced below roughness 0.4) left grain. Half metal, a touch rougher: it takes the lamps' light, and no grain.
+# The ceiling lamps' shade and lens are modelled facing up, so from below they were not drawn at all: show both sides.
+for n, d in D['materials'].items():
+    if n.startswith('StainlessSteel'): d['metal'] = .5; d['rough'] = .45
+    if n.startswith(('WarmLamp', 'LampHousing')): d['twoSided'] = True
+    if n == 'WarmLamp_002': d['emit'] = [1.0, .8, .5]           # the hall lamps: warm, not a white disc
+# the washer's chain bed came without a picture, so nobody could see it move: the other chains' picture, at their size (one U = 5 m here)
+b = D['materials'].get('ChainBelt_002')
+if b and not b['tex']: b['tex'] = D['materials']['ChainBelt']['tex']; b['color'] = [1, 1, 1]; b['tile'] = (17, 11)
+
 def kind(n, d):
     if d['mask'] or n.startswith('FenceMesh'): return 'cut'
     return 'clear' if d['alpha'] < 1 or d['texAlpha'] or d['vAlpha'] else 'solid'
-MI = {}
+MI = {}; DONE = set()        # pictures are always read in again: a number can stand for another picture after an export
 for n, d in D['materials'].items():
     p = f'{DST}/Materials/MI_{n}'
     m = unreal.load_asset(p) if EA.does_asset_exist(p) else AT.create_asset('MI_' + n, DST + '/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
@@ -75,10 +92,10 @@ for n, d in D['materials'].items():
     S = lambda k, v: ML.set_material_instance_scalar_parameter_value(m, k, float(v))
     ML.set_material_instance_vector_parameter_value(m, 'Colour', unreal.LinearColor(*d['color'], 1))
     ML.set_material_instance_vector_parameter_value(m, 'Glow', unreal.LinearColor(*d['emit'], 1))
-    S('Metal', d['metal']); S('Rough', d['rough']); S('UsePaint', d['vcol']); S('UseTint', d['tint']); S('GlowFromPicture', d.get('emitTex', False))
+    S('Metal', d['metal']); S('TileU', d.get('tile', (1, 1))[0]); S('TileV', d.get('tile', (1, 1))[1]); S('Rough', d['rough']); S('UsePaint', d['vcol']); S('UseTint', d['tint']); S('GlowFromPicture', d.get('emitTex', False))
     if kind(n, d) != 'solid': S('Solid', d['alpha']); S('UsePictureAlpha', d['texAlpha']); S('UsePaintAlpha', d['vAlpha'])
-    if d['tex']: ML.set_material_instance_texture_parameter_value(m, 'Picture', texture(f"{SRC}/textures/{d['tex']}.png", DST + '/Textures', d['tex']))
-    if d['normal']: ML.set_material_instance_texture_parameter_value(m, 'NormalPicture', texture(f"{SRC}/textures/{d['normal']}.png", DST + '/Textures', d['normal'], True))
+    if d['tex']: ML.set_material_instance_texture_parameter_value(m, 'Picture', texture(f"{SRC}/textures/{d['tex']}.png", DST + '/Textures', d['tex'], fresh=d['tex'] not in DONE)); DONE.add(d['tex'])
+    if d['normal']: ML.set_material_instance_texture_parameter_value(m, 'NormalPicture', texture(f"{SRC}/textures/{d['normal']}.png", DST + '/Textures', d['normal'], True, d['normal'] not in DONE)); DONE.add(d['normal'])
     o = m.get_editor_property('base_property_overrides'); o.set_editor_property('override_two_sided', True); o.set_editor_property('two_sided', bool(d['twoSided'])); m.set_editor_property('base_property_overrides', o)
     ML.update_material_instance(m); EA.save_loaded_asset(m); MI[n] = m
 say('materials', len(MI))

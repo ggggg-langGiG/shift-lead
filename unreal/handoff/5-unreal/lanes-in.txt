@@ -1,0 +1,5 @@
+3-shift
+1-line
+2-robots
+4-screens
+6-sound

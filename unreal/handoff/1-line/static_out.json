@@ -1,0 +1,6 @@
+[
+ {"group": "jugs", "name": "Jug_Body_mid", "why": "every bottle on the line: drawn by SLLine.cpp", "mode": "remove"},
+ {"group": "jugs", "name": "Jug_Cap_mid", "why": "caps on those bottles: drawn by SLLine.cpp", "mode": "remove"},
+ {"group": "jugs", "name": "Jug_Water_mid", "why": "water in those bottles: drawn by SLLine.cpp", "mode": "remove"},
+ {"group": "jugs", "name": "Jug_Body_lo", "why": "bottles inside the washer: drawn by SLLine.cpp", "mode": "remove"}
+]

@@ -17,7 +17,7 @@ for i, (x, y) in enumerate([(x, y) for x in (-2400, -800, 800, 2400) for y in (-
     c.set_intensity_units(unreal.LightUnits.CANDELAS); c.set_intensity(FILL); c.set_light_color(unreal.LinearColor(1, .9, .76, 1)); c.set_attenuation_radius(2400); c.set_source_radius(0); c.set_soft_source_radius(500); c.set_specular_scale(.35); c.set_cast_shadows(False)
 lot = 0
 for g, m, l, q, sc, c0 in D['places']:
-    if g == 'outside' and ('SM_0445_' in m or 'SM_0447_' in m):
+    if g == 'outside' and m.split('_', 2)[2] in ('Lamp_Lens', 'Lamp_Lens_001'):
         a = spawn(unreal.SpotLight, f'Lot lamp {lot}', 'Light', (l[0], l[1], l[2] - 8), (0, -90, 0)); c = a.light_component; lot += 1
         c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_intensity_units(unreal.LightUnits.CANDELAS); c.set_intensity(110); c.set_outer_cone_angle(75); c.set_attenuation_radius(1800); c.set_light_color(unreal.LinearColor(1, .84, .6, 1)); c.set_cast_shadows(False)
 say('lot lamps', lot)

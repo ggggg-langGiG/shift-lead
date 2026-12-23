@@ -1,4 +1,5 @@
 #!/bin/bash
+for i in $(seq 1 200); do tasklist 2>/dev/null | grep -qi "UnrealEditor" || break; [ $i = 200 ] && { echo "another Unreal is still open: not started"; exit 9; }; sleep 1; done   # ONE AT A TIME
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL="*" MSYS2_ENV_CONV_EXCL="*"
 # ue.sh <script.py> <log name> [extra flags...]   runs one Python file inside Unreal, no window
 R="C:/Users/justi/Desktop/Shift Lead Unreal"

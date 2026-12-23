@@ -22,5 +22,6 @@ LE = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); A = unreal.get_ed
 for a in A.get_all_level_actors():
     if isinstance(a, unreal.PlayerStart): A.destroy_actor(a)
 s = A.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(300, -200, H + 5), unreal.Rotator(roll=0, pitch=0, yaw=-90)); s.set_actor_label('Lead starts here')
-w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_world_settings(); w.set_editor_property('default_game_mode', mode.generated_class())
+w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_world_settings(); game = unreal.load_class(None, '/Script/ShiftLeadGame.SLGameMode') or mode.generated_class()      # the C++ lead once lane 3 is in
+w.set_editor_property('default_game_mode', game); say('game mode', game.get_name())
 say('saved', LE.save_current_level())

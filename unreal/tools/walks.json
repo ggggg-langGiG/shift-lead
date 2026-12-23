@@ -1,0 +1,8 @@
+[["warehouse door",2800,1650,3900,1650,3,"through, x about 3900"],
+["washer blocks",300,-200,300,-2000,3,"y about -1000"],
+["side wall blocks",-2600,0,-3600,0,3,"x about -3215"],
+["front wall",-1500,-1500,-1500,-2700,3,"y about -2215"],
+["front door",120,-1900,50,-2700,3,"closed, y about -2230"],
+["dock rail blocks",-2000,1300,-2000,2700,3,"y about 2001"],
+["capper stairs",1050,-15,1950,-15,3,"crossed, highest about 213"],
+["sniffer stairs",-850,640,-850,-300,3,"crossed, highest about 213"]]

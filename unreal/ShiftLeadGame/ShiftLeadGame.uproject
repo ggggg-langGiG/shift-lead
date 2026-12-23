@@ -1,35 +1,46 @@
 {
-    "FileVersion":  3,
-    "EngineAssociation":  "5.9",
-    "Category":  "",
-    "Description":  "Shift Lead",
-    "Plugins":  [
-                    {
-                        "Name":  "ModelingToolsEditorMode",
-                        "Enabled":  true,
-                        "TargetAllowList":  [
-                                                "Editor"
-                                            ]
-                    },
-                    {
-                        "Name":  "GameplayStateTree",
-                        "Enabled":  true
-                    },
-                    {
-                        "Name":  "ControlRig",
-                        "Enabled":  true
-                    },
-                    {
-                        "Name":  "FullBodyIK",
-                        "Enabled":  true
-                    },
-                    {
-                        "Name":  "PythonScriptPlugin",
-                        "Enabled":  true
-                    },
-                    {
-                        "Name":  "EditorScriptingUtilities",
-                        "Enabled":  true
-                    }
-                ]
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "Shift Lead",
+	"Modules": [
+		{
+			"Name": "ShiftLeadGame",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine",
+				"UMG"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ModelingToolsEditorMode",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
+			"Name": "GameplayStateTree",
+			"Enabled": true
+		},
+		{
+			"Name": "ControlRig",
+			"Enabled": true
+		},
+		{
+			"Name": "FullBodyIK",
+			"Enabled": true
+		},
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		}
+	]
 }

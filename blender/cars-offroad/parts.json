@@ -1,0 +1,68 @@
+[
+ {
+  "name": "offroad",
+  "glb": "offroad.glb",
+  "what": "Parked car: boxy four-door 4x4, forest green, black flares, steel bumpers, roof rack with traction boards, spare wheel on the tailgate, dried mud. Own design.",
+  "gameSource": "js/intro.js carsStart/carsFit (replaces \"Offroad\")",
+  "origin": "on the ground, middle of the car, nose +z, y up",
+  "size": [
+   2.19,
+   1.94,
+   4.2
+  ],
+  "sizeNote": "width includes the mirrors; without them 1.91",
+  "triangles": {
+   "hi": 8493,
+   "hiBody": 6309,
+   "perWheel": 546,
+   "mid": 2273,
+   "lo": 798
+  },
+  "materials": [
+   "OffroadBody",
+   "CarGlass"
+  ],
+  "textures": "one 1024 set: colour, normal, occlusion/roughness/metal",
+  "movingParts": [
+   {
+    "object": "offroad_wheel_FL",
+    "moves": "turns about x",
+    "pivot": [
+     0.785,
+     0.39,
+     1.24
+    ]
+   },
+   {
+    "object": "offroad_wheel_FR",
+    "moves": "turns about x",
+    "pivot": [
+     -0.785,
+     0.39,
+     1.24
+    ]
+   },
+   {
+    "object": "offroad_wheel_RL",
+    "moves": "turns about x",
+    "pivot": [
+     0.785,
+     0.39,
+     -1.24
+    ]
+   },
+   {
+    "object": "offroad_wheel_RR",
+    "moves": "turns about x",
+    "pivot": [
+     -0.785,
+     0.39,
+     -1.24
+    ]
+   }
+  ],
+  "gameStates": [],
+  "placedBy": "LOT.parked (seeded parking spots)",
+  "notes": "offroad_hi holds the four wheels as children. _mid and _lo are one mesh each, wheels included. Show one level at a time. All six are at the same origin. In offroad-source.blend the five wheels share one mesh, and the mud is a node material (bake or rebuild it in Unreal)."
+ }
+]

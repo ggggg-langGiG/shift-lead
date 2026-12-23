@@ -1,7 +1,7 @@
 """Detailed shapes -> game mesh with UVs -> baked textures. Writes work/<who>/low.blend-ready npz + png. Run after the shapes are built.
 usage: game.py who texsize"""
 import os, sys; os.environ['REST'] = '1'
-WHO = sys.argv[1]; TEX = int(sys.argv[2]); OUT = f'../work/{WHO}/'; os.makedirs(OUT, exist_ok=True)
+WHO = os.environ['WHO'] = sys.argv[1]; TEX = int(sys.argv[2]); OUT = os.environ.get('GAMEOUT', f'../work/{WHO}/');       # the name given decides the person, everywhere os.makedirs(OUT, exist_ok=True)
 from scene import *
 _c = PP['collar']
 import time; T0 = time.time()
@@ -34,9 +34,11 @@ def dec_zones(v, f, zone, n):
             d.ratio = max(.001, d.ratio-(q-goal)/len(f))
         a = np.empty(len(e.vertices)*3); e.vertices.foreach_get('co', a); t = np.empty(len(e.loop_triangles)*3, int); e.loop_triangles.foreach_get('vertices', t); v, f = a.reshape(-1,3), t.reshape(-1,3); zone = oz[cKDTree(ov).query(v)[1]]; bpy.data.objects.remove(o)
     return v, f
-def rim(v, f, d, sel=None):
+def rim(v, f, d, sel=None, even=0):
     """cloth edge turned inwards, so the edge has thickness"""
     b = border(f); n = vnorm(v, f)
+    if even:                                             # the fold turns in one direction along the edge, no saw teeth
+        for _ in range(even): o = np.zeros_like(n); np.add.at(o, b[:,0], n[b[:,1]]); np.add.at(o, b[:,1], n[b[:,0]]); u = np.unique(b); n[u] = n[u]+o[u]; n[u] /= np.linalg.norm(n[u], axis=1, keepdims=True)+1e-9
     if sel is not None: b = b[sel(v[b].mean(1))]
     u, i = np.unique(b, return_inverse=True); i = i.reshape(-1,2)+len(v); return np.vstack([v, v[u]-n[u]*d]), np.vstack([f, np.c_[b[:,1], b[:,0], i[:,0]], np.c_[b[:,1], i[:,0], i[:,1]]])
 def sub(v, f, keep): f = f[keep]; u, i = np.unique(f, return_inverse=True); return v[u], i.reshape(-1,3)
@@ -44,7 +46,7 @@ P = {}                                                  # part -> dict(v, f, lab
 # ---- head: scalp raised to the body of the hair
 hairo = sc.objects['Hair']; hp = np.empty(len(hairo.data.vertices)*3); hairo.data.vertices.foreach_get('co', hp); hp = un_ = np.c_[hp.reshape(-1,3)[:,0], hp.reshape(-1,3)[:,2], -hp.reshape(-1,3)[:,1]]*100-HO
 sm_v, sm_f = hv, hf; T_ = cKDTree(hv); idx = rng.choice(len(hp), 60000); dd, ii_ = T_.query(hp[idx]); hgt_ = ((hp[idx]-hv[ii_])*hn[ii_]).sum(1); TH = cKDTree(hp[idx]-hn[ii_]*hgt_[:,None])
-near = dens > .02; H_ = np.zeros(len(hv)); d_, i_ = TH.query(hv[near], k=24); hh = np.where(d_ < 1.3, hgt_[i_], 0); H_[near] = np.clip(np.percentile(hh, 62, axis=1), 0, 1.6)*ss_np(.0, .55, dens[near])
+near = dens > .02; H_ = np.zeros(len(hv)); d_, i_ = TH.query(hv[near], k=24); hh = np.where(d_ < 1.3, hgt_[i_], 0); H_[near] = np.clip(np.percentile(hh, 82 if PP['hairstyle'] == 'crop' else 62, axis=1), 0, 2.0 if PP['hairstyle'] == 'crop' else 1.6)*ss_np(.0, .55, dens[near])
 nb_ = np.vstack([hf[:,[0,1]], hf[:,[1,2]], hf[:,[2,0]]]); import scipy.sparse as sp
 A_ = sp.coo_matrix((np.ones(len(nb_)*2), (np.r_[nb_[:,0],nb_[:,1]], np.r_[nb_[:,1],nb_[:,0]])), shape=(len(hv),)*2).tocsr(); dg = np.asarray(A_.sum(1)).ravel()
 for _ in range(140): H_ = .3*H_+.7*(A_@H_/dg)
@@ -55,7 +57,7 @@ for c, s_, k in (((3.2,0,8),(2.1,1.3,2.5),1.),((0,-6.6,8.8),(2.9,1.5,2.2),.9),((
 v0, f0 = sub(np.c_[hs, H_, fw], hf, kf); q_ = np.c_[np.abs(v0[:,0]), v0[:,1:3]]; inb = lambda c, r: ((((q_-np.array(c))/np.array(r))**2).sum(1) < 1)
 zn = np.zeros(len(v0), int); zn[(q_[:,2] > 1.8)&(q_[:,1] < 5)&(q_[:,1] > -11.5)] = 1; zn[(q_[:,0] > 6.5)&(np.abs(q_[:,1]+1.2) < 3.2)&(q_[:,2] < 1.2)&(q_[:,2] > -4)] = 2; zn[inb((3.2,.1,8),(2.5,1.8,3))|inb((0,-6.5,8.8),(3.4,1.7,3))|inb((0,-3.4,10),(2.4,2.2,3))] = 3
 lv_, lf_ = dec_zones(v0[:,:3], f0, zn, (1050, 800, 420, 1900)); lid = np.zeros(len(lv_), int); ql = np.c_[np.abs(lv_[:,0])-EX, lv_[:,1], lv_[:,2]-EZ]; lid[(np.linalg.norm(ql,axis=1) < 1.95)&(np.abs(ql[:,1]) < 1.0)&(ql[:,2] > 0)] = 9
-lv_, lf_ = dec_zones(lv_, lf_, lid, (4750-int((lid[lf_].max(1) == 9).sum()),)); log('lids', int((lid == 9).sum())); P['head'] = [lv_+HO, lf_]; H_low = v0[cKDTree(v0[:,:3]).query(lv_)[1], 3]
+lv_, lf_ = dec_zones(lv_, lf_, lid, ((4550 if PP['hairstyle'] == 'crop' else 4750)-int((lid[lf_].max(1) == 9).sum()),)); log('lids', int((lid == 9).sum())); P['head'] = [lv_+HO, lf_]; H_low = v0[cKDTree(v0[:,:3]).query(lv_)[1], 3]
 log('head', len(lf_))
 def lab_head(c):
     q = c-HO; e = (np.abs(q[:,0]) > 6.55)&(q[:,1] < 1.75)&(q[:,1] > -4.1)&(q[:,2] < .9)&(q[:,2] > -3.6); a = np.abs(np.arctan2(q[:,0], q[:,2]-1.0)); fr = (a < 1.15)&(q[:,1] > -11.6+.25*(9-q[:,2]))&(q[:,1] < 6.2)
@@ -68,7 +70,7 @@ def lab_arm(c):
         F = FG[i,:,:3]; m = (n_ == i)&(l[:,0] > F[0,0]-.5); mid[m] = np.interp(l[m,0], F[:,0], F[:,2])
     m = (n_ == 4)&(l[:,0] > 2.5)&(D[:,4] < 1.6); F = FG[4,:,:3]; mid[m] = np.interp(l[m,0], F[:,0], F[:,2])
     e = (c-EL); z_ = l[:,2]; return (z_ > mid).astype(int)
-from rigdef import segd, weights, BN
+from rigdef import segd, weights, covered, BN
 # ---- clothes. vest first, so what it hides can be left out
 def world(o):
     a = np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co', a); a = a.reshape(-1,3); return np.c_[a[:,0], a[:,2], -a[:,1]]*100
@@ -76,9 +78,19 @@ def tris(o): t = np.empty(len(o.data.polygons)*3, int); o.data.polygons.foreach_
 def outer(n): o = sc.objects[n]; v = world(o); f = tris(o); N = len(v)//2; k = (f < N).all(1); return v[:N], f[k]          # shell(): first half is the outside
 vv, vf = outer('Vest'); vb = cKDTree(vv[np.unique(border(vf))]); ved = vb.query(vv)[0]; VT = cKDTree(vv)
 def hidden(c, deep=3.2, near=4.): d, i = VT.query(c); return (d < near)&(ved[i] > deep)
-x_, y_ = dec(vv+vnorm(vv, vf)*.10, vf, 1650); P['vest'] = list(rim(x_, y_, .55)); NVEST = len(x_)
-tv, tf = outer('Tee'); k = ~hidden(tv[tf].mean(1), 5.5 if PP['vestx'] < 22 else 3.8)&((tv[tf].mean(1)[:,1] > 100)|(np.abs(tv[tf].mean(1)[:,0]) > 30)); x_, y_ = sub(tv, tf, k); x_, y_ = dec(x_+vnorm(x_, y_)*.05, y_, 2300 if LONG else 1500); P['tee'] = list(rim(x_, y_, .5, lambda c: (np.abs(c[:,0]) > 25)|((c[:,1] > 146)&(not _c))))
-jv, jf = outer('Jeans'); k = ~(hidden(jv[jf].mean(1), 3.) & (jv[jf].mean(1)[:,1] > 97)); x_, y_ = sub(jv, jf, k); x_, y_ = dec(x_+vnorm(x_, y_)*.04, y_, 2350); P['jeans'] = list(rim(x_, y_, .6, lambda c: c[:,1] < 30))
+def even_edge(v, f, n, sharp=False):                    # the cut edge of the vest runs smooth; what lies next to it moves along
+    b = border(f); N = len(v); A = sp.coo_matrix((np.ones(2*len(b)), (np.r_[b[:,0],b[:,1]], np.r_[b[:,1],b[:,0]])), (N,N)).tocsr(); u = np.unique(b); A = sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(), 1))@A; p = v.copy()
+    if sharp:                                            # only the corners that turn hard
+        nb = {}; [(nb.setdefault(i, []).append(j), nb.setdefault(j, []).append(i)) for i, j in b.tolist()]
+        for _ in range(n):
+            for i, q in nb.items():
+                if len(q) == 2 and (p[q[0]]-p[i])@(p[q[1]]-p[i]) > -.5*np.linalg.norm(p[q[0]]-p[i])*np.linalg.norm(p[q[1]]-p[i]): p[i] = .5*p[i]+.25*(p[q[0]]+p[q[1]])
+        return p
+    for k in range(n): d = (A@p-p)[u]; p[u] += (.5 if k%2 == 0 else -.52)*d
+    dd, ii = cKDTree(v[u]).query(v); return v+(p[u]-v[u])[ii]*ss_np(4., 0., dd)[:,None]
+x_, y_ = dec((even_edge(vv, vf, 40) if WHO == 'driver' else vv)+vnorm(vv, vf)*.10, vf, 1850 if PP['vestx'] < 22 else 1640); x_ = even_edge(x_, y_, 12, True) if WHO == 'driver' else x_; P['vest'] = list(rim(x_, y_, .55, even=6 if WHO == 'driver' else 0)); NVEST = len(x_)
+tv, tf = outer('Tee'); k = ~covered(tv[tf].mean(1), 'tee', vv, ved); x_, y_ = sub(tv, tf, k); x_, y_ = dec(x_+vnorm(x_, y_)*.05, y_, (1750 if PP['cloth'] > 1.2 else 2150) if LONG else 1500); P['tee'] = list(rim(x_, y_, .5, lambda c: (np.abs(c[:,0]) > 25)|((c[:,1] > 146)&(not _c))))
+jv, jf = outer('Jeans'); k = ~covered(jv[jf].mean(1), 'jeans', vv, ved); x_, y_ = sub(jv, jf, k); x_, y_ = dec(x_+vnorm(x_, y_)*.04, y_, 2250 if PP['vestx'] < 22 else 1900); P['jeans'] = list(rim(x_, y_, .6, lambda c: c[:,1] < 30))
 sl = lambda y: np.interp(y, [80,100,125,150], [-1.2,.2,-1.0,-3.0])
 lab_vest = lambda c: (c[:,2] > sl(c[:,1])).astype(int)
 def lab_tee(c): s = np.abs(c[:,0]) > 19.5-.12*(c[:,1]-130)+.35*(PP['vestx']-21.5); u = np.c_[np.abs(c[:,0]), c[:,1:]]-SH; return (c[:,2] > np.where(s, np.interp(np.abs(c[:,0]), [17.6,34.8,47.6], [-3.0,-3.9,2.2]) if LONG else -3.1+.02*(u@AX), sl(c[:,1]))).astype(int)+2*(s*(1+(c[:,0] > 0)))
@@ -94,7 +106,7 @@ def join(names, n):
             v, f = world(o), tris(o); v, f = dec(v, f, q) if len(f) > q else (v, f); V.append(v); F.append(f+k); k += len(v)
     return [np.vstack(V), np.vstack(F)]
 if 'watch' in PP['extras']: P['watch'] = join(['WatchStrap','WatchCase'], [240, 90])
-if _c: x_ = collar_grid(37, 1); P['collar'] = [x_[0]+vnorm(x_[0], x_[1])*0, x_[1]]
+if _c: x_ = collar_grid(37 if PP['vestx'] < 22 else 33, 1); P['collar'] = [x_[0]+vnorm(x_[0], x_[1])*0, x_[1]]
 if PP['cap']:
     x_, y_ = outer('Cap'); x_, y_ = dec(x_, y_, 460); x_, y_ = rim(x_, y_, .7); a_ = visor(19, 5, .1); q_, z_ = shell(a_[0], a_[1], .28); P['cap'] = [np.vstack([x_, q_+HO]), np.vstack([y_, z_+len(x_)])]
 if 'radio' in PP['extras']: P['radio'] = join(['Radio','RadioAntenna','RadioKnob'], [110, 44, 36])
@@ -169,14 +181,14 @@ def pack(objs, box):
 pack([LO['head']], .78); pack([LO[k] for k in P if k != 'head'], 1.); log('uv')
 if os.environ.get('UVONLY'): np.savez(OUT+'low.npz', **{f'{k}_{n}': x for k in P for n, x in zip('v f uv'.split(), (P[k][0], P[k][1], uvof(LO[k])))}, head_h=H_low, vest_n=NVEST); sys.exit()
 # ================= bake
-grp = {'collar': ('Collar','CollarStitch'), 'cap': ('Cap','CapVisor','CapStitch','CapButton'), 'head': ('Head','Hair','Brows','Beard'), 'arm': ('Arm',), 'vest': ('Vest','VestBinding','VestStitch','VestTrim','VestTape','ZipTape','ZipTeeth','ZipPull','ZipSlider'), 'tee': ('TeeButton','TeeZip','TeeCuff','TeeFront','Tee','TeeCollar','TeeStitch'), 'jeans': ('Jeans','JeansHem','JeansPocket','JeansStitch'), 'boot': ('Boot','Sole','Lace','BootStitch'), 'watch': ('WatchStrap','WatchCase','WatchFace','WatchHand'), 'radio': ('Radio','RadioFace','RadioGrille','RadioAntenna','RadioKnob','RadioClip')}
+grp = {'collar': ('Collar','CollarStitch'), 'cap': ('Cap','CapVisor','CapStitch','CapButton'), 'head': ('Head','Hair','Brows','Beard'), 'arm': ('Arm',), 'vest': ('Vest','VestPocket','VestPocketHem','VestBinding','VestStitch','VestTrim','VestTape','ZipTape','ZipTeeth','ZipPull','ZipSlider'), 'tee': ('TeeButton','TeeZip','TeeCuff','TeeFront','Tee','TeeCollar','TeeStitch'), 'jeans': ('Jeans','JeansHem','JeansPocket','JeansStitch'), 'boot': ('Boot','Sole','Lace','BootStitch'), 'watch': ('WatchStrap','WatchCase','WatchFace','WatchHand'), 'radio': ('Radio','RadioFace','RadioGrille','RadioAntenna','RadioKnob','RadioClip')}
 ALLH = [o for o in sc.objects if o.type == 'MESH' and not o.name.startswith('low_')]
 for o in ALLH:
     if o.name.split('.')[0] in ('Plane','Lashes') or o.data.materials[0].name in ('Floor','Wall'): o.hide_render = True
 HR = {o.name: o.hide_render for o in ALLH}
 def left(o): return o.data.vertices[0].co.x > 0
 sc.cycles.samples = 1; sc.cycles.use_denoising = False; sc.render.bake.use_selected_to_active = True; sc.render.bake.margin = max(4, TEX//170); sc.render.bake.use_clear = False; sc.render.bake.normal_g = 'POS_Y'
-CAGE = {'collar': .16, 'cap': .40, 'head': .42 if PP['beardhair'] else .30, 'arm': .22, 'vest': .55, 'tee': .4, 'jeans': .45, 'boot': .45, 'watch': .25, 'radio': .35}
+CAGE = {'collar': .16, 'cap': .40, 'head': .42 if PP['beardhair'] else .30, 'arm': .22, 'vest': .75, 'tee': .4, 'jeans': .45, 'boot': .45, 'watch': .25, 'radio': .35}
 mats = {m: m.node_tree for m in bpy.data.materials if m.node_tree}
 def emit(sock):                                          # show one input of every material as light, so it bakes exactly
     for m, nt in mats.items():

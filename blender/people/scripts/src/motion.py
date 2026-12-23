@@ -7,7 +7,7 @@ P={}
 import rigdef; rigdef.set_lap(vv,n0,D['jeans_v'])
 for k in ('tee','jeans'):
     if k+'_v' not in D: continue
-    w,t=follow(D[k+'_v'],weights(D[k+'_v'],k),vv,vw,ed); P[k]=(D[k+'_v']-vn(D[k+'_v'],D[k+'_f'])*(.2*t)[:,None],w,t)
+    w,t=follow(D[k+'_v'],evened(D[k+'_v'],D[k+'_f'],weights(D[k+'_v'],k)) if k=='tee' else weights(D[k+'_v'],k),vv,vw,ed); P[k]=(D[k+'_v']-vn(D[k+'_v'],D[k+'_f'])*(.2*t)[:,None],w,t)
 B=[(D['boot_v']*[s,1,1],weights(D['boot_v']*[s,1,1],'boot')) for s in (1,-1)]
 for n,(f,T,loop) in CLIPS.items():
     N=48; Q=[f(i/N) for i in range(N)]; o=n

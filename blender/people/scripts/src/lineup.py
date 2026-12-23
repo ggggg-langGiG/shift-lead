@@ -14,7 +14,7 @@ for i, g in enumerate(G):
     r = arm
     while r.parent: r = r.parent
     x = (i-(len(G)-1)/2)*.92; r.location = (x, 0, 0); r.rotation_mode = 'XYZ'; r.rotation_euler = (0, 0, math.radians(-10*x))
-sc.frame_set(0)
+from hairedge import hairedge; hairedge(); sc.frame_set(0)
 for x, y, z, e, s in ((-2.6,-3.4,3.8,260,1.6),(2.8,-3.0,3.0,90,2.),(1.5,2.6,3.6,120,1.6),(-1.5,2.6,3.6,120,1.6)):
     l = bpy.data.lights.new('k','AREA'); l.energy = e; l.size = s; l.color = (1,.97,.93); o = bpy.data.objects.new('k', l); o.location = (x,y,z); o.rotation_euler = (Vector((0,0,1.1))-o.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o)
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; t = Vector((0,0,.93)); co.location = (0,-7.5,1.35); co.rotation_euler = (t-co.location).to_track_quat('-Z','Y').to_euler(); W = .92*len(G)+.35; cam.sensor_width = 36; cam.lens = 36*7.5/W

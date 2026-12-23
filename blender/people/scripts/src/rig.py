@@ -14,6 +14,8 @@ PARTS = {}                                              # name -> v, f, uv(per c
 for k in [x[:-2] for x in D if x.endswith('_v')]:
     v, f, u = D[k+'_v'], D[k+'_f'], D[k+'_uv']; m = 0 if k == 'head' else 1; PARTS[k] = [v, f, u, {'cap': 'hair'}.get(k, k), m, None]
     if k in ('arm','boot'): PARTS[k+'_R'] = [v*[-1,1,1], f[:,::-1], u[:,::-1], k, m, None]
+if WHO == 'driver':                                      # shaft of the boot stays inside the trouser leg when the foot is tilted
+    for k, c in (('boot', AN), ('boot_R', AN*[-1,1,1])): v = PARTS[k][0] = PARTS[k][0].astype(float); t = ss_np(8.5, 12.5, v[:,1])*.3; v[:,0] += (c[0]-v[:,0])*t; v[:,2] += (c[2]-v[:,2])*t
 def eyes(nr, na):
     o = []
     for sx in (1,-1):
@@ -25,7 +27,7 @@ def lashes(n=9):
     V, F, U = [], [], []; k = 0
     for sx in (1,-1):
         for up, ln in ((1,.50),(0,.26)):
-            t = np.linspace(.05,.985,n); ex = -1.62+3.14*t; ey = np.array([(lid_u if up else lid_l)(a, float(sx)) for a in t]); r = ER+.12; ez = np.sqrt(np.maximum(r*r-ex**2-ey**2,.1)); o = np.c_[ex,ey,ez]; d = o/np.linalg.norm(o,axis=1,keepdims=True)*.9+np.c_[(t-.42)*.7, np.full(n,.42 if up else -.72), np.zeros(n)]; d /= np.linalg.norm(d,axis=1,keepdims=True)
+            ln *= CFG.get('lash', 1); t = np.linspace(.05,.985,n); ex = -1.62+3.14*t; ey = np.array([(lid_u if up else lid_l)(a, float(sx)) for a in t]); r = ER+.12; ez = np.sqrt(np.maximum(r*r-ex**2-ey**2,.1)); o = np.c_[ex,ey,ez]; d = o/np.linalg.norm(o,axis=1,keepdims=True)*.9+np.c_[(t-.42)*.7, np.full(n,.42 if up else -.72), np.zeros(n)]; d /= np.linalg.norm(d,axis=1,keepdims=True)
             v = np.vstack([o-d*.03, o+d*ln]); v[:,0] = (v[:,0]+EX)*sx; i = np.arange(n-1); f = np.vstack([np.c_[i,i+1,i+n+1], np.c_[i,i+n+1,i+n]]); f = f if sx > 0 else f[:,::-1]; u = np.vstack([np.c_[TX.LASH[0]+t*TX.LASH[2], np.full(n,TX.LASH[1]+(.004 if up else .45*TX.LASH[3]))], np.c_[TX.LASH[0]+t*TX.LASH[2], np.full(n,TX.LASH[1]+TX.LASH[3]*.98)]]); V.append(v+HO+np.array([0,0,EZ])); F.append(f+k); U.append(u[f]); k += len(v)
     return [np.vstack(V), np.vstack(F), np.vstack(U), 'eye', 0, None]
 def cards(N):
@@ -39,8 +41,10 @@ def cards(N):
         for e in (-1,1): V.append(c+sd*(e*wd*.5)[:,None]); U.append(np.c_[TX.TUFT[0]+(ti+.5+e*.48)*TX.TUFT[2]/TX.NT, np.full(M,TX.TUFT[1]+.003+q/(s-1)*TX.TUFT[3]*.985)])
         c = c+(d*np.cos(an)[:,None]+n*np.sin(an)[:,None])*(ln/(s-1)*1.1)[:,None]; an = an-.45
     V = np.stack(V,1).reshape(-1,3); U = np.stack(U,1).reshape(-1,2); b = np.arange(M)[:,None]*2*s; F = np.vstack([b+[[2*q,2*q+1,2*q+3]] if h else b+[[2*q,2*q+3,2*q+2]] for q in range(s-1) for h in (0,1)]); print('cards', M, len(F)); return [V+HO, F, U[F], 'hair', 0, np.repeat(n, 2*s, 0)]
-FULL = dict(PARTS); FULL['eyes'] = eyes(7, 14); FULL['lashes'] = lashes(); FULL.update({'cards': cards(CFG['cards'])} if CFG['cards'] else {})
-def dec(p, n, seam=False):
+FULL = dict(PARTS); FULL['eyes'] = eyes(7, 13); FULL['lashes'] = lashes(); FULL.update({'cards': cards(CFG['cards'])} if CFG['cards'] else {})
+def neck(p):                                             # open edge of the shirt round the neck
+    v, f = p[0], np.asarray(p[1]); e, c = np.unique(np.sort(np.vstack([f[:,[0,1]], f[:,[1,2]], f[:,[2,0]]]), 1), axis=0, return_counts=True); m = np.zeros(len(v), bool); m[e[c == 1].ravel()] = True; return m&(v[:,1] > 143)&(np.abs(v[:,0]) < 13)
+def dec(p, n, seam=False, hold=None):
     v, f, u, k, m, nn = p
     if len(f) <= n: return p
     me = bpy.data.meshes.new('t'); me.from_pydata(v.tolist(), [], f.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', u.astype(np.float32).ravel()); o = bpy.data.objects.new('t', me); sc.collection.objects.link(o)
@@ -50,6 +54,7 @@ def dec(p, n, seam=False):
         for t, q in zip(f, np.round(u, 5)):
             for i in range(3): key.setdefault(int(t[i]), set()).add(tuple(q[i]))
         s_ = np.array([len(key.get(i, ())) > 1 for i in range(len(v))]); g = o.vertex_groups.new(name='w'); g.add(np.where(~s_)[0].tolist(), 1., 'REPLACE'); d.vertex_group = 'w'; d.vertex_group_factor = 1.; print('seam points kept', s_.sum())
+    if hold is not None: g = o.vertex_groups.new(name='w'); g.add(np.where(~hold)[0].tolist(), 1., 'REPLACE'); d.vertex_group = 'w'; d.vertex_group_factor = 1.
     for _ in range(4):
         e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); q = sum(len(x.vertices)-2 for x in e.polygons)
         if abs(q-n) < .04*n: break
@@ -59,7 +64,16 @@ def dec(p, n, seam=False):
 MID = CFG.get('mid', dict(cap=230, collar=130, head=1300, arm=480 if CFG['sleeve'] == 'short' else 330, vest=600, tee=420 if CFG['sleeve'] == 'short' else 620, jeans=680, boot=270, watch=60, radio=60)); LOW = CFG.get('low', dict(cap=70, collar=30, head=400 if not CFG['cap'] else 340, arm=112 if CFG['sleeve'] == 'short' else 60, vest=155, tee=100 if CFG['sleeve'] == 'short' else 160, jeans=205, boot=84, watch=0, radio=12))
 def bare(p, n): k = (p[1] < n).all(1); return [p[0][:n], p[1][k], p[2][k]]+p[3:]
 def lod(t, e): r = {k: dec(p, t[k.split('_')[0]], k == 'head' and t['head'] > 1000) for k, p in PARTS.items() if t.get(k.split('_')[0], 0)}; r['eyes'] = e; return r
+for part, p, rad in CFG.get('calm', ()):                  # single dents in the game mesh, see who.py
+    v = PARTS[part][0] = np.array(PARTS[part][0], float); g = PARTS[part][1]; k = np.where(np.linalg.norm(v-np.array(p), axis=1) < rad)[0]
+    for _ in range(6): q = {i: v[np.setdiff1d(np.unique(g[(g == i).any(1)]), i)].mean(0) for i in k}; print('calm', part, 'moved %.2f'%max(np.linalg.norm(q[i]-v[i]) for i in k)) if _ == 0 else 0; v[k] = [.5*v[i]+.5*q[i] for i in k]
 NRIM = int(D['vest_n'])                                # vest points from here on are the folded-in rim
+v = PARTS['vest'][0] = PARTS['vest'][0].astype(float); g = PARTS['vest'][1]; g = g[(g < NRIM).all(1)]; e, c = np.unique(np.sort(np.vstack([g[:,[0,1]],g[:,[1,2]],g[:,[2,0]]]),1), axis=0, return_counts=True); e = e[c == 1]; u_, i_ = np.unique(e, return_inverse=True); i_ = i_.reshape(-1,2)
+if len(u_) == len(v)-NRIM:                               # folded-in edge: neighbours fold the same way, no single points sticking out
+    o_ = v[NRIM:]-v[u_]; l_ = np.linalg.norm(o_, axis=1, keepdims=True).mean()
+    for _ in range(8): q = o_*1.; np.add.at(q, i_[:,0], o_[i_[:,1]]); np.add.at(q, i_[:,1], o_[i_[:,0]]); o_ = q/(np.linalg.norm(q,axis=1,keepdims=True)+1e-9)*l_
+    v[NRIM:] = v[u_]+o_; print('vest edge', len(u_), 'fold %.2f'%l_)
+else: print('vest edge left alone')
 if 'watch' in PARTS:                                     # the strap: a clean band laid round the wrist, coloured from one spot of the baked strap
     import scipy.sparse as sp; from scipy.sparse.csgraph import connected_components as cc
     wv, wf, wu = PARTS['watch'][:3]; _, l = cc(sp.coo_matrix((np.ones(len(wf)*2), (np.r_[wf[:,0],wf[:,1]], np.r_[wf[:,1],wf[:,2]])), shape=(len(wv),)*2), directed=False); q = (wv-WR)@HM.T; big = [i for i in range(l.max()+1) if np.ptp(q[l == i][:,2]) > 3.0]
@@ -77,6 +91,23 @@ if 'watch' in PARTS:                                     # the strap: a clean ba
     a3 = np.linalg.norm(np.cross(wv[wf[st][:,1]]-wv[wf[st][:,0]], wv[wf[st][:,2]]-wv[wf[st][:,0]]), axis=1); sp_ = wu[st][a3.argmax()].mean(0)
     keep = wf[~st]; ku, ki = np.unique(keep, return_inverse=True); PARTS['watch'][:3] = [np.vstack([V, wv[ku]]), np.vstack([F, ki.reshape(-1,3)+len(V)]), np.concatenate([sp_+STU[F]*.006, wu[~st]])]
 SETS = {'hi': FULL, 'mid': lod(MID, eyes(4, 9)), 'lo': lod(LOW, eyes(3, 5))}; SETS['lo']['vest'] = dec(bare(PARTS['vest'], NRIM), LOW['vest'])
+if 'collar' in PARTS:                                    # far mesh: no skin between collar and shirt
+    SETS['lo']['tee'] = dec(PARTS['tee'], LOW['tee']+45, hold=neck(PARTS['tee'])); v = SETS['lo']['head'][0]; k = .32*ss_np(151.5, 148, v[:,1]); v[:,0] *= 1-k; v[:,2] -= (v[:,2]+3)*k
+def tuck(q, o, gap, it=14):
+    """few triangles cut corners: pull the inner layer q in until no point of its faces shows through the outer layer o"""
+    v, f = q[0].copy(), q[1]; ov, of = o[0], o[1]; b = np.array([(i, j, 8-i-j) for i in range(9) for j in range(9-i)])/8.; sm = lambda V, F: np.einsum('kb,fbc->fkc', b, V[F])
+    P = sm(ov, of); fn = np.cross(ov[of[:,1]]-ov[of[:,0]], ov[of[:,2]]-ov[of[:,0]]); fn /= np.linalg.norm(fn,axis=1,keepdims=True)+1e-9; N = np.repeat(fn, len(b), 0); P = P.reshape(-1,3); T = cKDTree(P); ed = np.sort(np.vstack([of[:,[0,1]],of[:,[1,2]],of[:,[2,0]]]),1); e, c = np.unique(ed, axis=0, return_counts=True); e = e[c == 1]
+    B = np.concatenate([ov[e[:,0]]*(1-t)+ov[e[:,1]]*t for t in np.linspace(0,1,9)]) if len(e) else np.zeros((1,3))+1e3; inner = cKDTree(B).query(P)[0] > .25
+    for k in range(it):
+        S = sm(v, f); d, i = T.query(S.reshape(-1,3)); s = ((S.reshape(-1,3)-P[i])*N[i]).sum(1)+gap; gn = np.cross(v[f[:,1]]-v[f[:,0]], v[f[:,2]]-v[f[:,0]]); gn = np.repeat(gn/(np.linalg.norm(gn,axis=1,keepdims=True)+1e-9), len(b), 0); bad = np.where((d < 2.2)&inner[i]&((gn*N[i]).sum(1) > .5), np.clip(s, 0, 1.5), 0); mv = np.zeros(len(v)); dr = np.zeros((len(v),3)); w = (np.tile(b, (len(f),1))**.5*bad[:,None])
+        for a in range(3): j = np.repeat(f[:,a], len(b)); np.maximum.at(mv, j, w[:,a]); np.add.at(dr, j, N[i]*w[:,a,None])
+        if bad.max() < .02+gap*.3: break
+        v -= dr/(np.linalg.norm(dr,axis=1,keepdims=True)+1e-9)*mv[:,None]; q_ = v-q[0]; v = q[0]+q_*np.minimum(1, 1.6/(np.linalg.norm(q_,axis=1,keepdims=True)+1e-9))      # never more than 1.6 cm
+    print('tuck', k, 'left %.2f'%bad.max()); q[0] = v
+for s_, g_ in (('mid', .10), ('lo', .25)):
+    S_ = SETS[s_]; tuck(S_['tee'], S_['vest'], g_)
+    if 'jeans' in S_: tuck(S_['jeans'], S_['vest'], g_)
+    for k_ in ('head','arm','arm_R'): tuck(S_[k_], S_['tee'], g_)
 # ---- skeleton
 ad = bpy.data.armatures.new(NAME+'Skeleton'); arm = bpy.data.objects.new(NAME, ad); sc.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
 for n in BN:
@@ -93,7 +124,7 @@ def material(at, size, fmt):
     if at == 'head': g = nt.nodes.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .42; g.location = (-300,300); nt.links.new(T['color'].outputs[1], g.inputs[0]); nt.links.new(g.outputs[0], b.inputs['Alpha'])
     m.use_backface_culling = False; return m
 SZ = {'hi': 1024, 'mid': 512, 'lo': 256}; TEXS = {}
-for s in (2048, 1024, 512, 256): TEXS[s] = TX.build(WHO, CFG['iris'], CFG['hair'], s, lumtop=CFG['hairlum'], skin=CFG['skin'], rough=CFG.get('skinrough', 0), white=CFG.get('white', 1), vest=CFG['vest'], vest2=CFG.get('vest2')) if s == 2048 else {k: im.resize((s,s), 1) for k, im in TEXS[2048].items()}
+for s in (2048, 1024, 512, 256): TEXS[s] = TX.build(WHO, CFG['iris'], CFG['hair'], s, lumtop=CFG['hairlum'], skin=CFG['skin'], topshade=CFG.get('topshade'), calm=CFG.get('calm', ()), rough=CFG.get('skinrough', 0), white=CFG.get('white', 1), vest=CFG['vest'], vest2=CFG.get('vest2')) if s == 2048 else {k: im.resize((s,s), 1) for k, im in TEXS[2048].items()}
 if os.environ.get('VEST2'):
     for s in TEXS: TEXS[s]['body','color'] = TEXS[s]['body','color2']
 elif CFG.get('vest2'):
@@ -103,8 +134,9 @@ def merged(S):
     V, F, U, W, M, N = [], [], [], [], [], []; k = 0; vv, vf = S['vest'][0], np.asarray(S['vest'][1]); ek = {}
     vw = weights(np.asarray(vv, float), 'vest'); v0 = PARTS['vest'][0]; nr = NRIM; ed = cKDTree(v0[nr:]).query(vv)[0]
     for nm, (v, f, u, kind, m, nn) in S.items():
+        w = weights(np.asarray(v, float), kind); v, w = rigdef.armpit(np.asarray(v, float), np.asarray(f), w) if kind == 'tee' else (v, w)
         me = bpy.data.meshes.new('n'); me.from_pydata(v.tolist(), [], np.asarray(f).tolist()); me.shade_smooth(); q = np.empty(len(v)*3); me.vertex_normals.foreach_get('vector', q); q = q.reshape(-1,3) if nn is None else nn; bpy.data.meshes.remove(me)
-        V.append(v); F.append(np.asarray(f)+k); U.append(u); w = weights(np.asarray(v, float), kind); 
+        V.append(v); F.append(np.asarray(f)+k); U.append(u)
         if kind in ('tee','jeans'): w, t = follow(np.asarray(v, float), w, vv, vw, ed); V[-1] = v-q*(TUCK*t)[:,None]
         W.append(w); M.append(np.full(len(f), m)); N.append(q); k += len(v)
     return [np.concatenate(a) for a in (V, F, U, W, M, N)]
@@ -117,7 +149,7 @@ def make(lv, mats):
     for i, n in enumerate(BN):
         g = o.vertex_groups.new(name=n)
         for j in np.where(W[:,i] > 0)[0]: g.add([int(j)], float(W[j,i]), 'REPLACE')
-    o.parent = arm; a = o.modifiers.new('Skeleton','ARMATURE'); a.object = arm; OBJ[lv] = o; REP[lv] = dict(triangles=len(F), vertices=len(V)); np.savez(f'../work/{WHO}/skin_{lv}.npz', V=V, F=F, U=U, W=W, M=M, N=N); return o
+    o.parent = arm; a = o.modifiers.new('Skeleton','ARMATURE'); a.object = arm; OBJ[lv] = o; me.validate(); REP[lv] = dict(triangles=len(me.polygons), vertices=len(V)); np.savez(f'../work/{WHO}/skin_{lv}.npz', V=V, F=F, U=U, W=W, M=M, N=N); return o
 # ---- clips
 arm.animation_data_create()
 def key(name, f, T, loop):
@@ -128,7 +160,7 @@ def key(name, f, T, loop):
             pb = arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; r = C_@p.R.get(b, np.eye(3))@C_.T; m = RB[b].T@r@RB[b]; q = Matrix(m.tolist()).to_quaternion(); 
             if b in last and last[b].dot(q) < 0: q.negate()
             last[b] = q; pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=i*T*30/n)
-            if 'Vest' in b and p.loc: pb.location = (RB[b].T@bl(p.loc[b])).tolist(); pb.keyframe_insert('location', frame=i*T*30/n)
+            if 'Vest' in b and p.loc: pb.location = (RB[b].T@bl(p.loc.get(b, np.zeros(3)))).tolist(); pb.keyframe_insert('location', frame=i*T*30/n)
             if b == 'Hips': pb.location = (RB[b].T@bl(p.hip)).tolist(); pb.keyframe_insert('location', frame=i*T*30/n)
     return act
 from mathutils import Matrix

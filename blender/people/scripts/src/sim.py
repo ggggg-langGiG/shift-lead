@@ -56,7 +56,7 @@ if __name__ == '__main__':
     @njit(fastmath=True)
     def full(x, y, z):
         d = body_sdf(x, y, z)
-        return min(d, max(head_sdf(x-HO[0], y-HO[1], z-HO[2]), 144-y)) if y > 144 else d
+        return skin(x, y, z)
     GB, PB = make_eval(full)
     bv, bf = mesh(GB, PB, (-45, 14, -20), (45, 158, 20), 1.7); body = obj('body', bv, bf); collider(body)
     up = boot_parts(.9)[0]
@@ -74,16 +74,15 @@ if __name__ == '__main__':
         v, f = clip(v, f, 86-v[:,1]); X = np.c_[np.abs(v[:,0]), v[:,1:]]
         v, f = clip(v, f, np.where(X[:,0] > 32, (X-WR)@WD+.8, -9) if LONG else np.where(X[:,0] > 20, (X-SH)@AX-23.5, -9)); 
         v, f = clip(v, f, np.minimum(v[:,1]-(149.6-.40*v[:,2]+.05*v[:,0]**2), 10*(1-np.hypot(v[:,0]/11, (v[:,2]+.5)/12.5)))) if PP['collar'] == 'jacket' else clip(v, f, 1-np.sqrt((v[:,0]/8.3/PP['neckhole'][0])**2+((v[:,2]+1.6)/8.2/PP['neckhole'][0])**2+(np.minimum(v[:,1]-153.6, 0)/(PP['neckhole'][1]+.28*np.clip(v[:,2]+1.6,-4,8)))**2))
-        v, f = biggest(v, f); v, f = tidy(v, f, P_); r = v.copy(); o = obj('g', v, f); w = cloth(o, None, mass=.17, tens=12, bend=.10, expand=.022, frames=60)
+        v, f = biggest(v, f); v, f = tidy(v, f, P_); r = v.copy(); o = obj('g', v, f); w = cloth(o, None, mass=.17, tens=14, bend=.30, expand=.010, frames=55)
     if which == 'vest':
         D = np.load(SHAPE+'shirt.npz'); 
         # the shirt pushed out a touch is what the vest rests on
-        s = obj('sh', D['v'], D['f']); collider(s, .0025)
+        sv_, sf_ = clip(D['v'], D['f'], (112.5 if PP['vestx'] < 22 else 116.5)-D['v'][:,1]); s = obj('sh', sv_, sf_); collider(s, .0025)      # lower down the shirt is tucked in and gives way
         G_, P_ = make_eval(vest_sdf); v, f = mesh(G_, P_, (-30, 72, -20), (30, 162, 22), H); v = relax(v, f, P_, 10)
-        v, f = clip(v, f, 87.5-v[:,1]); X = np.abs(v[:,0])
-        v, f = clip(v, f, np.maximum(X-(19.0-.0*v[:,1]), -9)*(1.0)*np.where(v[:,1] > 118, 1, 0)+np.where(v[:,1] > 118, 0, -1.) if False else 1-(np.abs((X-24.5-(PP['vestx']-21.5))/9.4)**3.2+np.abs((v[:,1]-139)/14.5)**3.2)**(1/3.2)); v, f = clip(v, f, np.abs(v[:,0])-PP['vestx'])
-        v, f = clip(v, f, 1-np.sqrt((v[:,0]/9.3/PP['neckhole'][0])**2+(np.maximum(np.abs(v[:,2]+1.6)-3,0)/9)**2*(v[:,1] > 155)+(np.minimum(v[:,1]-156, 0)/(5.5+16.5*ss_np(-3, 6, v[:,2])))**2+0*v[:,2]))
-        v, f = biggest(v, f); v, f = tidy(v, f, P_); r = v.copy(); o = obj('g', v, f); w = cloth(o, None, mass=.30, tens=18, bend=.3, expand=0, frames=65)
+        v, f = clip(v, f, 93.1-(0 if PP['vestx'] < 22 else 1.4)*ss_np(4, 16, v[:,2])+.3*np.sin(np.arctan2(v[:,0], v[:,2])*3+.7)-.8*ss_np(2,-8,v[:,2])-v[:,1])
+        v, f = clip(v, f, np.clip(np.abs(v[:,0])-armedge(v[:,1], v[:,2])-.5, -9, 9)); v, f = clip(v, f, np.clip(v[:,1]-neckline(v[:,0], v[:,2])-.4, -9, 9))
+        v, f = biggest(v, f); v, f = tidy(v, f, P_); r = v.copy(); o = obj('g', v, f); w = cloth(o, None, mass=.26, tens=20, bend=.35, expand=.002, frames=60)
     mv = np.abs(w-r).max()
     if not mv < 9: print('UNSTABLE, keeping the undraped shape', mv); w = r.copy()
     np.savez(f'{SHAPE}{which}.npz', v=w, f=f, r=r); print(which, len(v), len(f), 'moved', np.abs(w-r).max(0), time.time()-t0)

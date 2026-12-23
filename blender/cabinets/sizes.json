@@ -55,8 +55,8 @@
   ]
  },
  "filler": {
-  "triangles": 14056,
-  "drawCalls": 26,
+  "triangles": 15016,
+  "drawCalls": 38,
   "materials": [
    "CabinetGlass",
    "ChainBelt",
@@ -84,19 +84,31 @@
    "Pusher",
    "HeadCarriage",
    "JugWater_01",
+   "FillStream_01",
    "PipeSleeve_ProductWater",
    "PipeSleeve_CipReturn",
    "JugWater_02",
+   "FillStream_02",
    "JugWater_03",
+   "FillStream_03",
    "JugWater_04",
+   "FillStream_04",
    "JugWater_05",
+   "FillStream_05",
    "JugWater_06",
+   "FillStream_06",
    "JugWater_07",
+   "FillStream_07",
    "JugWater_08",
+   "FillStream_08",
    "JugWater_09",
+   "FillStream_09",
    "JugWater_10",
+   "FillStream_10",
    "JugWater_11",
-   "JugWater_12"
+   "FillStream_11",
+   "JugWater_12",
+   "FillStream_12"
   ],
   "live": [
    "LIVE_Pipe_ProductWater",

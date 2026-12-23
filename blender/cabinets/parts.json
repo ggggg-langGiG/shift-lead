@@ -69,8 +69,8 @@
    3.0,
    5.79
   ],
-  "triangles": 14056,
-  "drawCalls": 26,
+  "triangles": 15016,
+  "drawCalls": 38,
   "materials": [
    "CabinetGlass",
    "ChainBelt",
@@ -94,7 +94,11 @@
    },
    {
     "object": "JugWater_01..12",
-    "moves": "scale.y = 0.44 x fill level (0 to 1); hide when empty; pivot at the jug bottom"
+    "moves": "the water LEVEL inside each jug, not the stream: scale.y = fill level 0 to 1 (1 = full, true size); hidden unless a jug stands in that slot and is being filled"
+   },
+   {
+    "object": "FillStream_01..12",
+    "moves": "the stream: 16 mm thin jet, pivot at the nozzle tip, child of HeadCarriage; show only while the heads are down and filling; scale.y = 1 - 0.88 x fill level, so it ends at the rising water"
    },
    {
     "object": "PipeSleeve_ProductWater / PipeSleeve_CipReturn",

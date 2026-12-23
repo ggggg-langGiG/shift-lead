@@ -234,7 +234,7 @@ Tanks: chemical wash and chemical rinse, 0–100%.
 Through the windows bottles look normal in the pre-wash, blue in the chemical wash, teal in the chemical rinse and clean in the last section.
 
 ### 6.7 Filler
-Same machine as the leak tester, with filling valves instead of test heads, on the belt that turns down out of the washer. The fill step is what is left of 12/1.33 = 9.02 s after the other four steps: 7.27 s at 1x. The next set pushes the full ones out. Water rises in the bottles while it fills.
+Same machine as the leak tester, with filling valves instead of test heads, on the belt that turns down out of the washer. The fill step is what is left of 12/1.33 = 9.02 s after the other four steps: 7.27 s at 1x. The next set pushes the full ones out. Water rises in the bottles while it fills. A **thin stream** (`FillStream_01..12`, 16 mm) runs from each nozzle into the bottle's neck and ends at the rising water (`JugWater_01..12`: the level inside the bottle, never the stream). Both show only while the heads are down and filling, and only in slots with a bottle.
 
 ### 6.8 Capper
 Bottles run under a chute and pick up a cap, then a wheel presses it down. Never breaks.
@@ -307,7 +307,7 @@ Travel height is 0.7 m above the obstacles. The cell is fenced; the side to the 
 
 | Thing | Holds | Fills by | Lead's job |
 |---|---|---|---|
-| Cap hopper | 100% | drains with every cap | E at the pallet: take a box (0.5 s). E at the hopper: load it (0.5 s) = back to 100% |
+| Cap hopper | 100% | drains with every cap | E at the pallet: take a box (0.5 s). E at the hopper: load it (0.5 s) = back to 100%, the pile rises to the top |
 | Cap pallet | 4 boxes | the crew brings a new pallet with the hand jack when it is empty | – |
 | Decapper scrap bins | 100% | each old cap | one press of E empties them. Below 60% they are not offered |
 | Sniffer bin | 8 bottles | smelly bottles | one E |
@@ -315,7 +315,11 @@ Travel height is 0.7 m above the obstacles. The cell is fenced; the side to the 
 | Spilled bottles | – | overfull reject lane | E beside them |
 | Chemical tanks | 100% | drain with every washed bottle | dose close-up |
 
-Hopper lamp: green from 35%, amber below, blinking red when empty. An overhead conveyor carries the caps from the hopper to the capper; its caps move only while the capper runs.
+Hopper lamp: green from 35%, amber below, blinking red when empty.
+
+How full the hopper looks (new model `cap-hopper.glb`; the browser game still draws its own plain block): one box always fills it to 100%, and the pile then reaches the top of the bin, just under the rim. It sinks as caps are used, and the bin is open and deep when low. Five heaps, one shown at a time by the cap percentage: `CapFill_100` above 87.5%, `CapFill_75` above 62.5%, `CapFill_50` above 37.5%, `CapFill_25` above 17.5%, `CapFill_10` above 0%, none at 0%. Between switches the shown heap slides up or down, so the surface never jumps in height (heights and slide: `capLevels` in the caps folder's `parts.json`). Pouring in a box must visibly raise the pile to the top, over about 0.6 s, not swap at once.
+
+An overhead conveyor carries the caps from the hopper to the capper; its caps move only while the capper runs.
 While carrying a cap box the lead cannot sprint, hop a belt or start a smoke break.
 
 ## 9. Faults [game.js]

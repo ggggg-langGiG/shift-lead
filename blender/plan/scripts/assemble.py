@@ -72,7 +72,7 @@ def place(group,g,m,piece=None,skip=(),only=None,fill=True,mesh=None,parent=None
     for o in objs:
         nm=re.sub(r'\.\d+$','',o.name);w=m@base@e['world'][o]
         if o.type=='EMPTY':rec['empties'][nm]=(base@e['world'][o]);continue
-        if o.type!='MESH' or any(k in nm for k in skip) or (only and not any(k in nm for k in only)):continue
+        if o.type!='MESH' or any(k in nm for k in (*skip,'JugWater','FillStream')) or (only and not any(k in nm for k in only)):continue
         n=bpy.data.objects.new(nm,mesh or o.data);n.matrix_world=C@w@Ci;col(group).objects.link(n);rec['objs'].append(n)
     PLACED.append(rec)
     if fill:fillEmpties(rec)

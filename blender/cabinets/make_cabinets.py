@@ -152,8 +152,12 @@ def slots(fill):
         with face('-x', (-.071, 1.985, slotZ(0))): lathe([(.0165, 0), (.015, .008), (.009, .014), (0, .016)], 'LampOff', 0, 0, 0, rot=k.FR, s=8, crease=.4)
         for n in range(1, 12): copy_of(f'HeadLamp_{n + 1:02d}', 'HeadLamp_01', (-.075, 1.985, slotZ(n)), 'HeadCarriage')
     else:
-        obj('JugWater_01', (0, 1.05, slotZ(0)), keep=True); lathe([(0, .08), (.03, .08), (.055, .066), (.08, .036), (.108, 0), (.13, 0), (.13, 1), (0, 1)], 'FillWater', 0, 1.05, slotZ(0), s=16)     # hollow underneath, over the jug's pushed-in bottom
-        for n in range(1, 12): copy_of(f'JugWater_{n + 1:02d}', 'JugWater_01', (0, 1.05, slotZ(n)))
+        # water level in each jug: true size, scale.y 0..1 = empty..full (hollow underneath, over the jug's pushed-in bottom)
+        obj('JugWater_01', (0, 1.05, slotZ(0)), keep=True); lathe([(0, .035), (.036, .035), (.066, .029), (.096, .016), (.13, 0), (.156, 0), (.156, .44), (0, .44)], 'FillWater', 0, 1.05, slotZ(0), s=16)
+        # the stream: a thin jet from the nozzle tip to the jug's bottom, rides with the heads
+        obj('FillStream_01', (0, 1.805, slotZ(0)), keep=True, parent='HeadCarriage'); lathe([(0, 0), (.008, 0), (.0072, -.06), (.0062, -.25), (.0056, -.5), (0, -.5)][::-1], 'FillWater', 0, 1.805, slotZ(0), s=10)
+        for n in range(1, 12):
+            copy_of(f'JugWater_{n + 1:02d}', 'JugWater_01', (0, 1.05, slotZ(n))); copy_of(f'FillStream_{n + 1:02d}', 'FillStream_01', (0, 1.805, slotZ(n)), 'HeadCarriage')
         for z, r, nm in ((-.55, .13, 'ProductWater'), (.55, .11, 'CipReturn')):   # sleeves the overhead pipes stand in
             obj(f'PipeSleeve_{nm}', (.35, 2.9, z), keep=True); lathe([(r + .07, 0), (r + .07, .02), (r + .025, .026), (r + .025, .085), (r + .004, .09)], ST, .35, 2.898, z, s=16)
             live(f'Pipe_{nm}', (.35, 2.98, z))

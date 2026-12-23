@@ -676,7 +676,7 @@ Price = base × the next level (base $120 unless given).
 **Panels drawer (P):** line speed 1x/1.3x/1.6x, Pep Talk, layout editor, chat chaos buttons, radio log (last 40 lines).
 **Start card:** Shift Lead title, role picker, Start Game, Controls, Save/Load (3 slots), Settings, New Game, over a slow aerial view of the building at sunrise.
 **Pause menu (Esc):** Resume, Save / Load Game, Controls, Settings (mouse sensitivity, field of view, graphics, sound volumes), New Game, Credits.
-**Credits** to carry over: "Generic Passenger Car Pack" by Comrade1280 (CC BY 4.0), Mixamo animations, three.js (browser version only).
+**Credits** to carry over: "Generic Passenger Car Pack" by Comrade1280 (CC BY 4.0; only if its cars are used), Mixamo animations, three.js (browser version only).
 
 ## 22. Sound and radio [audio.js, radio.js]
 

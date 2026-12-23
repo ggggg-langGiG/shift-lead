@@ -260,6 +260,12 @@ for r in TR[:1]+TR[1:2]:                                           # hall return
     n=0
     for nm,w in sorted(r['empties'].items()):
         if nm.startswith('LIVE_Rack_') and n<16:rack('full',r['m']@w,'trailer racks');n+=1
+# ---------------------------------------------------------------- cars in the lot
+for q in J('plan/cars-in-the-lot.json')['cars']:
+    m=M(*q['pos'],math.radians(q['rotYDeg']),q['scale'])
+    for pc in q['pieces']:
+        w=load(q['glb'])['world'][find(LIB[q['glb']],pc)]           # loose wheels keep their own spot under the car
+        place('cars',q['glb'],m@w,piece=pc,fill=False)
 # ================================================================ report, save
 bpy.context.view_layer.update()
 print('PROBLEMS',len(problems));[print(' ',p) for p in sorted(set(problems))]

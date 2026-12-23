@@ -1,0 +1,150 @@
+{
+ "about": "Where the ten cars stand in the lot. Same frame as layout-real-line.json: metres, y up, a car at rotYDeg 0 has its nose toward +z (the building). Read off the running browser game. scale 1.25 suits the game's 2.25 m tall worker. The off-roader stands 0.12 m off its stall's middle so its mirrors clear the pickup's. The compact is extra: the browser game never parks one with this layout.",
+ "leadsCar": "suv",
+ "cars": [
+  {
+   "car": "coupe",
+   "glb": "cars-coupe/coupe",
+   "pieces": [
+    "coupe_hi"
+   ],
+   "pos": [
+    -2.45,
+    -1.225,
+    -33.5
+   ],
+   "rotYDeg": 180,
+   "scale": 1.25
+  },
+  {
+   "car": "hatchback",
+   "glb": "cars-hatchback/hatchback",
+   "pieces": [
+    "hatchback_hi"
+   ],
+   "pos": [
+    6.15,
+    -1.225,
+    -33.5
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  },
+  {
+   "car": "minivan",
+   "glb": "cars-minivan/minivan",
+   "pieces": [
+    "minivan_hi"
+   ],
+   "pos": [
+    11.55,
+    -1.225,
+    -33.5
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  },
+  {
+   "car": "offroad",
+   "glb": "cars-offroad/offroad",
+   "pieces": [
+    "offroad_hi"
+   ],
+   "pos": [
+    -13.13,
+    -1.225,
+    -33.5
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  },
+  {
+   "car": "pickup",
+   "glb": "cars-pickup/pickup",
+   "pieces": [
+    "pickup_hi",
+    "wheel_FL",
+    "wheel_FR",
+    "wheel_RL",
+    "wheel_RR"
+   ],
+   "pos": [
+    -15.95,
+    -1.225,
+    -33.5
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  },
+  {
+   "car": "sedan",
+   "glb": "cars-sedan/sedan",
+   "pieces": [
+    "sedan_hi"
+   ],
+   "pos": [
+    8.85,
+    -1.225,
+    -45
+   ],
+   "rotYDeg": 180,
+   "scale": 1.25
+  },
+  {
+   "car": "sport",
+   "glb": "cars-sport/sport",
+   "pieces": [
+    "sport_hi"
+   ],
+   "pos": [
+    -10.55,
+    -1.225,
+    -45
+   ],
+   "rotYDeg": 180,
+   "scale": 1.25
+  },
+  {
+   "car": "wagon",
+   "glb": "cars-wagon/wagon",
+   "pieces": [
+    "wagon_hi"
+   ],
+   "pos": [
+    16.95,
+    -1.225,
+    -45
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  },
+  {
+   "car": "suv",
+   "glb": "cars-suv/suv",
+   "pieces": [
+    "SUV_hi"
+   ],
+   "pos": [
+    -5.15,
+    -1.225,
+    -45
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  },
+  {
+   "car": "compact",
+   "glb": "cars-compact/compact",
+   "pieces": [
+    "compact_hi"
+   ],
+   "pos": [
+    16.95,
+    -1.225,
+    -33.5
+   ],
+   "rotYDeg": 0,
+   "scale": 1.25
+  }
+ ]
+}

@@ -31,11 +31,11 @@ def sheet(rows, out): Image.fromarray(np.vstack([np.hstack(r) for r in rows])).s
 def raw():
     o = []; W_ = '../work/'
     def add(v, f, c, part): o.append((v, f, c, weights(v, part)))
-    D = np.load(W_+'head.npz'); f = D['f'][::1]; k = D['v'][:,1] > -19; add(D['v']+HO, f[k[f].all(1)], (.5,.31,.22), 'head')
-    D = np.load(W_+'arm.npz')
+    D = np.load(SHAPE+'head.npz'); f = D['f'][::1]; k = D['v'][:,1] > -19; add(D['v']+HO, f[k[f].all(1)], (.5,.31,.22), 'head')
+    D = np.load(SHAPE+'arm.npz')
     for s in (1,-1): add(D['v']*[s,1,1], D['f'] if s > 0 else D['f'][:,::-1], (.5,.31,.22), 'arm')
-    for n, c, p in (('shirt',(.13,.15,.18),'tee'),('vest',(.8,.15,.02),'vest'),('jeans',(.06,.09,.16),'jeans')): D = np.load(W_+n+'.npz'); add(D['v'], D['f'], c, p)
-    D = np.load(W_+'boot.npz')
+    for n, c, p in (('shirt',(.13,.15,.18),'tee'),('vest',(.8,.15,.02),'vest'),('jeans',(.06,.09,.16),'jeans')): D = np.load(SHAPE+n+'.npz'); add(D['v'], D['f'], c, p)
+    D = np.load(SHAPE+'boot.npz')
     for s in (1,-1):
         for v, f, c in ((D['uv'],D['uf'],(.18,.09,.04)),(D['sv'],D['sf'],(.03,.03,.03))):
             q = v.copy(); q[:,0] *= s; q = q@ry(math.degrees(.10*s)).T+np.array([AN[0]*s,0,AN[2]]); add(q, f if s > 0 else f[:,::-1], c, 'boot')

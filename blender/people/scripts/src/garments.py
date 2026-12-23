@@ -20,7 +20,7 @@ def clip(v, f, g, extra=None):
             p, q = cut(a,b), cut(a,c); F.append((b, c, p)); F.append((c, q, p))
     V = np.array(V); F = np.array(F); u, inv = np.unique(F, return_inverse=True)
     return V[u], inv.reshape(-1, 3)
-AX = (EL-SH)/np.linalg.norm(EL-SH)
+AX = (EL-SH)/np.linalg.norm(EL-SH); WD = (WR-EL)/np.linalg.norm(WR-EL); LONG = PP['sleeve'] == 'long'; CL, SR = PP['cloth'], PP['sleever']
 @njit(fastmath=True)
 def skin(x, y, z):             # body and neck together
     d = body_sdf(x, y, z)
@@ -36,20 +36,24 @@ def trunk(X, y, z):            # the body under the clothes, without arms and le
 def shirt_sdf(x, y, z):
     X = abs(x)
     s = cap(X, y, z, 16.8, 145.8, -3, SH[0]+AX[0]*32, SH[1]+AX[1]*32, SH[2]+AX[2]*32, 6.4, 7.3)
-    return smin(smin(trunk(X, y, z)-1.0, s, 4.), skin(x, y, z)-.75, 1.)
+    if LONG:
+        s = cap(X, y, z, 16.8, 145.8, -3, EL[0]+.6, EL[1], EL[2]-.3, 6.4*AR+SR*.6, 6.0*AR+SR)
+        s = smin(s, cap(X, y, z, EL[0]+.6, EL[1], EL[2]-.3, WR[0]+WD[0]*3, WR[1]+WD[1]*3, WR[2]+WD[2]*3, 6.0*AR+SR, 3.75+SR*.7), 3.)
+    return smin(smin(trunk(X, y, z)-CL, s, 4.), skin(x, y, z)-.75*CL, 1.)
 @njit(fastmath=True)
 def vest_sdf(x, y, z):
     X = abs(x)
     s = cap(X, y, z, 16.8, 145.8, -3, SH[0]+AX[0]*32, SH[1]+AX[1]*32, SH[2]+AX[2]*32, 6.4, 7.3)
-    t = smin(trunk(X, y, z)-1.0, lofted(X, y, z, TB, TB0, TBd, 2.25)-.6, 2.)
-    t = smin(t, skin(x, y, z)-.75, 1.)
+    if LONG: s = cap(X, y, z, 16.8, 145.8, -3, SH[0]+AX[0]*(9. if CL > 1.2 else 28.), SH[1]+AX[1]*(9. if CL > 1.2 else 28.), SH[2], 6.4*AR+SR*.6, 6.2*AR+SR)
+    t = smin(trunk(X, y, z)-CL, lofted(X, y, z, TB, TB0, TBd, 2.25)-.6*CL, 2.)
+    t = smin(t, skin(x, y, z)-.75*CL, 1.)
     return smin(t, s, 4.)-.7
 @njit(fastmath=True)
 def jeans_sdf(x, y, z):
     X = abs(x)
     d = lofted(X, y, z, TB, TB0, TBd, 2.25)-.6
     d = smin(d, ell(X, y, z, 8.2, 88, -5.2, 9.0, 9.4, 8.5), 3.)
-    l = cap(X, y, z, HIP[0]+.3, HIP[1]-6, HIP[2], KN[0], KN[1], KN[2]-.2, 9.5, 6.9)
-    l = smin(l, cap(X, y, z, KN[0], KN[1], KN[2]-.2, AN[0], AN[1]-7, AN[2]+.9, 6.9, 6.7), 3.)
+    l = cap(X, y, z, HIP[0]+.3, HIP[1]-6, HIP[2], KN[0], KN[1], KN[2]-.2, 9.5*LR, 6.9*(.5+.5*LR))
+    l = smin(l, cap(X, y, z, KN[0], KN[1], KN[2]-.2, AN[0], AN[1]-7, AN[2]+.9, 6.9*(.5+.5*LR), 6.7), 3.)
     d = smin(smin(d, l, 3.), body_sdf(x, y, z)-.75, 1.5)
     return max(d, .25-X) if y < 80 else d      # the legs never fuse

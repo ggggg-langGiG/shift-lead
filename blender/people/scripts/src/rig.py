@@ -4,14 +4,15 @@ from rigdef import *
 import textures as TX
 from people import PEOPLE
 from scipy.spatial import cKDTree
-import bpy
+import rigdef, bpy
 CFG = PEOPLE[WHO]; NAME = CFG['name']; TMP = f'../work/{WHO}/tex'; os.makedirs(TMP, exist_ok=True); rng = np.random.default_rng(5)
 D = dict(np.load(f'../work/{WHO}/low.npz')); HFD = np.load(f'../work/{WHO}/hairfield.npz')
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = 30; sc.unit_settings.system = 'METRIC'
-C_ = np.array([[1.,0,0],[0,0,-1],[0,1,0]]); bl = lambda v: np.asarray(v)@C_.T*.01
+C_ = np.array([[1.,0,0],[0,0,-1],[0,1,0]]); SCALE = CFG['scale']; bl = lambda v: np.asarray(v)@C_.T*.01*SCALE
+rigdef.set_lap(D['vest_v'], int(D['vest_n']), D['jeans_v'])
 PARTS = {}                                              # name -> v, f, uv(per corner), kind for weights, material, normal or None
 for k in [x[:-2] for x in D if x.endswith('_v')]:
-    v, f, u = D[k+'_v'], D[k+'_f'], D[k+'_uv']; m = 0 if k == 'head' else 1; PARTS[k] = [v, f, u, k, m, None]
+    v, f, u = D[k+'_v'], D[k+'_f'], D[k+'_uv']; m = 0 if k == 'head' else 1; PARTS[k] = [v, f, u, {'cap': 'hair'}.get(k, k), m, None]
     if k in ('arm','boot'): PARTS[k+'_R'] = [v*[-1,1,1], f[:,::-1], u[:,::-1], k, m, None]
 def eyes(nr, na):
     o = []
@@ -33,28 +34,48 @@ def cards(N):
     for i in order:
         if len(got) >= N: break
         if not got or np.min(np.linalg.norm(p[got]-p[i],axis=1)) > R: got.append(i)
-    i = np.array(got); p, n, d, ln, H = p[i], n[i], d[i], ln[i]*1.0, H[i]; M = len(i); sd = np.cross(d, n); sd /= np.linalg.norm(sd,axis=1,keepdims=True); wd = rng.uniform(1.1,1.7,M)*CFG.get('cardw',1); s = 3; c = p+n*(H*.55)[:,None]-d*(ln*.15)[:,None]; an = np.full(M,.30)+rng.normal(0,.12,M); V, U = [], []; ti = rng.integers(0,TX.NT,M)
+    i = np.array(got); p, n, d, ln, H = p[i], n[i], d[i], ln[i]*1.0, H[i]; M = len(i); sd = np.cross(d, n); sd /= np.linalg.norm(sd,axis=1,keepdims=True); wd = rng.uniform(1.1,1.7,M)*CFG.get('cardw',1); s = 3; c = p+n*(H*.55)[:,None]-d*(ln*.15)[:,None]; an = np.full(M,.24)+rng.normal(0,.12,M); V, U = [], []; ti = rng.integers(0,TX.NT,M)
     for q in range(s):
         for e in (-1,1): V.append(c+sd*(e*wd*.5)[:,None]); U.append(np.c_[TX.TUFT[0]+(ti+.5+e*.48)*TX.TUFT[2]/TX.NT, np.full(M,TX.TUFT[1]+.003+q/(s-1)*TX.TUFT[3]*.985)])
         c = c+(d*np.cos(an)[:,None]+n*np.sin(an)[:,None])*(ln/(s-1)*1.1)[:,None]; an = an-.45
     V = np.stack(V,1).reshape(-1,3); U = np.stack(U,1).reshape(-1,2); b = np.arange(M)[:,None]*2*s; F = np.vstack([b+[[2*q,2*q+1,2*q+3]] if h else b+[[2*q,2*q+3,2*q+2]] for q in range(s-1) for h in (0,1)]); print('cards', M, len(F)); return [V+HO, F, U[F], 'hair', 0, np.repeat(n, 2*s, 0)]
-FULL = dict(PARTS); FULL['eyes'] = eyes(7, 14); FULL['lashes'] = lashes(); FULL['cards'] = cards(CFG['cards'])
-def dec(p, n):
+FULL = dict(PARTS); FULL['eyes'] = eyes(7, 14); FULL['lashes'] = lashes(); FULL.update({'cards': cards(CFG['cards'])} if CFG['cards'] else {})
+def dec(p, n, seam=False):
     v, f, u, k, m, nn = p
     if len(f) <= n: return p
     me = bpy.data.meshes.new('t'); me.from_pydata(v.tolist(), [], f.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', u.astype(np.float32).ravel()); o = bpy.data.objects.new('t', me); sc.collection.objects.link(o)
     d = o.modifiers.new('d','DECIMATE'); d.use_collapse_triangulate = True; d.ratio = n/len(f)
+    if seam:                                             # points where the picture is cut stay put as long as possible
+        key = {}
+        for t, q in zip(f, np.round(u, 5)):
+            for i in range(3): key.setdefault(int(t[i]), set()).add(tuple(q[i]))
+        s_ = np.array([len(key.get(i, ())) > 1 for i in range(len(v))]); g = o.vertex_groups.new(name='w'); g.add(np.where(~s_)[0].tolist(), 1., 'REPLACE'); d.vertex_group = 'w'; d.vertex_group_factor = 1.; print('seam points kept', s_.sum())
     for _ in range(4):
         e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); q = sum(len(x.vertices)-2 for x in e.polygons)
         if abs(q-n) < .04*n: break
         d.ratio *= n/q
     a = np.empty(len(e.vertices)*3); e.vertices.foreach_get('co', a); e.calc_loop_triangles(); t = np.empty(len(e.loop_triangles)*3,int); e.loop_triangles.foreach_get('vertices', t); L = np.empty(len(e.loop_triangles)*3,int); e.loop_triangles.foreach_get('loops', L); U = np.empty(len(e.loops)*2); e.uv_layers[0].data.foreach_get('uv', U)
     r = [a.reshape(-1,3), t.reshape(-1,3), U.reshape(-1,2)[L].reshape(-1,3,2), k, m, None]; bpy.data.objects.remove(o); return r
-MID = CFG.get('mid', dict(head=1150, arm=480, vest=600, tee=420, jeans=680, boot=270, watch=60, radio=60)); LOW = CFG.get('low', dict(head=400, arm=112, vest=155, tee=100, jeans=205, boot=84, watch=0, radio=12))
+MID = CFG.get('mid', dict(cap=230, collar=130, head=1300, arm=480 if CFG['sleeve'] == 'short' else 330, vest=600, tee=420 if CFG['sleeve'] == 'short' else 620, jeans=680, boot=270, watch=60, radio=60)); LOW = CFG.get('low', dict(cap=70, collar=30, head=400 if not CFG['cap'] else 340, arm=112 if CFG['sleeve'] == 'short' else 60, vest=155, tee=100 if CFG['sleeve'] == 'short' else 160, jeans=205, boot=84, watch=0, radio=12))
 def bare(p, n): k = (p[1] < n).all(1); return [p[0][:n], p[1][k], p[2][k]]+p[3:]
-def lod(t, e): r = {k: dec(p, t[k.split('_')[0]]) for k, p in PARTS.items() if t.get(k.split('_')[0], 0)}; r['eyes'] = e; return r
+def lod(t, e): r = {k: dec(p, t[k.split('_')[0]], k == 'head' and t['head'] > 1000) for k, p in PARTS.items() if t.get(k.split('_')[0], 0)}; r['eyes'] = e; return r
 NRIM = int(D['vest_n'])                                # vest points from here on are the folded-in rim
-w_ = PARTS['watch']; a_ = nrm(WR-EL); r_ = w_[0]-WR; r_ = r_-(r_@a_)[:,None]*a_; w_[0] = w_[0]+r_/np.linalg.norm(r_,axis=1,keepdims=True)*.13      # strap clear of the skin
+if 'watch' in PARTS:                                     # the strap: a clean band laid round the wrist, coloured from one spot of the baked strap
+    import scipy.sparse as sp; from scipy.sparse.csgraph import connected_components as cc
+    wv, wf, wu = PARTS['watch'][:3]; _, l = cc(sp.coo_matrix((np.ones(len(wf)*2), (np.r_[wf[:,0],wf[:,1]], np.r_[wf[:,1],wf[:,2]])), shape=(len(wv),)*2), directed=False); q = (wv-WR)@HM.T; big = [i for i in range(l.max()+1) if np.ptp(q[l == i][:,2]) > 3.0]
+    st = np.isin(l[wf[:,0]], big); K = 26; ang = np.arange(K)*2*math.pi/K; V = []
+    for e, up in ((-.95,-.05),(-.88,.17),(.88,.17),(.95,-.05)):
+        for a_ in ang:
+            t = 1.; dr = np.array([0, math.cos(a_), math.sin(a_)])
+            while arm_sdf(*(WR+HM.T@(np.array([-3.2+e,0,0])+dr*t))) < 0: t += .02
+            V.append(WR+HM.T@(np.array([-3.2+e,0,0])+dr*(t+up)))
+    STU = np.array([[k/K-.5, r_/3-.5] for r_ in range(4) for k in range(K)]); F = []
+    for r_ in range(3):
+        for i in range(K): j = (i+1)%K; F += [(r_*K+i,r_*K+j,r_*K+K+j),(r_*K+i,r_*K+K+j,r_*K+K+i)]
+    V, F = np.array(V), np.array(F); n = np.cross(V[F[:,1]]-V[F[:,0]], V[F[:,2]]-V[F[:,0]]); c_ = V[F].mean(1)-V.mean(0)
+    if (n*c_).sum() < 0: F = F[:,::-1]
+    a3 = np.linalg.norm(np.cross(wv[wf[st][:,1]]-wv[wf[st][:,0]], wv[wf[st][:,2]]-wv[wf[st][:,0]]), axis=1); sp_ = wu[st][a3.argmax()].mean(0)
+    keep = wf[~st]; ku, ki = np.unique(keep, return_inverse=True); PARTS['watch'][:3] = [np.vstack([V, wv[ku]]), np.vstack([F, ki.reshape(-1,3)+len(V)]), np.concatenate([sp_+STU[F]*.006, wu[~st]])]
 SETS = {'hi': FULL, 'mid': lod(MID, eyes(4, 9)), 'lo': lod(LOW, eyes(3, 5))}; SETS['lo']['vest'] = dec(bare(PARTS['vest'], NRIM), LOW['vest'])
 # ---- skeleton
 ad = bpy.data.armatures.new(NAME+'Skeleton'); arm = bpy.data.objects.new(NAME, ad); sc.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
@@ -68,11 +89,15 @@ def material(at, size, fmt):
     for nm in ('color','normal','orm'):
         im = TEXS[size][at, nm]; al = im.mode == 'RGBA'; ext = fmt if fmt == 'webp' else ('png' if al else 'jpg'); fn = os.path.abspath(f'{TMP}/{WHO}-{at}-{nm}-{size}.{ext}'); im.save(fn, **({'quality': 93, 'method': 6} if ext == 'webp' else {'quality': 90, 'subsampling': 0} if ext == 'jpg' else {'optimize': True}))
         i = bpy.data.images.load(fn); i.name = f'{WHO}-{at}-{nm}'; i.pack(); i.filepath = f'//{WHO}-{at}-{nm}.{ext}'; i.colorspace_settings.name = 'sRGB' if nm == 'color' else 'Non-Color'; n = nt.nodes.new('ShaderNodeTexImage'); n.image = i; T[nm] = n; n.location = (-700, {'color':300,'orm':0,'normal':-300}[nm])
-    nt.links.new(T['color'].outputs[0], b.inputs['Base Color']); s = nt.nodes.new('ShaderNodeSeparateColor'); s.location = (-300,0); nt.links.new(T['orm'].outputs[0], s.inputs[0]); nt.links.new(s.outputs[1], b.inputs['Roughness']); n = nt.nodes.new('ShaderNodeNormalMap'); n.location = (-300,-300); nt.links.new(T['normal'].outputs[0], n.inputs['Color']); nt.links.new(n.outputs[0], b.inputs['Normal'])
+    nt.links.new(T['color'].outputs[0], b.inputs['Base Color']); s = nt.nodes.new('ShaderNodeSeparateColor'); s.location = (-300,0); nt.links.new(T['orm'].outputs[0], s.inputs[0]); nt.links.new(s.outputs[1], b.inputs['Roughness']); nt.links.new(s.outputs[2], b.inputs['Metallic']); n = nt.nodes.new('ShaderNodeNormalMap'); n.location = (-300,-300); nt.links.new(T['normal'].outputs[0], n.inputs['Color']); nt.links.new(n.outputs[0], b.inputs['Normal'])
     if at == 'head': g = nt.nodes.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .42; g.location = (-300,300); nt.links.new(T['color'].outputs[1], g.inputs[0]); nt.links.new(g.outputs[0], b.inputs['Alpha'])
     m.use_backface_culling = False; return m
 SZ = {'hi': 1024, 'mid': 512, 'lo': 256}; TEXS = {}
-for s in (2048, 1024, 512, 256): TEXS[s] = TX.build(WHO, CFG['iris'], CFG['hair'], s) if s == 2048 else {k: im.resize((s,s), 1) for k, im in TEXS[2048].items()}
+for s in (2048, 1024, 512, 256): TEXS[s] = TX.build(WHO, CFG['iris'], CFG['hair'], s, lumtop=CFG['hairlum'], skin=CFG['skin'], rough=CFG.get('skinrough', 0), white=CFG.get('white', 1), vest=CFG['vest'], vest2=CFG.get('vest2')) if s == 2048 else {k: im.resize((s,s), 1) for k, im in TEXS[2048].items()}
+if os.environ.get('VEST2'):
+    for s in TEXS: TEXS[s]['body','color'] = TEXS[s]['body','color2']
+elif CFG.get('vest2'):
+    for s in (1024, 512): TEXS[s]['body','color2'].save(f"{OUT}/{WHO}-body-color-{CFG['vest2name']}-{s}.jpg", quality=90, subsampling=0)
 TUCK = .2
 def merged(S):
     V, F, U, W, M, N = [], [], [], [], [], []; k = 0; vv, vf = S['vest'][0], np.asarray(S['vest'][1]); ek = {}
@@ -103,6 +128,7 @@ def key(name, f, T, loop):
             pb = arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; r = C_@p.R.get(b, np.eye(3))@C_.T; m = RB[b].T@r@RB[b]; q = Matrix(m.tolist()).to_quaternion(); 
             if b in last and last[b].dot(q) < 0: q.negate()
             last[b] = q; pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=i*T*30/n)
+            if 'Vest' in b and p.loc: pb.location = (RB[b].T@bl(p.loc[b])).tolist(); pb.keyframe_insert('location', frame=i*T*30/n)
             if b == 'Hips': pb.location = (RB[b].T@bl(p.hip)).tolist(); pb.keyframe_insert('location', frame=i*T*30/n)
     return act
 from mathutils import Matrix
@@ -125,6 +151,12 @@ mats = [material('head', 2048, 'webp'), material('body', 2048, 'webp')]
 for lv, o in OBJ.items():
     for i in range(2): o.data.materials[i] = mats[i]
     o.hide_set(lv != 'hi'); o.hide_render = lv != 'hi'
+if CFG.get('vest2') and not os.environ.get('VEST2'):      # second vest colour as a spare material
+    TEXS[2048]['body','color'] = TEXS[2048]['body','color2']; m2 = material('body', 2048, 'webp'); m2.name = f"{NAME}Body{CFG['vest2name'].title()}"; m2.use_fake_user = True
+    for nd in [n for n in m2.node_tree.nodes if n.type == 'TEX_IMAGE']:
+        kind = nd.image.name.split('.')[0].split('-')[-1]
+        if kind == 'color': nd.image.name = f"{WHO}-body-color-{CFG['vest2name']}"; nd.image.filepath = f"//{WHO}-body-color-{CFG['vest2name']}.webp"
+        else: nd.image = next(n.image for n in mats[1].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image.name.split('.')[0].endswith('-'+kind))
 bpy.data.orphans_purge(do_recursive=True)
 for m, n in zip(mats, ('Head','Body')): m.name = NAME+n
 for im in bpy.data.images: im.filepath = '//'+os.path.basename(im.filepath)

@@ -3,7 +3,7 @@
   {
    "name": "lead hi",
    "glb": "lead-hi.glb",
-   "what": "Shift lead, close up: hair tufts, lashes, all clips",
+   "what": "Shift lead, close up, all clips",
    "gameSource": "player character",
    "origin": "floor, between the feet, facing +z",
    "size": [
@@ -11,12 +11,12 @@
     1.79,
     0.36
    ],
-   "triangles": 17979,
+   "triangles": 17207,
    "materials": [
     "LeadHead (alpha cut-out .42, double sided)",
     "LeadBody (double sided)"
    ],
-   "movingParts": "52-bone skeleton, at most 4 weights a point",
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
    "gameStates": [
     "Idle 6.0 s",
     "Walk 1.08 s",
@@ -39,12 +39,12 @@
     1.79,
     0.36
    ],
-   "triangles": 4554,
+   "triangles": 4705,
    "materials": [
     "LeadHead (alpha cut-out .42, double sided)",
     "LeadBody (double sided)"
    ],
-   "movingParts": "52-bone skeleton, at most 4 weights a point",
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
    "gameStates": "uses the clips of lead-hi.glb (same bone names)",
    "placedBy": "game code",
    "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
@@ -58,29 +58,185 @@
    "size": [
     1.05,
     1.79,
-    0.36
+    0.35
    ],
    "triangles": 1287,
    "materials": [
     "LeadHead (alpha cut-out .42, double sided)",
     "LeadBody (double sided)"
    ],
-   "movingParts": "52-bone skeleton, at most 4 weights a point",
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
    "gameStates": "uses the clips of lead-hi.glb (same bone names)",
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
+  },
+  {
+   "name": "crew hi",
+   "glb": "crew-hi.glb",
+   "what": "Crew member: helper with the blue vest, coworker with the green vest, close up, all clips",
+   "gameSource": "helper, coworker and pallet-jack driver",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.08,
+    1.82,
+    0.37
+   ],
+   "triangles": 17476,
+   "materials": [
+    "CrewHead (alpha cut-out .42, double sided)",
+    "CrewBody (double sided)"
+   ],
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
+   "gameStates": [
+    "Idle 6.0 s",
+    "Walk 1.08 s",
+    "Run 0.70 s",
+    "Drive 4.0 s",
+    "Push 2.0 s (once)",
+    "Carry 3.0 s"
+   ],
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose. Vest colour: the file carries the blue vest. For green, give material CrewBody the picture crew-body-color-green-1024.jpg (512 for mid and lo) as its colour map; same layout, so nothing else changes. In three r128: clone the material, load the picture, set flipY = false and encoding = sRGBEncoding"
+  },
+  {
+   "name": "crew mid",
+   "glb": "crew-mid.glb",
+   "what": "Crew member: helper with the blue vest, coworker with the green vest, middle distance",
+   "gameSource": "helper, coworker and pallet-jack driver",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.08,
+    1.82,
+    0.37
+   ],
+   "triangles": 4617,
+   "materials": [
+    "CrewHead (alpha cut-out .42, double sided)",
+    "CrewBody (double sided)"
+   ],
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
+   "gameStates": "uses the clips of crew-hi.glb (same bone names)",
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose. Vest colour: the file carries the blue vest. For green, give material CrewBody the picture crew-body-color-green-1024.jpg (512 for mid and lo) as its colour map; same layout, so nothing else changes. In three r128: clone the material, load the picture, set flipY = false and encoding = sRGBEncoding"
+  },
+  {
+   "name": "crew lo",
+   "glb": "crew-lo.glb",
+   "what": "Crew member: helper with the blue vest, coworker with the green vest, far away",
+   "gameSource": "helper, coworker and pallet-jack driver",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.08,
+    1.82,
+    0.36
+   ],
+   "triangles": 1260,
+   "materials": [
+    "CrewHead (alpha cut-out .42, double sided)",
+    "CrewBody (double sided)"
+   ],
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
+   "gameStates": "uses the clips of crew-hi.glb (same bone names)",
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose. Vest colour: the file carries the blue vest. For green, give material CrewBody the picture crew-body-color-green-1024.jpg (512 for mid and lo) as its colour map; same layout, so nothing else changes. In three r128: clone the material, load the picture, set flipY = false and encoding = sRGBEncoding"
+  },
+  {
+   "name": "driver hi",
+   "glb": "driver-hi.glb",
+   "what": "Forklift driver, close up, all clips",
+   "gameSource": "forklift driver",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.03,
+    1.75,
+    0.4
+   ],
+   "triangles": 18593,
+   "materials": [
+    "DriverHead (alpha cut-out .42, double sided)",
+    "DriverBody (double sided)"
+   ],
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
+   "gameStates": [
+    "Idle 6.0 s",
+    "Walk 1.08 s",
+    "Run 0.70 s",
+    "Drive 4.0 s",
+    "Push 2.0 s (once)",
+    "Carry 3.0 s"
+   ],
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
+  },
+  {
+   "name": "driver mid",
+   "glb": "driver-mid.glb",
+   "what": "Forklift driver, middle distance",
+   "gameSource": "forklift driver",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.03,
+    1.75,
+    0.4
+   ],
+   "triangles": 4903,
+   "materials": [
+    "DriverHead (alpha cut-out .42, double sided)",
+    "DriverBody (double sided)"
+   ],
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
+   "gameStates": "uses the clips of driver-hi.glb (same bone names)",
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
+  },
+  {
+   "name": "driver lo",
+   "glb": "driver-lo.glb",
+   "what": "Forklift driver, far away",
+   "gameSource": "forklift driver",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.03,
+    1.75,
+    0.4
+   ],
+   "triangles": 1285,
+   "materials": [
+    "DriverHead (alpha cut-out .42, double sided)",
+    "DriverBody (double sided)"
+   ],
+   "movingParts": "55-bone skeleton, at most 4 weights a point; same bones for everybody",
+   "gameStates": "uses the clips of driver-hi.glb (same bone names)",
    "placedBy": "game code",
    "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
   }
  ],
  "clips": {
-  "note": "all clips stay in place; move the person at these speeds so the feet do not slide",
-  "walk_m_per_s": 1.12,
-  "run_m_per_s": 2.85,
-  "drive": "hips 0.525 m above the floor, wheel centre 0.85 m up and 0.43 m ahead, wheel radius 0.165 m, tilted back",
-  "push": "finger presses at half time, about 1.2 m up, a little right of the middle",
-  "carry": "hands 0.43 m apart at the wrists, 1.08 m up, for a box about 0.38 m wide"
+  "note": "all clips stay in place; move the person at these speeds so the feet do not slide. Clips fit the person they come with: use each person's own file",
+  "lead": {
+   "walk_m_per_s": 1.12,
+   "run_m_per_s": 2.85,
+   "drive": "hips 0.525 m above the floor, wheel centre 0.85 m up and 0.43 m ahead of the origin, wheel radius 0.165 m, tilted back",
+   "push": "finger presses at half time, about 1.20 m up, a little right of the middle",
+   "carry": "hands 0.43 m apart at the wrists, 1.08 m up, for a box about 0.38 m wide"
+  },
+  "crew": {
+   "walk_m_per_s": 1.142,
+   "run_m_per_s": 2.907,
+   "drive": "hips 0.536 m above the floor, wheel centre 0.87 m up and 0.44 m ahead of the origin, wheel radius 0.168 m, tilted back",
+   "push": "finger presses at half time, about 1.22 m up, a little right of the middle",
+   "carry": "hands 0.44 m apart at the wrists, 1.10 m up, for a box about 0.39 m wide"
+  },
+  "driver": {
+   "walk_m_per_s": 1.092,
+   "run_m_per_s": 2.779,
+   "drive": "hips 0.512 m above the floor, wheel centre 0.83 m up and 0.42 m ahead of the origin, wheel radius 0.161 m, tilted back",
+   "push": "finger presses at half time, about 1.17 m up, a little right of the middle",
+   "carry": "hands 0.42 m apart at the wrists, 1.05 m up, for a box about 0.37 m wide"
+  }
  },
  "unreal": {
-  "source": "lead-source.blend: 1 unit = 1 m, scale applied, 2048 pictures packed, three meshes, six clips as NLA tracks",
+  "source": "<who>-source.blend: 1 unit = 1 m, scale applied, 2048 pictures packed, three meshes, six clips as NLA tracks; crew-source.blend also holds the green vest as material CrewBodyGreen",
   "units": "import the GLB as it is (metres, y up are converted on import); from the .blend export FBX with scale 1.0",
   "boneNames": {
    "Hips": "pelvis",
@@ -136,7 +292,7 @@
    "RightHandPinky2": "pinky_02_r",
    "RightHandPinky3": "pinky_03_r"
   },
-  "note": "bones keep the names the browser game looks for; the list gives the Unreal mannequin name for each, for a retarget. Unreal has no root bone here: Hips is the top bone"
+  "note": "bones keep the names the browser game looks for; the list gives the Unreal mannequin name for each, for a retarget. Unreal has no root bone here: Hips is the top bone. LeftVest, RightVest and VestWaist only lay the front of the vest on the lap in Drive and have no Unreal twin"
  },
- "build": "scripts/src: four.sh makes the shapes, all.sh lead makes pictures, mesh, skeleton and files. people.py holds what differs between people. Left and right arms and boots share the same place in the picture"
+ "build": "scripts/src: four.sh <who> makes the shapes, all.sh <who> makes pictures, mesh, skeleton and files. who.py holds every number that differs between the people. Left and right arms and boots share the same place in the picture"
 }

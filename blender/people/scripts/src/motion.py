@@ -4,6 +4,7 @@ from ras import *
 from scipy.spatial import cKDTree
 W=sys.argv[1]; D=dict(np.load(f'../work/{W}/low.npz')); vv,vf=D['vest_v'],D['vest_f']; n0=int(D['vest_n']); vw=weights(vv,'vest'); ed=cKDTree(vv[n0:]).query(vv)[0]; keep=(vf<n0).all(1)
 P={}
+import rigdef; rigdef.set_lap(vv,n0,D['jeans_v'])
 for k in ('tee','jeans'):
     if k+'_v' not in D: continue
     w,t=follow(D[k+'_v'],weights(D[k+'_v'],k),vv,vw,ed); P[k]=(D[k+'_v']-vn(D[k+'_v'],D[k+'_f'])*(.2*t)[:,None],w,t)

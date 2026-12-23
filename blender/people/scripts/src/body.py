@@ -24,7 +24,7 @@ def lofted(x, y, z, T, y0, dy, p):
     gx = (u/k)**(p-1)/a; gz = (v/k)**(p-1)/b
     d = (k-1)/math.sqrt(gx*gx+gz*gz)
     return max(d, max(y0-y, y-(y0+dy*(len(T)-1))))
-TB, TB0, TBd = loft([(80,16.5,11,-1),(86,17.2,11.6,-1.2),(93,17.2,12,-1.2),(100,15.8,11,0),(108,15,10.6,.6),(116,15.4,11,.4),(124,16.4,11.6,-.3),(132,17.0,11.8,-.8),(138,16.4,11,-1.6),(144,14,8.5,-2.6),(150,8,6,-3)], 80, 150)
+TB, TB0, TBd = loft(PP['torso'], 80, 150); AR, LR, GLOVE = PP['arms'], PP['legs'], .17 if PP['gloves'] else 0.; BELLY = max(0., PP['torso'][4][2]-10.6)
 
 # ---- hand, local (d along fingers, l to thumb, n palm side)
 def rot(ax, a):
@@ -81,6 +81,8 @@ def hand_sdf(d, l, n):
         k = k*(1-far)+.12*far
         best = smin(best, q, k)
     # nails
+    if GLOVE > 0:                 # work glove: a layer of leather, no nails or tendons, seams at the fingers
+        return best-GLOVE-.05*math.sin(d*2.1+n)*math.sin(l*1.7)
     for i in range(5):
         N = NF[i]; r = N[12]
         x = d-N[0]; y = l-N[1]; z = n-N[2]
@@ -102,13 +104,13 @@ def hand_sdf(d, l, n):
 
 @njit(fastmath=True)
 def arm_sdf(X, y, z):
-    d = cap(X, y, z, SH[0], SH[1]-1, SH[2], EL[0], EL[1], EL[2], 5.7, 4.7)
+    d = cap(X, y, z, SH[0], SH[1]-1, SH[2], EL[0], EL[1], EL[2], 5.7*AR, 4.7*AR)
     m = (SH*.45+EL*.55)
-    d = smin(d, ell(X, y, z, m[0]-.2, m[1], m[2]+1.1, 4.4, 7.5, 3.9), 3.5)             # biceps
+    d = smin(d, ell(X, y, z, m[0]-.2, m[1], m[2]+1.1, 4.4*AR, 7.5, 3.9*AR), 3.5)             # biceps
     f = EL*.70+WR*.30
-    fo = cap(X, y, z, EL[0], EL[1], EL[2], f[0], f[1], f[2], 4.6, 4.4)
-    fo = smin(fo, cap(X, y, z, f[0], f[1], f[2], WR[0], WR[1], WR[2], 4.25, 2.55), 2.0)
-    fo = smin(fo, cap(X, y, z, EL[0]+1.3, EL[1]+2, EL[2]+1.2, f[0]+.9, f[1], f[2]+1.0, 2.6, 2.9), 3.0)
+    fo = cap(X, y, z, EL[0], EL[1], EL[2], f[0], f[1], f[2], 4.6*AR, 4.4*AR)
+    fo = smin(fo, cap(X, y, z, f[0], f[1], f[2], WR[0], WR[1], WR[2], 4.25*AR, 2.55), 2.0)
+    fo = smin(fo, cap(X, y, z, EL[0]+1.3, EL[1]+2, EL[2]+1.2, f[0]+.9, f[1], f[2]+1.0, 2.6*AR, 2.9*AR), 3.0)
     fo = smin(fo, ell(X, y, z, EL[0]+.4, EL[1]-.3, EL[2]-2.7, 1.7, 2.4, 1.6), 2.2)     # elbow point
     d = smin(d, fo, 3.0)
     # wrist is flat: a little wider thumb to little finger, bone bump on the outside
@@ -120,13 +122,14 @@ def arm_sdf(X, y, z):
     # forearm tendons
     d += .10*math.exp(-((l-.1)/.3)**2)*ss(0,1.2,n)*ss(-9,-4,a)*ss(1.5,-1,a)
     if a > -6: d = smin(d, hand_sdf(a, l, n), 1.6)
+    if GLOVE > 0: d = smin(d, max(math.sqrt((l*.86)**2+(n*1.08)**2)-3.15-.10*(-a-1.), abs(a+2.6)-2.2), .5)      # knitted cuff
     return d
 
 @njit(fastmath=True)
 def leg_sdf(X, y, z):
-    d = cap(X, y, z, HIP[0], HIP[1]-6, HIP[2], KN[0], KN[1]+2, KN[2]-.3, 9.0, 6.0)
-    d = smin(d, cap(X, y, z, KN[0], KN[1], KN[2], AN[0], AN[1]+14, AN[2], 5.7, 4.6), 2.5)
-    d = smin(d, ell(X, y, z, KN[0]+.2, 36, -2.4, 5.4, 10, 5.0), 2.5)
+    d = cap(X, y, z, HIP[0], HIP[1]-6, HIP[2], KN[0], KN[1]+2, KN[2]-.3, 9.0*LR, 6.0*LR)
+    d = smin(d, cap(X, y, z, KN[0], KN[1], KN[2], AN[0], AN[1]+14, AN[2], 5.7*LR, 4.6*LR), 2.5)
+    d = smin(d, ell(X, y, z, KN[0]+.2, 36, -2.4, 5.4*LR, 10, 5.0*LR), 2.5)
     return d
 @njit(fastmath=True)
 def body_sdf(x, y, z):

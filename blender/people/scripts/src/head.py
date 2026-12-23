@@ -1,5 +1,8 @@
 """The shift lead's head: every shape is written here by hand as distance functions. Origin = midway between the eyes in height, ear canal in depth."""
 from sdf import *
+SETB, JAWX, JAWR, SKW = PP['setback'], PP['jawx'], PP['jawr'], PP['skull']; CHY, CHZ, CHA, CHB, CHC = PP['chin']; CHEEK, BONE, MUZ, JOWL = PP['cheek'], PP['bone'], PP['muzzle'], PP['jowl']
+NOSW, NOSZ, BRI, TIPR, LIPF, LIPO, BROW = PP['nosew'], PP['nosez'], PP['bridge'], PP['tip'], PP['lipfull'], PP['lipout'], PP['brow']
+LIDU, LIDL, HOOD, BAG, FOLDD, EARS, ADAM = PP['lidu'], PP['lidl'], PP['hood'], PP['bag'], PP['fold'], PP['ears'], PP['adam']; NK0, NK1 = PP['neck']; FLEN, FWID, FTOP = PP['flen'], PP['fwid'], PP['ftop']
 EX, EY, EZ, ER = 3.2, 0.0, 6.85, 1.32     # eyeball centre, radius
 
 LIPY = .28
@@ -20,18 +23,18 @@ ANTI2 = curve([(-.2,2.15,.5,.12),(-.6,1.6,.62,.18),(-.85,.9,.72,.22)], 8)
 @J
 def lid_u(t, s):   # upper lid margin height, t 0 inner .. 1 outer
     t = min(1.0, max(0.0, t)); q = 4*t*(1-t)
-    return -.14+.22*t + (.335+.02*s)*q**.62*(1.12-.24*t)
+    return -.14+.22*t + LIDU*(.335+.02*s)*q**.62*(1.12-.24*t)-HOOD*q*ss(.35,1.0,t)
 @J
 def lid_l(t, s):
     t = min(1.0, max(0.0, t)); q = 4*t*(1-t)
-    return -.14+.22*t - .50*q**.75*(.80+.34*t)
+    return -.14+.22*t - LIDL*.50*q**.75*(.80+.34*t)
 
 @J
 def lipcurves(X):
     # line between the lips: dips under the bow, lifts, then falls slightly to the corner
     m = -6.88-.075*math.exp(-(X/.42)**2)+.035*math.exp(-((X-1.05)/.55)**2)-.09*ss(1.5, 2.6, X)
     u = max(0., 1-(X/2.62)**1.6); l = max(0., 1-(X/2.52)**2.7)
-    return m, .70*u+.05*math.exp(-((X-.48)/.30)**2)-.045*math.exp(-(X/.24)**2)+.001, .96*l+.001
+    return m, LIPF*.70*u+.05*math.exp(-((X-.48)/.30)**2)-.045*math.exp(-(X/.24)**2)+.001, (.5+.5*LIPF)*.96*l+.001
 @J
 def lipform(q):        # q 0 at the line .. 1 at the border: rolls out of the line, melts into the skin
     r = 1-(1-min(q/.50, 1.))**2
@@ -39,8 +42,8 @@ def lipform(q):        # q 0 at the line .. 1 at the border: rolls out of the li
 @J
 def lips(X, y):
     m, hu, hl = lipcurves(X); f = ss(2.75, 1.2, X)
-    if y > m: q = (y-m)/max(hu, .16); t = .21*f*lipform(q)*ss(2.6, 1.3, q)
-    else: q = (m-y)/max(hl, .18); t = .30*f*lipform(q)*ss(2.0, 1.1, q)
+    if y > m: q = (y-m)/max(hu, .16); t = LIPO*.21*f*lipform(q)*ss(2.6, 1.3, q)
+    else: q = (m-y)/max(hl, .18); t = LIPO*.30*f*lipform(q)*ss(2.0, 1.1, q)
     return t-.07*ss(2.85, 2.2, X)*math.exp(-((y-m)/.075)**2)
 @njit
 def lipmask(X, y):
@@ -50,7 +53,7 @@ def lipmask(X, y):
 @njit(fastmath=True)
 def ear(x, y, z):
     # attach at (7.0,-1.6,-.7); lean back 12 deg, open 24 deg
-    x = (x-6.62)*1.06; y = (y+1.15)*1.06; z = (z+.75)*1.06
+    k_ = 1.06/EARS; x = (x-6.62-.55*(SKW-1)*7)*k_; y = (y+1.15)*k_; z = (z+.75)*k_
     c, s = math.cos(.20), math.sin(.20)
     y, z = y*c - z*s, z*c + y*s
     c, s = math.cos(.18), math.sin(.18)
@@ -71,13 +74,20 @@ def ear(x, y, z):
     d = smin(d, ell(a, b, w, .62, -.55, .42, .34, .52, .28), .22)       # tragus
     d = smin(d, ell(a, b, w, -.1, -.2, -.62, 1.2, 1.7, .86), .4)        # root
     d = smax(d, -ell(a, b, w, .22, -.55, .26, .20, .28, .16), .10)        # canal
-    return d/1.06
+    return d/k_
 
 @J
 def setback(y):
-    return 1.10*ss(-3.1, -7.2, y)-.24*ss(-7.0, -10.2, y)
+    return SETB*ss(-3.1, -7.2, y)-.24*ss(-7.0, -10.2, y)
+@njit(fastmath=True)
+def warp(x, y, z):
+    """place on this face -> same place on the basic face (length of the lower face, width of cheeks and jaw, height of the skull); eyes stay put"""
+    yc = y+FLEN*ss(-1.6, -9.0, y)*ss(-21., -12.5, y)-FTOP*ss(3., 11., y)
+    k = 1+FWID*math.exp(-((y+7.0)/4.2)**2)*ss(-3., 3., z)
+    return x/k, yc, z
 @njit(fastmath=True)
 def head_sdf(x, y, z):
+    x, y, z = warp(x, y, z)
     s = 1.0 if x > 0 else -1.0
     # a little asymmetry: nose leans, jaw a touch heavier one side
     x = x + .10*math.exp(-((y+3)/3.5)**2)*ss(6, 11, z) - .06*math.exp(-((y+9)/3)**2)
@@ -85,41 +95,46 @@ def head_sdf(x, y, z):
     # lower face set back under the brow, fading out towards the jaw corner
     z = z+setback(y)*ss(1.0, 8.0, z)
     # --- skull
-    d = ell(X, y, z, 0, 3.75, 1.7, 6.95, 7.55, 7.45)
-    d = smin(d, ell(X, y, z, 0, 3.1, -2.8, 7.55, 7.7, 7.0), 3.0)
+    d = ell(X, y, z, 0, 3.75, 1.7, 6.95*SKW, 7.55, 7.45)
+    d = smin(d, ell(X, y, z, 0, 3.1, -2.8, 7.55*SKW, 7.7, 7.0), 3.0)
     d = smin(d, ell(X, y, z, 0, -3.4, 3.9, 5.7, 6.4, 5.0), 2.0)
     # --- jaw
-    d = smin(d, cap(X, y, z, 3.95, -6.7, 1.7, 0.85, -10.05, 7.6, 1.3, 1.25), 1.6)
-    d = smin(d, cap(X, y, z, 4.1, -6.7, 1.7, 5.4, -2.0, 1.2, 1.35, 1.2), 1.6)
+    d = smin(d, cap(X, y, z, JAWX-1.45, -6.7, 1.7, 0.85, -10.05, 7.6, 1.3, 1.25), 1.6)
+    d = smin(d, cap(X, y, z, JAWX-1.3, -6.7, 1.7, JAWX, -2.0, 1.2, JAWR, JAWR-.15), 1.6)
     d = smin(d, ell(X, y, z, 0, -7.4, 4.2, 4.1, 3.3, 4.4), 1.5)
-    d = smin(d, ell(X, y, z, 0, -10.0, 8.35, 1.8, 1.45, 1.55), 2.1)
+    d = smin(d, ell(X, y, z, 0, CHY, CHZ, CHA, CHB, CHC), 2.1)
     # --- cheek bones, cheeks
-    d = smin(d, ell(X, y, z, 3.65, -3.3, 5.5, 1.45, 1.6, 2.1), 2.4)
+    d = smin(d, ell(X, y, z, 3.65, -3.3, 5.5, 1.45+BONE, 1.6+BONE*.5, 2.1+BONE), 2.4)
     d = smin(d, cap(X, y, z, 4.35, -3.2, 5.0, 5.7, -2.3, 1.5, .95, .85), 2.4)
-    d = smin(d, ell(X, y, z, 3.7, -5.2, 2.6, 1.5, 3.0, 2.4), 1.6)
-    d = smin(d, ell(X, y, z, 2.8, -5.4, 5.35, 1.95, 2.9, 2.6), 1.8)
+    d = smin(d, ell(X, y, z, 3.7, -5.2, 2.6, 1.5+CHEEK*1.6, 3.0+CHEEK*.6, 2.4+CHEEK), 1.6)
+    d = smin(d, ell(X, y, z, 2.8, -5.4, 5.35, 1.95+CHEEK, 2.9+CHEEK*.5, 2.6+CHEEK*.8), 1.8)
     d += .05*gau(X, y, z, 4.5, -5.2, 5.8, 1.3, 1.1, 2.4)
     d = smin(d, ell(X, y, z, 4.55, .1, 4.3, 1.55, 2.2, 2.4), 1.6)      # outer rim of the eye socket
+    if JOWL > 0:
+        d = smin(d, ell(X, y, z, 3.7, -8.6, 4.6, 1.5+JOWL, 1.7+JOWL, 2.6), 1.8)
+        d = smin(d, ell(X, y, z, 4.2, -7.6, 1.6, 1.6+JOWL, 2.6+JOWL, 3.6), 2.6)
+        d = smin(d, ell(X, y, z, 0, -11.6, 4.2, 3.6+JOWL, 1.6+JOWL*1.5, 3.0), 2.2)
     # --- muzzle
-    d = smin(d, ell(X, y, z, 0, -6.4, 7.45, 3.3, 3.0, 2.8), 1.7)
+    d = smin(d, ell(X, y, z, 0, -6.4, 7.45, 3.3+MUZ, 3.0, 2.8+MUZ), 1.7)
     # --- brow
-    d = smin(d, cap(X, y, z, 1.4, 1.95, 8.05, 4.5, 2.05, 6.55, .95, .85), 1.3)
-    d = smin(d, ell(X, y, z, 0, 1.75, 8.35, 1.7, 1.15, 1.08), 1.1)
+    d = smin(d, cap(X, y, z, 1.4, 1.95, 8.05, 4.5, 2.05, 6.55, .95+BROW, .85+BROW*.6), 1.3)
+    d = smin(d, ell(X, y, z, 0, 1.75, 8.35, 1.7, 1.15, 1.08+BROW), 1.1)
     # temples slightly hollow
     d += .16*gau(X, y, z, 6.9, 2.2, 4.6, 1.6, 2.6, 2.2)
     # --- sockets
     d = smax(d, -ell(X, y, z, 3.25, -.05, 9.35, 2.05, 1.30, 1.75), 1.3)
     d = smax(d, -ell(X, y, z, 1.75, .2, 9.4, .75, 1.0, 1.35), .9)
     # --- nose
-    n = tube(X, y, z, BRIDGE)
-    n = smin(n, ell(X, y, z, 0, -1.15, 9.45, .62, .75, .62), .7)                    # where bone meets cartilage
-    n = smin(n, cap(X, y, z, .45, .1, 7.75, 1.0, -3.0, 8.8, .62, .85), 1.3)
-    n = smin(n, ell(X, y, z, .16, -3.38, 10.38, .80, .76, .82), .9)
-    n = smin(n, tube(X, y, z, WING), .75)
-    n = smin(n, cap(X, y, z, 0, -4.30, 10.45, 0, -4.22, 9.3, .25, .30), .35)
+    Xn = X/(1+(NOSW-1)*ss(0., -3., y)); zn = z-NOSZ*ss(0., -2.5, y)-BRI*math.exp(-((y+.6)/1.7)**2)
+    n = tube(Xn, y, zn, BRIDGE)
+    n = smin(n, ell(Xn, y, zn, 0, -1.15, 9.45, .62, .75, .62), .7)                    # where bone meets cartilage
+    n = smin(n, cap(Xn, y, zn, .45, .1, 7.75, 1.0, -3.0, 8.8, .62, .85), 1.3)
+    n = smin(n, ell(Xn, y, zn, .16, -3.38, 10.38, .80+TIPR, .76+TIPR*.8, .82+TIPR), .9)
+    n = smin(n, tube(Xn, y, zn, WING), .75)
+    n = smin(n, cap(Xn, y, zn, 0, -4.30, 10.45, 0, -4.22, 9.3, .25, .30), .35)
     d = smin(d, n, .8)
-    q = tube(X, y, z, WCREASE); d += .10*math.exp(-(max(q, 0.)/.20)**2)
-    d = smax(d, -tube(X, y, z, NOSTRIL), .16)
+    q = tube(Xn, y, zn, WCREASE); d += .10*math.exp(-(max(q, 0.)/.20)**2)
+    d = smax(d, -tube(Xn, y, zn, NOSTRIL), .16)
     # --- lips
     if z > 6.5 and abs(y+7) < 3 and X < 4.2: d -= lips(X, y-.28)*ss(6.5, 7.6, z)
     d += .10*math.exp(-(((X)/.34)**2+((y+5.15)/.75)**2))*ss(9, 10, z)               # philtrum
@@ -128,7 +143,7 @@ def head_sdf(x, y, z):
     d += .15*gau(X, y, z, 2.78, -6.72, 8.8, .36, .45, 1.6);                            # corner dimple
     # --- fold beside the nose and mouth
     q = tube(X, y, z, FOLD)
-    d += .10*math.exp(-(max(q, 0.)/.40)**2)
+    d += FOLDD*math.exp(-(max(q, 0.)/.40)**2)
     # --- lids
     ex = X-EX; ey = y-EY; ez = z-EZ
     re = math.sqrt(ex*ex+ey*ey+ez*ez)
@@ -143,7 +158,7 @@ def head_sdf(x, y, z):
         d += .115*w*math.exp(-(cr/.12)**2)*ss(.2, .8, ez)
         d -= .15*w*math.exp(-((cr-.36)/.26)**2)*ss(.2, .8, ez)
         c2 = ey-(ll*.8-.62)
-        d += .055*w*math.exp(-(c2/.16)**2)*ss(.1, .7, ez)
+        d += (.055+.5*BAG)*w*math.exp(-(c2/.16)**2)*ss(.1, .7, ez)-BAG*w*math.exp(-((ey-(ll*.8-.30))/.28)**2)*ss(.1, .7, ez)+BAG*.9*w*math.exp(-((ey-(ll*.8-1.0))/.22)**2)*ss(0., .5, ez)
         d += .10*math.exp(-(((ex+.9)*.75+(ey+1.25)*.9)/.22)**2-(((ex+.9)*.9-(ey+1.25)*.75)/.9)**2)   # tear trough
     # opening
     op = max(max(ey-uu, ll-ey), max(-ex-1.62, ex-1.52))
@@ -157,11 +172,12 @@ def head_sdf(x, y, z):
         d = smin(d, ear(X, y, z), .45)
     # --- neck
     z = z0
-    nk = cap(X, y, z, 0, -6.5, -1.6, 0, -19.5, -3.2, 4.7, 5.5)
-    nk = smin(nk, cap(X, y, z, 5.1, -3.9, -1.8, 1.6, -19.2, 1.9, .9, .95), 1.5)     # sternomastoid
-    nk = smin(nk, ell(X, y, z, 0, -13.8, 2.15, .7, 1.4, 1.0), 1.8)                  # voice box
-    nk = smin(nk, cap(X, y, z, 2.4, -3.0, -5.3, 4.2, -19.0, -6.0, 1.9, 2.4), 2.5)    # back of the neck
+    nk = cap(X, y, z, 0, -6.5, -1.6, 0, -19.5, -3.2, NK0, NK1)
+    nk = smin(nk, cap(X, y, z, 5.1+(NK0-4.7)*.7, -3.9, -1.8, 1.6, -19.2, 1.9-3.2*max(0., NK0-4.7), .9, .95), 1.5)     # sternomastoid
+    nk = smin(nk, ell(X, y, z, 0, -13.8, 2.15+(NK0-4.7)*.5, ADAM, 1.4, 1.0), 1.8)                  # voice box
+    nk = smin(nk, cap(X, y, z, 2.4, -3.0, -5.3, 4.2, -19.0, -6.0, 1.9+(NK0-4.7)*.8, 2.4+(NK0-4.7)*.8), 2.5)    # back of the neck
     nk = smin(nk, cap(X, y, z, 4.4, -15.6, -5.6, 15.5, -20.6, -5.0, 2.2, 3.2), 3.0)  # trapezius
+    if NK0 > 5.3: nk = smin(nk, cap(X, y, z, 0, -9.5, 1.6, 0, -20.0, 1.2, 3.0, 3.6), 2.5)      # soft front of a heavy neck
     d = smin(d, nk, 1.5)
     d = smin(d, ell(X, y, z, 0, -27, -3.2, 18.0, 8.5, 10.0), 3.0)
     return d

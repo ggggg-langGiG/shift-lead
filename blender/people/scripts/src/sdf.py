@@ -113,3 +113,5 @@ def relax(v, f, fpts, it=8, lam=.6):
         g = grad(fpts, v); l2 = (g*g).sum(1, keepdims=True)+1e-9
         v = v - g/l2*fpts(v)[:, None]
     return v
+
+from who import P as PP, WHO, SHAPE

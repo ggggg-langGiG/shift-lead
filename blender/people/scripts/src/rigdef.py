@@ -17,6 +17,8 @@ def build():
             T[p] = H(FG[i,3,:3])
         J[S_+'UpLeg'] = ('Hips', tuple(HIP*m)); J[S_+'Leg'] = (S_+'UpLeg', tuple(KN*m)); J[S_+'Foot'] = (S_+'Leg', tuple(AN*m))
         a = .10*s; tz = 11.8; J[S_+'ToeBase'] = (S_+'Foot', ((AN[0]+tz*math.sin(.10))*s, 3.2, AN[2]+tz*math.cos(.10))); T[S_+'ToeBase'] = ((AN[0]+21*math.sin(.10))*s, 2.6, AN[2]+21*math.cos(.10))
+    for s, S_ in ((1,'Left'),(-1,'Right')): J[S_+'Vest'] = (S_+'UpLeg', (9.4*s, 93., 9.)); T[S_+'Vest'] = (9.4*s, 87., 13.)      # hem of the vest: rides with the thigh, lifted onto the lap when seated
+    J['VestWaist'] = ('Hips', (0, 103., 10.)); T['VestWaist'] = (0, 97., 13.)
     N = list(J); return N, {n: J[n][0] for n in N}, {n: np.array(J[n][1], float) for n in N}, {k: np.array(v, float) for k, v in T.items()}
 BN, PAR, POS, TIP = build(); IX = {n: i for i, n in enumerate(BN)}
 def tail(n):
@@ -25,6 +27,7 @@ def tail(n):
 
 # ------------------------------------------------------------------ weights, by place on the resting body: every layer of
 # clothing at one place gets the same weights, so layers move together
+WIDE = max(0., PP['torso'][5][1]-15.4)               # broad trunk: the arm takes hold further out
 def segd(p, a, b):
     u = b-a; t = np.clip(((p-a)@u)/(u@u), 0, 1); return np.linalg.norm(p-a-t[:,None]*u, axis=1)
 def weights(P, part=''):
@@ -41,11 +44,11 @@ def weights(P, part=''):
         for S_, m in (('Left',L_),('Right',~L_)): W[m,IX[S_+'Shoulder']] = wS[m]
         W[:,:6] *= (1-wS)[:,None]
     if part != 'boot' and part not in ('head','eye','hair'):
-        dA = np.maximum(np.minimum(np.minimum(segd(q,SH,EL), segd(q,EL,WR)), segd(q,WR,WR+HD*12))-4.5, 0)+.05; dT = np.maximum(X-12.5, 0)
+        dA = np.maximum(np.minimum(np.minimum(segd(q,SH,EL), segd(q,EL,WR)), segd(q,WR,WR+HD*12))-4.5, 0)+.05; dT = np.maximum(X-12.5-WIDE-(5.5*ss_np(127.5, 121.5, y) if WIDE >= 1 else 0), 0)
         wA = ss_np(.18, .82, dT/(dT+dA))*(y > 60)
         if part in ('arm','watch'): wA[:] = 1
         if part == 'radio': wA[:] = 0
-        if part == 'vest': wA *= .40
+        if part == 'vest': wA *= .40*(1 if WIDE < 1 else ss_np(118, 131, y))
         W *= (1-wA)[:,None]
         d2 = nrm(nrm(EL-SH)+nrm(WR-EL)); e = ss_np(-5, 5, (q-EL)@d2); loc = (q-WR)@HM.T; h = ss_np(-3.0, 2.0, loc[:,0])
         if part == 'watch': h[:] = 0; e[:] = 1
@@ -67,7 +70,7 @@ def weights(P, part=''):
     if part in ('jeans','vest','tee','boot','trunk',''):
         y0 = 88.5+.38*np.clip(z, -13, 11); wL = ss_np(y0+8.5, y0-8.5, y)*(X < 26)
         if part == 'boot': wL[:] = 1
-        if part == 'vest': wL *= .95*ss_np(-13, 1, z)
+        if part == 'vest': wL *= ss_np(-13, 1, z)
         lr = ss_np(-2.2, 2.2, x) if part != 'boot' else L_*1.; kn = ss_np(57.5, 43.5, y+.25*z); ft = .30*ss_np(15, 4, y) if part != 'boot' else np.ones(len(P))
         W *= (1-wL)[:,None]
         for S_, s in (('Left',lr),('Right',1-lr)):
@@ -75,6 +78,9 @@ def weights(P, part=''):
             if part == 'boot':
                 t = ss_np(-2.2, 2.6, (q-POS['LeftToeBase'])@nrm(np.array([math.sin(.1),0,math.cos(.1)])))*ss_np(9, 6.5, y); W[:,IX[S_+'ToeBase']] += a*t; a = a*(1-t)
             W[:,IX[S_+'Foot']] += a
+        if part == 'vest':
+            for S_ in ('Left','Right'): m = W[:,IX[S_+'UpLeg']]*ss_np(-3, 4, z); W[:,IX[S_+'UpLeg']] -= m; W[:,IX[S_+'Vest']] += m
+            m = W[:,:6].sum(1)*ss_np(112, 102, y)*ss_np(-3, 4, z); t_ = W[:,:6].sum(1)+1e-9; W[:,:6] *= (1-m/t_)[:,None]; W[:,IX['VestWaist']] += m
     k = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, k, 0, 1); W[W < .012] = 0
     return W/W.sum(1, keepdims=True)
 
@@ -82,6 +88,9 @@ def follow(P, W, VP, VW, edge, deep=(.3, 2.8)):
     """points that lie under the vest take the weights of the vest above them; edge = distance of every vest point to its rim"""
     from scipy.spatial import cKDTree
     d, i = cKDTree(VP).query(P, k=4); w = 1/(d+.05); w /= w.sum(1, keepdims=True); near = ss_np(4.5, 2.5, d[:,0]); t = near*ss_np(deep[0], deep[1], (edge[i]*w).sum(1))
+    VW = VW.copy()
+    for S_ in ('Left','Right'): VW[:,IX[S_+'UpLeg']] += VW[:,IX[S_+'Vest']]; VW[:,IX[S_+'Vest']] = 0
+    VW[:,IX['Hips']] += VW[:,IX['VestWaist']]; VW[:,IX['VestWaist']] = 0
     N = (VW[i]*w[:,:,None]).sum(1); o = W*(1-t)[:,None]+N*t[:,None]; k = np.argsort(-o, 1)[:, 4:]; np.put_along_axis(o, k, 0, 1); return o/o.sum(1, keepdims=True), t
 # ------------------------------------------------------------------ moving
 def rx(d): c, s = math.cos(math.radians(d)), math.sin(math.radians(d)); return np.array([[1,0,0],[0,c,-s],[0,s,c]])      # + tips forward (up -> forward)
@@ -90,13 +99,13 @@ def rz(d): c, s = math.cos(math.radians(d)), math.sin(math.radians(d)); return n
 def frame(a, p):
     a = nrm(a); p = nrm(p-a*(p@a)); return np.stack([a, p, np.cross(a, p)], 1)
 class Pose:
-    def __init__(s, hip=(0,0,0)): s.R = {}; s.hip = np.array(hip, float)
+    def __init__(s, hip=(0,0,0)): s.R = {}; s.loc = {}; s.hip = np.array(hip, float)
     def fk(s):
         G, T = {}, {}
         for n in BN:
             p = PAR[n]; r = s.R.get(n, np.eye(3))
             if p is None: G[n] = r; T[n] = POS[n]+s.hip
-            else: G[n] = G[p]@r; T[n] = T[p]+G[p]@(POS[n]-POS[p])
+            else: G[n] = G[p]@r; T[n] = T[p]+G[p]@(POS[n]-POS[p]+s.loc.get(n, 0))
         return G, T
     def set(s, n, R): s.R[n] = R
     def two(s, a, b, tgt, pole, end=None, endG=None, soft=.9988):
@@ -142,13 +151,13 @@ def skin(P, W, pose):
     return o
 RELAX = rx(0)
 def relaxed(p, S_, flex=2, abd=5, elbow=14, curl=9):
-    p.arm(S_, flex, abd, elbow, twist=6, hand=turn_about([1,0,0], 0)@rz(5)); p.fingers(S_, (curl, curl*1.3, curl*.8), thumb=(0,6,8))
+    p.arm(S_, flex, abd+PP['armout'], elbow+PP['armout'], twist=6, hand=turn_about([1,0,0], 0)@rz(5)); p.fingers(S_, (curl, curl*1.3, curl*.8), thumb=(0,6,8))
 def foot(sg, pitch=0, yaw=0): return ry(yaw*sg)@rx(pitch)
 def plant(p, dx=0, z=(0,0), yaw=(2,4), knee=.14):
     for S_, sg, k in (('Left',1,0),('Right',-1,1)): p.leg(S_, POS[S_+'Foot']+np.array([dx*sg,0,z[k]]), foot(sg, 0, yaw[k]), knee)
 
 def idle(t):                       # 6 s, weight on the right leg, slow breath and a look round
-    a = 2*math.pi*t; p = Pose((-2.6-.7*math.sin(a), -1.1-.12*math.cos(2*a), .4)); br = math.sin(3*a)
+    a = 2*math.pi*t; p = Pose((-2.6-.7*math.sin(a), -.25-.08*math.cos(2*a), .4)); br = math.sin(3*a)
     p.set('Hips', rz(-2.6-.5*math.sin(a))@ry(3)); p.set('Spine', rz(1.6+.4*math.sin(a))@rx(-.5)); p.set('Spine1', rz(1.6)@rx(-.5-.5*br)); p.set('Spine2', rz(.9)@rx(1.5-.8*br)@ry(-2)); p.set('Neck', rx(2)@rz(-.8)); p.set('Head', rx(-1.5+.6*math.sin(2*a))@ry(5*math.sin(a+.6)+1.5*math.sin(2*a))@rz(-1.2))
     relaxed(p, 'Left', 3+.5*br, 4.4, 17); relaxed(p, 'Right', 1+.5*br, 8.6, 15, 14)
     for S_ in ('Left','Right'): p.R[S_+'Shoulder'] = p.R[S_+'Shoulder']@rz((.5*br-2.5)*(1 if S_ == 'Left' else -1))
@@ -170,7 +179,7 @@ def stride(p, t, c, x):
         # toes stay flat on the floor while the heel is up
         p.set(S_+'ToeBase', rx(max(-34, min(0, a*.85))) if a < 0 and u < .72 else rx(-4))
 def walk(t):
-    a = 2*math.pi*t; p = Pose((1.9*math.sin(a-.25), -3.3-1.9*math.cos(2*(a-.45)), 0)); yw = 5*math.cos(a)
+    a = 2*math.pi*t; p = Pose((1.9*math.sin(a-.25), -2.2-2.0*math.cos(2*(a-.17)), 0)); yw = 5*math.cos(a)
     p.set('Hips', ry(-yw)@rz(-2.2*math.sin(a-.2))@rx(2)); p.set('Spine', ry(yw*.6)@rz(1.4*math.sin(a-.2))@rx(.5)); p.set('Spine1', ry(yw*.7)@rx(.3)); p.set('Spine2', ry(yw*.6)@rz(.8*math.sin(a-.2))@rx(1)); p.set('Neck', ry(-yw*.5)); p.set('Head', ry(-yw*.4)@rx(-2.5+.7*math.cos(2*a)))
     for S_, s in (('Left',-1),('Right',1)):
         q = s*math.cos(a-.12); relaxed(p, S_, 1+19*q, 5.5, 20+10*max(q, -.6), 17)
@@ -179,8 +188,9 @@ def run(t):
     a = 2*math.pi*t; p = Pose((1.2*math.sin(a-.6), -6.2-3.4*math.cos(2*(a-1.06)), 0)); yw = 8*math.cos(a-.1)
     p.set('Hips', rx(7)@ry(-yw)@rz(-2.5*math.sin(a-.6))); p.set('Spine', ry(yw*.7)@rx(2)); p.set('Spine1', ry(yw*.8)@rx(1)); p.set('Spine2', ry(yw*.8)@rx(1)); p.set('Neck', ry(-yw*.7)@rx(-3)); p.set('Head', ry(-yw*.6)@rx(-6))
     for S_, s in (('Left',-1),('Right',1)):
-        q = s*math.cos(a-.2); p.arm(S_, 2+31*q, 7, 76+10*q, twist=24, hand=rz(4), sh=1); p.fingers(S_, (54,66,40), thumb=(20,34,30), close=34)
+        q = s*math.cos(a-.2); p.arm(S_, 2+31*q, 7+PP['armout'], 76+10*q, twist=24, hand=rz(4), sh=1); p.fingers(S_, (54,66,40), thumb=(20,34,30), close=34)
     stride(p, t, _r, 7.0); return p
+SEAT = [([0,103.,12.],[0,62.,14.]), ([0,87.,13.],[0,61.,27.])]          # waist and hem of the vest: place on the standing body -> place on the lap; filled in from the clothes by set_lap()
 def drive(t):                      # seated, hands on a wheel tilted back, small corrections
     a = 2*math.pi*t; st = 9*math.sin(a)+4*math.sin(2*a); p = Pose((0, -44.5+.25*math.sin(4*a), -2)); p.set('Hips', rx(-9)); p.set('Spine', rx(4)); p.set('Spine1', rx(5)); p.set('Spine2', rx(4)@ry(st*.12)); p.set('Neck', rx(3)); p.set('Head', rx(-4)@ry(4*math.sin(a-.5)))
     C = np.array([0, 85., 43.]); up = nrm(np.array([0,.80,.60])); 
@@ -189,9 +199,12 @@ def drive(t):                      # seated, hands on a wheel tilted back, small
         if sg < 0: F = F@np.diag([1,1,1.])
         p.R[S_+'Shoulder'] = ry(-6*sg); p.two(S_+'Arm', S_+'ForeArm', rim-d*8.2+nrm(np.cross(up, [1,0,0]))*2.2, np.array([.85*sg,-1,-.25]), S_+'Hand', F@r.T); p.fingers(S_, (38,48,30), thumb=(8,16,18), close=14)
     for S_, sg in (('Left',1),('Right',-1)): p.leg(S_, (12.5*sg, 9.6, 41 if sg > 0 else 44), foot(sg, -6, 6), .16)
+    G, T = p.fk()
+    for n, src, dst, tip in [('VestWaist', *SEAT[0], -40)]+[(S_+'Vest', [9.*sg, *SEAT[1][0][1:]], [9.3*sg, *SEAT[1][1][1:]], -84) for S_, sg in (('Left',1),('Right',-1))]:      # the front of the vest folds out onto the lap
+        a = PAR[n]; Rd = rx(tip); q = np.array(dst)-Rd@(np.array(src)-POS[n]); p.R[n] = G[a].T@Rd; p.loc[n] = G[a].T@(q-T[a])-(POS[n]-POS[a])
     return p
 def reachpose(k, tgt, press=0):
-    p = Pose((0, -.9-.9*k, 2.2*k)); p.set('Hips', ry(7*k)@rx(2*k)); p.set('Spine', rx(2.5*k)); p.set('Spine1', ry(5*k)@rx(1.5*k)); p.set('Spine2', ry(5*k)); p.set('Neck', ry(-6*k)@rx(4*k)); p.set('Head', ry(-7*k)@rx(5*k)); relaxed(p, 'Left', 2-5*k, 5.5, 15); relaxed(p, 'Right', 1, 4.8, 12); return p
+    p = Pose((0, -.4-1.0*k, 2.2*k)); p.set('Hips', ry(7*k)@rx(2*k)); p.set('Spine', rx(2.5*k)); p.set('Spine1', ry(5*k)@rx(1.5*k)); p.set('Spine2', ry(5*k)); p.set('Neck', ry(-6*k)@rx(4*k)); p.set('Head', ry(-7*k)@rx(5*k)); relaxed(p, 'Left', 2-5*k, 5.5, 15); relaxed(p, 'Right', 1, 4.8, 12); return p
 def push(t):                       # 2 s: arm comes up, finger presses, arm goes down again
     k = float(ss_np(.05,.38,t)*ss_np(.97,.62,t)); pr = float(ss_np(.40,.47,t)*ss_np(.58,.50,t)); p = reachpose(k, None); plant(p, 0, (2.5*1, -1.), (5, 4))
     if k > 0:
@@ -204,7 +217,7 @@ def push(t):                       # 2 s: arm comes up, finger presses, arm goes
         for j, (a0, a1) in enumerate(zip(cu, (-10,-18,-10))): p.R[f'RightHandIndex{j+1}'] = M_@turn_about(ax_, a0*(1-k)+a1*k)@M_
     return p
 def carry(t):                      # a box held against the front, 38 cm wide
-    b = math.sin(2*math.pi*t); p = Pose((0, -1.2, -.8)); p.set('Hips', rx(-2)); p.set('Spine', rx(-3)); p.set('Spine2', rx(1-.6*b)); p.set('Head', rx(5)); plant(p, .8, (2,-1), (6,6))
+    b = math.sin(2*math.pi*t); p = Pose((0, -.6, -.8)); p.set('Hips', rx(-2)); p.set('Spine', rx(-3)); p.set('Spine2', rx(1-.6*b)); p.set('Head', rx(5)); plant(p, .8, (2,-1), (6,6))
     for S_, sg in (('Left',1),('Right',-1)):
         d = nrm(np.array([-.10*sg,.10,1.])); F = frame(d, np.array([-.35*sg,1.,0])); r = frame(HD, HL) if sg > 0 else frame(HD*[-1,1,1], HL*[-1,1,1]); p.two(S_+'Arm', S_+'ForeArm', np.array([21.5*sg, 108+.3*b, 27.]), np.array([.55*sg,-1,-.5]), S_+'Hand', F@r.T); p.fingers(S_, (10,14,8), thumb=(0,4,4))
     return p
@@ -213,6 +226,12 @@ def reach(t):                      # test pose: both arms up and out
     for S_, sg, y, z in (('Left',1,185,28),('Right',-1,148,52)):
         d = nrm(np.array([0,.9,.5]) if sg > 0 else np.array([0,.1,1.])); F = frame(d, np.array([-1.*sg,.2,0])); r = frame(HD, HL) if sg > 0 else frame(HD*[-1,1,1], HL*[-1,1,1]); p.R[S_+'Shoulder'] = rz(14*sg if sg > 0 else -4); p.two(S_+'Arm', S_+'ForeArm', np.array([20.*sg,y,z]), np.array([.9*sg,-.5,-.2]), S_+'Hand', F@r.T); p.fingers(S_, 2)
     return p
+def set_lap(vest, nrim, jeans):
+    v = vest[:nrim]; w = weights(jeans, 'jeans'); q = skin(jeans, w, drive(0.)); X = np.abs(v[:,0]); fr = (v[:,2] > 4)&(np.abs(X-9) < 2.5)
+    top = lambda z: float(q[(np.abs(np.abs(q[:,0])-10.) < 5.5)&(np.abs(q[:,2]-z) < 3)&(q[:,1] > 50)][:,1].max())+1.2
+    y1 = float(v[fr][:,1].min()); z1 = float(v[fr&(v[:,1] < y1+2.5)][:,2].mean()); wv = weights(v, 'vest'); hz = skin(v, wv*0+np.eye(len(BN))[IX['Hips']], drive(0.)); c = (X < 9)&(v[:,2] > 4)
+    k = np.argmin(np.abs(hz[c][:,1]-top(15.)-1.)); yw, zw = float(v[c][k,1]), float(v[c&(np.abs(v[:,1]-v[c][k,1]) < 2)][:,2].mean()); zl = float(hz[c&(np.abs(v[:,1]-yw) < 2)][:,2].mean())
+    yk = min(yw, 103.); ln = yk-y1; SEAT[0] = ([0,yk,zw],[0,top(zl)+1.8,zl+(yw-yk)*.6]); ze = SEAT[0][1][2]+ln*.93; SEAT[1] = ([0,y1+.3,z1],[0,top(ze)+1.8,ze]); print('lap', SEAT, 'waist', yw)
 CLIPS = {'Idle': (idle, 6., True), 'Walk': (walk, WALK['T'], True), 'Run': (run, RUN['T'], True), 'Drive': (drive, 4., True), 'Push': (push, 2., False), 'Carry': (carry, 3., True)}
 if __name__ == '__main__':
     for n, (f, T, loop) in CLIPS.items():

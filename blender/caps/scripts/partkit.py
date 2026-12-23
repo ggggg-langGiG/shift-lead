@@ -9,7 +9,7 @@ ST, SD, RUB = 'StainlessSteel', 'StainlessSteelDark', 'BlackRubber'
 # painted / plastic parts: in the browser models they share one material coloured per point (one draw call); in the source each has its own.
 PAINT = {'BlackRubber': ('#23282e', 0, .7), 'BlackPaint': ('#17191c', .3, .6), 'YellowPaint': ('#f2c200', .1, .42), 'PaintedSteelGrey': ('#7c858e', .45, .5),
          'RedHandle': ('#e0261b', .1, .4), 'GreenButton': ('#1f9d55', .1, .4), 'AluminiumBrushed': ('#cdd2d7', .78, .28), 'PaintedSteelBlueGrey': ('#6c7782', .5, .4),
-         'ConveyorBeltRubber': ('#2a2f35', .1, .8), 'BinPlasticYellow': ('#f4c21b', 0, .55), 'CapPlasticWhite': ('#f4f6f7', 0, .45), 'CapPlasticShaded': ('#a9b0b6', 0, .7),
+         'ConveyorBeltRubber': ('#2a2f35', .1, .8), 'BinPlasticYellow': ('#f4c21b', 0, .55), 'CapPlasticWhite': ('#f4f6f7', 0, .45), 'CapPlasticShaded': ('#c3c9ce', 0, .8),
          'PaintedSteelLightBlue': ('#4aa8ff', .15, .5), 'BinPlasticRed': ('#c0392b', 0, .6), 'LabelWhite': ('#e9ecee', 0, .6), 'DarkSightGlass': ('#0f3a50', .2, .15)}
 PLAIN = {'WoodPallet': ('#a2783f', 0, .9), 'WoodPalletDark': ('#8d6735', 0, .9), 'Cardboard': ('#c9a16a', 0, .85), 'CardboardBrown': ('#b08850', 0, .85), 'CardboardEdge': ('#a9824c', 0, .9),
          'PackingTape': ('#d9b98a', 0, .4), 'TapeBlue': ('#2a6fd0', 0, .6), 'PrintBlack': ('#2b2622', 0, .8), 'PaperLabel': ('#f1f1ec', 0, .7), 'NailSteel': ('#8a8d90', .7, .45)}

@@ -262,7 +262,7 @@
     ]
    }
   ],
-  "notes": "The cap itself is the jug set's cap (white, origin its middle). Panel, stack light, status lamp, photo eyes and reflectors come from smallparts/. The game mirrors the machine (sx, fz = +-1) when a layout puts the walkway on the other side: mirror, or turn it half round when both flip."
+  "notes": "The cap itself is cap.glb (white, origin its middle, tab toward +z, clear of all three fingers). Panel, stack light, status lamp, photo eyes and reflectors come from smallparts/. The game mirrors the machine (sx, fz = +-1) when a layout puts the walkway on the other side: mirror, or turn it half round when both flip."
  },
  {
   "name": "decapper-closeup",
@@ -366,7 +366,7 @@
    0.0,
    -0.19
   ],
-  "triangles": 2146,
+  "triangles": 1770,
   "materials": [
    "MachinePaint"
   ],
@@ -546,7 +546,7 @@
    0.0,
    -1.432
   ],
-  "triangles": 4242,
+  "triangles": 4290,
   "materials": [
    "MachinePaint",
    "StainlessSteel",
@@ -644,7 +644,7 @@
    0.0,
    -0.777
   ],
-  "triangles": 4812,
+  "triangles": 8458,
   "materials": [
    "MachinePaint",
    "StainlessSteel",
@@ -810,6 +810,93 @@
   "placedBy": "default x 15, y 2.8, z -3.5; top meets the belt at y 5",
   "empties": [],
   "notes": "KIT: riser on the floor, belts end to end at y 5 (scale the last one along x to fit; the default run is 3.4 m), an end piece on each end, chute down to the capper."
+ },
+ {
+  "name": "cap",
+  "glb": "cap.glb",
+  "what": "The bottle cap: white push-on peel-off cap with a pull tab, detailed, hollow inside",
+  "gameSource": "scene.js capGeo",
+  "origin": "middle of the cap (.62 above a jug's foot)",
+  "size": [
+   0.11,
+   0.088,
+   0.119
+  ],
+  "boxMin": [
+   -0.055,
+   -0.058,
+   -0.056
+  ],
+  "triangles": 948,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Cap"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "jugs (already in the jug set), claws, the capper's chute, hands, close-ups",
+  "empties": [],
+  "notes": "Tab toward +z of the cap. On the capper's chute it hangs in the slot between the two runners (keep the tab pointing along the chute); in the decapper's claws it sits between two fingers."
+ },
+ {
+  "name": "cap-lo",
+  "glb": "cap-lo.glb",
+  "what": "The same cap for crowds: belts, flying and spilled caps",
+  "gameSource": "scene.js capGeo, machines.js pile and spill",
+  "origin": "middle of the cap",
+  "size": [
+   0.114,
+   0.088,
+   0.117
+  ],
+  "boxMin": [
+   -0.057,
+   -0.058,
+   -0.054
+  ],
+  "triangles": 104,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Cap_Lo"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "12 on the overhead conveyor (scale 1.6), up to 48 on the floor by the scrap bins and 6 flying (scale 1.4)",
+  "empties": [],
+  "notes": "Lay flat ones top down (turned half round about x): the tab then points up instead of into the belt or floor. Top up they need .0575 x scale of room below the middle."
+ },
+ {
+  "name": "cap-pulled",
+  "glb": "cap-pulled.glb",
+  "what": "The cap with its tab pulled up and the strip torn free, for close-ups",
+  "gameSource": "new",
+  "origin": "middle of the cap",
+  "size": [
+   0.11,
+   0.071,
+   0.139
+  ],
+  "boxMin": [
+   -0.055,
+   -0.034,
+   -0.056
+  ],
+  "triangles": 4626,
+  "materials": [
+   "MachinePaint"
+  ],
+  "objects": [
+   "Cap_Pulled"
+  ],
+  "movingParts": [],
+  "gameStates": "",
+  "placedBy": "anywhere a cap is taken off by hand",
+  "empties": [],
+  "notes": ""
  },
  {
   "name": "cap-pallet",

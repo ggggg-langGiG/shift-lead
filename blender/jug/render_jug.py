@@ -1,4 +1,4 @@
-# Pictures of the jug models, drawn from the GLBs themselves. Run: ../v/bin/python render_jug.py old-vs-new|states|lod
+# Pictures of the jug models, drawn from the GLBs themselves. Run: ../v/bin/python render_jug.py old-vs-new|states|lod|cap|bottom  (cap and bottom draw tiles into parts/; tiles.py puts them together)
 import bpy, math, os, sys
 from mathutils import Vector, Matrix
 D = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else f'{D}/parts/{WHAT}.png' if WHAT.startswith('lod') else f'{D}/{WHAT}.png'
@@ -32,10 +32,10 @@ M = dict(new=clear('n', (.22, .55, .90), .34, .9, both=True), newWater=clear('nw
          oldDirty=plain('od', '#7a5a2a', .6), blue=plain('cb', (.03, .16, .62), .35), white=plain('cw', '#f4f6f7', .45), stack=plain('s', '#2a72d6', .18), mud=plain('mud', (.11, .06, .018), .9))
 
 lib = {}
-def load(lod):
+def load(lod, path=None):
     if lod in lib: return
-    bpy.ops.object.select_all(action='DESELECT'); bpy.ops.import_scene.gltf(filepath=f'{D}/jug-{lod}.glb')
-    lib[lod] = {o.name.split('_')[1]: o for o in list(bpy.context.selected_objects) if o.type == 'MESH'}
+    bpy.ops.object.select_all(action='DESELECT'); bpy.ops.import_scene.gltf(filepath=path or f'{D}/jug-{lod}.glb')
+    lib[lod] = {o.name.split('_')[1].split('.')[0]: o for o in list(bpy.context.selected_objects) if o.type == 'MESH'}
     for o in lib[lod].values(): o.hide_render = True
 def spin(name, prof, seg, smooth=True):       # the game's own LatheGeometry shapes
     v = [(r * math.cos(2 * pi * k / seg), r * math.sin(2 * pi * k / seg), z) for r, z in prof for k in range(seg)]
@@ -68,7 +68,7 @@ def camera(loc, at, lens, shift=0):
     c = bpy.data.cameras.new('C'); c.lens = lens; o = bpy.data.objects.new('C', c); o.location = loc; sc.collection.objects.link(o); aim(o, at); sc.camera = o; return o
 def lights(k=1):
     light((1.6, -1.5, 1.9), (0, 0, .3), 26 * k, .5, 1.4); light((-1.9, -.9, 1.3), (0, 0, .3), 12 * k, 1.2); light((.2, 1.9, 1.7), (0, 0, .3), 16 * k, 1)
-def shoot(x, y, out=OUT, s=40):
+def shoot(x, y, out=OUT, s=32):
     r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = s; sc.cycles.use_denoising = True; sc.cycles.transparent_max_bounces = 24; r.threads_mode = 'FIXED'; r.threads = 3
     r.resolution_x, r.resolution_y = x, y; sc.view_settings.view_transform = 'Standard'; r.filepath = out; bpy.ops.render.render(write_still=True)
 lie = lambda yaw: Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Translation((0, 0, .16275)) @ Matrix.Rotation(-pi / 2, 4, 'X') @ Matrix.Translation((0, 0, -.3))
@@ -106,3 +106,43 @@ elif WHAT.startswith('lod'):                  # lod-near: all three the same siz
         put(a, 'new', (-.2, 0, 0), cap='white'); put(b, 'new', (.2, 0, 0), cap='white')
         el = .22; c = camera((0, -d * math.cos(el), .32 + d * math.sin(el)), (0, 0, .32), 30); c.data.sensor_fit = 'VERTICAL'; c.data.sensor_height = 24; c.data.angle_y = math.radians(55) * .5
         shoot(330, 330, s=48)
+if WHAT in ('cap', 'bottom'):                 # one setting after another, each cleared away again
+    import json
+    OLDJ = os.path.join(D, '..', 'jug-hi.glb'); load('hi'); load('lo')
+    if os.path.exists(OLDJ): load('prev', OLDJ)
+    sys.path.insert(0, D); W_ = int(sys.argv[3]) if len(sys.argv) > 3 else 330; S_ = int(sys.argv[4]) if len(sys.argv) > 4 else 32
+    from cap_shape import cap as shape
+    def capmesh(level, peel=False, mat='white'):
+        W, G, C = shape(level, True, peel); m = bpy.data.meshes.new('c'); m.from_pydata(W, [], G); m.update(); m.shade_smooth(); m.normals_split_custom_set(C); m.materials.append(M[mat]); return m
+    def add(me, X): o = bpy.data.objects.new('x', me); sc.collection.objects.link(o); o.matrix_world = X; return o
+    T, Rx, Rz = Matrix.Translation, lambda a: Matrix.Rotation(a, 4, 'X'), lambda a: Matrix.Rotation(a, 4, 'Z')
+    floor.materials[0] = plain('F2', (.20, .22, .25), .7) if WHAT == 'cap' else floor.materials[0]
+    def tile(name, build, loc, at, lens, h=1.):
+        if len(sys.argv) > 5 and name not in sys.argv[5].split(','): return
+        keep = set(bpy.data.objects); build(); camera(loc, at, lens); os.makedirs(D + '/parts', exist_ok=True); shoot(W_, int(W_ * h), f'{D}/parts/{WHAT}-{name}.png', S_)
+        for o in list(bpy.data.objects):
+            if o not in keep: bpy.data.objects.remove(o)
+if WHAT == 'cap':
+    bg.inputs[1].default_value = .35
+    def lit(): light((.30, -.12, .22), (0, 0, .05), .75, .10); light((-.35, -.35, .30), (0, 0, .05), .7, .3); light((0, .4, .35), (0, 0, .05), .5, .25)
+    up = .0578                                # standing on nothing: the tab reaches the floor
+    def one(me, X=Matrix()): return lambda: (lit(), add(me, T((0, 0, up)) @ X))
+    old = lib['prev']['Cap'].data if 'prev' in lib else None
+    if old: old.materials.clear(); old.materials.append(M['white']); tile('old', one(old, T((0, 0, -.024)) @ Rz(-pi / 2)), (.10, -.34, .20), (0, 0, .052), 62)
+    new = capmesh('src')
+    tile('new', one(new), (.10, -.34, .20), (0, 0, .052), 62)
+    tile('top', one(new), (0, -.045, .42), (0, -.004, .06), 66)
+    tile('side', one(new), (.24, -.30, .062), (0, 0, .05), 66)
+    tile('pulled', one(capmesh('src', True)), (.20, -.30, .15), (0, -.018, .056), 58)
+    def neck():
+        for q in list(sc.objects):
+            if q.type == 'LIGHT': bpy.data.objects.remove(q)
+        light((.45, -.3, .95), (0, 0, .6), 3, .2); light((-.5, -.5, .8), (0, 0, .6), 2.5, .4); light((0, .6, 1), (0, 0, .6), 2.5, .4); put('hi', 'new', cap=None, water='newWater'); add(new, T((0, 0, .62)))
+    tile('neck', neck, (.17, -.52, .74), (0, 0, .575), 62)
+    tile('levels', lambda: (lit(), [add(capmesh(l), T((x, 0, up))) for x, l in ((-.135, 'src'), (0, 'mid'), (.135, 'lo'))]), (.08, -.62, .30), (0, 0, .045), 62, .5)
+if WHAT == 'bottom':
+    laid = lambda yaw=0: Rz(yaw) @ T((0, 0, .16275)) @ Rx(-pi / 2) @ T((0, 0, -.3))      # lying, its bottom toward the camera
+    def b(lod, body, water=None, yaw=0, stand=False): return lambda: (light((1.1, -1.0, .75), (0, -.3, .16), 9, .3), light((-1.3, -.9, 1.1), (0, -.3, .16), 12, .7), light((0, 1.2, 1.4), (0, 0, .16), 16, .8), put(lod, body, (0, 0, 0), laid(yaw), cap='white', water=water))
+    for n, a in (('prev', ('prev', 'new')), ('empty', ('hi', 'new')), ('full', ('hi', 'new', 'newWater')), ('lo', ('lo', 'stack'))):
+        if a[0] not in lib: continue
+        tile(n + '-angle', b(*a, **{'yaw': .62}), (.0, -1.25, .42), (0, -.05, .155), 66); tile(n + '-straight', b(*a), (0, -1.45, .19), (0, -.3, .163), 88)

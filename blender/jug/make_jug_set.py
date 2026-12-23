@@ -1,10 +1,12 @@
 # 5-gallon returnable water jug: the high-detail source (.blend, UVs, for Unreal later) and the three browser
-# models made from the same outline: jug-hi / jug-mid / jug-lo (.glb).
+# models made from the same outline (cap: cap_shape.py, bottom: base_shape.py): jug-hi / jug-mid / jug-lo (.glb).
 # Run: ../v/bin/python make_jug_set.py        (writes next to this script; pictures: render_jug.py)
 # Sizes are the game's own (scene.js bGeo / capGeo): body .3255 m across, neck lip at .60 m, cap centre at .62 m
 # (cap .588 to .65), base centre on the floor at the origin. 1 unit = 1 m, Z up here, Y up in the GLBs.
-import bpy, math, os
-D = os.path.dirname(os.path.abspath(__file__))
+import bpy, math, os, sys
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
+from cap_shape import cap as cap_shape            # the one cap, shared with the caps folder
+from base_shape import base, floor                # the moulded bottom
 R = .16275                                    # body radius
 RIBS = (.13, .19, .29, .35)                   # four pressed-in ribs, in two pairs
 RIB_D, RIB_H = .011, .015                     # rib depth, half height
@@ -14,38 +16,31 @@ pi = math.pi
 # ---- outline pieces: lists of (radius, height); 'X' marks a hard crease at the point before it
 def groove(z, n, d=RIB_D, h=RIB_H, r=R):      # n points through one rounded rib (edges included)
     return [(r - d * (.5 + .5 * math.cos(pi * u)), z + h * u) for u in [-1 + 2 * k / (n - 1) for k in range(n)]]
-HEEL = [(.118, .006), (.126, .0015), (.134, 0), (.146, .0025), (.1565, .011), (.1615, .023), (R, .036)]
+HEEL = [(.134, 0), (.146, .0025), (.1565, .011), (.1615, .023), (R, .036)]
 DOME = [(R, .405), (.1618, .424), (.158, .441), (.1495, .4605), (.1365, .4775), (.1195, .4935), (.1, .507), (.0795, .519), (.0632, .5295), (.0535, .5395), (.049, .549)]
 NECK = [(.049, .553), (.0555, .5555), (.0567, .558), (.0567, .564), (.0555, .5665), (.0485, .5695), (.0478, .592), (.0465, .5985), (.0445, .6), (.0425, .5985), (.0412, .59), (.0412, .55)]
 
 def body_profile(lod):
     if lod == 'src':
-        return [(0, .015), (.05, .0135), (.095, .009)] + HEEL + [p for z in RIBS for p in groove(z, 7)] + DOME + NECK
+        return HEEL + [p for z in RIBS for p in groove(z, 7)] + DOME + NECK
     if lod == 'hi':
-        return [(0, .015), (.095, .009), (.122, .003), (.134, 0), (.153, .007), (R, .032)] \
+        return [(.134, 0), (.153, .007), (R, .032)] \
             + [p for z in RIBS for p in ((R, z - RIB_H), (R - .0083, z - RIB_H * .34), (R - .0083, z + RIB_H * .34), (R, z + RIB_H))] \
             + [DOME[k] for k in (0, 2, 3, 4, 5, 6, 7, 8, 10)] + [NECK[k] for k in (0, 2, 3, 5, 7, 8, 9, 11)]
     if lod == 'mid':                          # each pair of ribs is a W: edge, groove, peak, groove, edge
         w = lambda a, b: [(R, a - .014), (R - .010, a), 'X', (R, (a + b) / 2), (R - .010, b), 'X', (R, b + .014)]
-        return [(0, 0), (.142, 0), 'X', (R, .03)] + w(.13, .19) + w(.29, .35) + [DOME[k] for k in (0, 3)] + [DOME[6], DOME[9], (.0478, .6), 'X', (0, .6)]
-    return [(0, 0), (.155, 0), 'X', DOME[0], DOME[4], DOME[9], (.0478, .6)]          # lo: in racks, always capped
-
-def cap_profile(lod):                         # heights from the cap's own origin
-    if lod == 'src':
-        return [(.0492, -.0335), (.0545, -.0335), (.0555, -.0322), (.0555, -.0255), (.0542, -.0235), (.0535, .021), (.0528, .0258), (.0508, .0288), (.0480, .03), (.0435, .03), (.0415, .0293), (.0400, .0272), (.0380, .0265), (0, .0265)]
-    if lod == 'hi':
-        return [(.0492, -.0335), 'X', (.0555, -.0335), 'X', (.0555, -.0255), 'X', (.0537, -.0235), 'X', (.0532, .023), (.0485, .03), (.0425, .03), 'X', (.0400, .0267), 'X', (0, .0267)]
-    return [(.0555, -.032), (.0535, .03), 'X', (0, .03)]
+        return [(.138, 0), (.1535, .0075), (R, .034)] + w(.13, .19) + w(.29, .35) + [DOME[k] for k in (0, 3)] + [DOME[6], DOME[9], (.0478, .6), 'X', (0, .6)]
+    return [(.143, 0), (R, .024), DOME[0], DOME[4], DOME[9], (.0478, .6)]          # lo: in racks, always capped
 
 def water_profile(lod):                       # 4 mm inside the wall, up into the shoulder
     i = .004; r = R - i
     if lod in ('src', 'hi'):
         w = lambda a, b: [(r, a - .015), (r - RIB_D, a), (r, (a + b) / 2), (r - RIB_D, b), (r, b + .015)]   # V ribs, two to a pair
         ribs = [p for z in RIBS for p in groove(z, 5, r=r)] if lod == 'src' else w(.13, .19) + w(.29, .35)
-        return [(0, .019), (.095, .013), (.134, .005), (.151, .012), (r, .034)] + ribs + [(p[0] - i, p[1] - .002) for p in (DOME[0], DOME[2], DOME[3], DOME[4])] + [(.1055, .499), 'X', (0, .499)]
-    return [(0, .004), (.138, .004), 'X', (R - .012, .03), (R - .012, .405), (.1345, .4745), (.1055, .497), 'X', (0, .497)]
+        return [(0, .0462)] + [(q, floor(q) + .0042) for q in (.048, .070, .092, .110, .124)] + [(.134, .005), (.151, .012), (r, .034)] + ribs + [(p[0] - i, p[1] - .002) for p in (DOME[0], DOME[2], DOME[3], DOME[4])] + [(.1055, .499), 'X', (0, .499)]
+    return [(0, .0462), (.055, .0418), (.095, .0272), (.136, .005), (R - .012, .03), (R - .012, .405), (.1345, .4745), (.1055, .497), 'X', (0, .497)]
 
-def lathe(name, prof, seg, mat, fit=False):
+def lathe(name, prof, seg, mat, fit=False, bottom=None):
     """Spin the outline. Normals are set by hand (rounded unless creased), so every version shades alike."""
     pts, crease = [], set()
     for p in prof:
@@ -63,6 +58,7 @@ def lathe(name, prof, seg, mat, fit=False):
         if i in crease and abs(r - (R - .010)) > 1e-6: return b if side else a
         if i in crease: return b if side else a
         # a flat wall beside a rib, the heel or the shoulder keeps looking straight out: the bend stays in the rib
+        if z == 0: return (0, -1)             # it stands on this ring: the heel rolls round into the bottom
         if abs(r - R) < 1e-6: return (1, 0)
         n = (a[0] + b[0], a[1] + b[1]); l = math.hypot(*n) or 1; return (n[0] / l, n[1] / l)
     v, rings = [], []
@@ -108,6 +104,14 @@ def lathe(name, prof, seg, mat, fit=False):
                         ln.append((nr * math.cos(t), nr * math.sin(t), nz)); lu.append(uv(b, ii, kk))
         else:
             for k in range(seg): add(b, [(b, k, 1), (b, k + 1, 1), (b + 1, k + 1, 0), (b + 1, k, 0)])
+    if bottom:                                # the moulded bottom, sewn to the wall's lowest ring
+        W, G, C = base(bottom, [v[i] for i in rings[0]]); at = {tuple(round(c, 6) + 0. for c in v[i]): i for i in rings[0]}; ids = []
+        for p in W:
+            i = at.get(tuple(round(c, 6) + 0. for c in p))
+            if i is None: i = len(v); v.append(p)
+            ids.append(i)
+        for f in G: faces.append([ids[i] for i in f]); lu += [(.2 + .175 * W[i][0] / rmax, .2 - .175 * W[i][1] / rmax) for i in f]
+        ln += C
     m = bpy.data.meshes.new(name); m.from_pydata(v, [], faces); m.update()
     u = m.uv_layers.new(name='UVMap')
     for k, x in enumerate(lu): u.data[k].uv = x
@@ -132,11 +136,11 @@ def dirt(name, seg, rings, mat):
     v, f, uvs = [], [], []
     w = [rnd.uniform(-1, 1) for _ in range(6)]
     def h(t, q): return .016 + (.008 + .030 * (.5 + .5 * math.sin(t + .6)) + .006 * math.sin(3 * t + w[0] * 3) + .004 * math.sin(5 * t + w[1] * 3)) * q ** 5 + .0025 * math.sin(4 * t + 9 * q) * q
-    v.append((0, 0, h(0, 0))); uvs.append((.5, .5))
+    v.append((0, 0, floor(0) + .0014)); uvs.append((.5, .5))
     for j in range(1, rings + 1):
         q = j / rings
         for k in range(seg):
-            t = 2 * pi * k / seg; z = h(t, q)
+            t = 2 * pi * k / seg; z = max(h(t, q), floor(.1375 * q) + .0012 + .0012 * math.sin(5 * t + 7 * q))
             top = R - .0018 if z > .036 else .1375 + (R - .0018 - .1375) * max(0, min(1, (z - .004) / .032)) ** .5
             r = top * q; v.append((r * math.cos(t), r * math.sin(t), z)); uvs.append((.5 + .48 * q * math.cos(t), .5 + .48 * q * math.sin(t)))
     for k in range(seg): f.append((0, 1 + k, 1 + (k + 1) % seg))
@@ -149,31 +153,29 @@ def dirt(name, seg, rings, mat):
     for k in range(seg):
         t = 2 * pi * k / seg; v.append((.1375 * math.cos(t), .1375 * math.sin(t), .0045)); uvs.append((.5 + .5 * math.cos(t), .5 + .5 * math.sin(t)))
     for k in range(seg): n = (k + 1) % seg; f.append((base + k, base + n, out + n, out + k))
+    prev = base                               # and its underside, seen through the clear bottom
+    for q in (.8, .55, .3):
+        b = len(v)
+        for k in range(seg): t = 2 * pi * k / seg; r = .1375 * q; v.append((r * math.cos(t), r * math.sin(t), floor(r) + .0008)); uvs.append((.5 + .5 * q * math.cos(t), .5 + .5 * q * math.sin(t)))
+        for k in range(seg): n = (k + 1) % seg; f.append((prev + k, b + k, b + n, prev + n))
+        prev = b
+    f.append(tuple(prev + k for k in range(seg - 1, -1, -1)))
     m = bpy.data.meshes.new(name); m.from_pydata(v, [], f); m.update(); u = m.uv_layers.new(name='UVMap')
     for l in m.loops: u.data[l.index].uv = uvs[l.vertex_index]
     m.shade_smooth(); m.materials.append(mat); return bpy.data.objects.new(name, m)
 
-def tab(o, bevel):
-    """The pull tab on a snap cap's skirt, joined into the cap's own mesh."""
-    import bmesh
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
-    for x in bm.verts: x.co = (.0585 + x.co.x * .009, x.co.y * (.020 if x.co.x < 0 else .015), -.0300 + x.co.z * .0045)
-    if bevel: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.0009, segments=2, profile=.5, affect='EDGES')
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    uvl = bm.loops.layers.uv.new('UVMap'); n = len(bm.faces); c = math.ceil(math.sqrt(n))
-    for i, f in enumerate(bm.faces):          # a small tile for each face, in the free corner
-        a, b = i % c, i // c
-        for l, (s, t) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uvl].uv = (.82 + .17 * (a + .1 + .8 * s) / c, .1 + .17 * (b + .1 + .8 * t) / c)
-        f.smooth = False
-    m = bpy.data.meshes.new('t'); bm.to_mesh(m); bm.free(); m.materials.append(o.data.materials[0])
-    t = bpy.data.objects.new('t', m); sc.collection.objects.link(t); t.location = o.location; bpy.context.view_layer.update()
-    bpy.ops.object.select_all(action='DESELECT'); t.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
+def cap_object(name, level, mat, peel=False, inside=None):
+    W, G, C = cap_shape(level, inside, peel); m = bpy.data.meshes.new(name); m.from_pydata(W, [], G); m.update()
+    m.shade_smooth(); m.normals_split_custom_set(C); m.materials.append(mat); m.uv_layers.new(name='UVMap'); return bpy.data.objects.new(name, m)
+def unwrap(o):
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.004); bpy.ops.object.mode_set(mode='OBJECT')
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.unit_settings.system = 'METRIC'
 CLEAR = material('ClearPlasticBlue', (.22, .55, .90), .06, .34); CLEAR.use_backface_culling = False   # the far wall and its ribs show through
 WATER = material('WaterBlue', (.06, .30, .76), .06, .8)
-CAPM = material('CapPlasticWhite', '#f4f6f7', .45)      # Justin: all caps are white
+CAPM = material('CapPlasticWhite', '#f4f6f7', .45)      # all caps are white
 MUD = material('DriedDirt', (.11, .06, .018), .9)
 blue = material('CapPlasticBlue', (.03, .16, .62), .35); blue.use_fake_user = True       # not used, kept in the source
 film = material('ClearPlasticDirty', (.24, .175, .08), .45, .5); film.use_backface_culling = False; film.use_fake_user = True   # the wall of a dirty return
@@ -187,7 +189,7 @@ def draw_order(path):
     open(path, 'wb').write(b[:8] + struct.pack('<II', 20 + len(t) + len(rest), len(t)) + b[16:20] + t + rest)
 
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
-SEG = {'src': (48, 48, 32), 'hi': (28, 20, 20), 'mid': (12, 12, 12), 'lo': (10, 10, 0)}
+SEG = {'src': (48, 48, 32), 'hi': (28, 20, 20), 'mid': (12, 12, 12), 'lo': (12, 10, 0)}
 LABEL = {'src': 'Source', 'hi': 'LOD0', 'mid': 'LOD1', 'lo': 'LOD2'}
 for lod in ('src', 'hi', 'mid', 'lo'):
     b, c, w = SEG[lod]; fit = lod in ('mid', 'lo'); s = {'src': '', 'hi': '_hi', 'mid': '_mid', 'lo': '_lo'}[lod]
@@ -195,18 +197,22 @@ for lod in ('src', 'hi', 'mid', 'lo'):
     # (water and dirt first: three.js draws see-through things at the same distance in file order, so they land behind the wall)
     if w: objs.append(lathe('Jug_Water' + s, water_profile(lod), w, WATER, fit))
     if lod in ('src', 'hi'): objs.append(dirt('Jug_Dirt' + s, *((48, 8) if lod == 'src' else (28, 3)), MUD))
-    objs.append(lathe('Jug_Body' + s, body_profile(lod), b, CLEAR, fit))
-    cap = lathe('Jug_Cap' + s, cap_profile(lod), c, CAPM, fit); objs.append(cap)
+    objs.append(lathe('Jug_Body' + s, body_profile(lod), b, CLEAR, fit, bottom=lod))
+    cap = cap_object('Jug_Cap' + s, lod, CAPM); objs.append(cap)
     col = bpy.data.collections.new('Jug_' + LABEL[lod]); sc.collection.children.link(col)
     for o in objs: col.objects.link(o)
     cap.location = (0, 0, CAPY)
-    if lod in ('src', 'hi'): tab(cap, lod == 'src')
+    unwrap(cap)
+    if lod in ('src', 'hi'): unwrap(objs[1])   # (the dirt)
     if lod != 'src':
         bpy.ops.object.select_all(action='DESELECT')
         for o in objs: o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=f'{D}/jug-{lod}.glb', export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_animations=False, export_extras=False)
         draw_order(f'{D}/jug-{lod}.glb')
     print(lod, {o.name: tris(o) for o in objs}, 'total', sum(map(tris, objs)))
+col = bpy.data.collections.new('Jug_CapPeeled'); sc.collection.children.link(col)     # the cap with its tab pulled up, for close-ups
+o = cap_object('Jug_CapPeeled', 'src', CAPM, peel=True); col.objects.link(o); o.location = (0, 0, CAPY); unwrap(o)
+c = bpy.context.view_layer.layer_collection.children['Jug_CapPeeled']; c.hide_viewport = True; col.hide_render = True
 for lod in ('hi', 'mid', 'lo'):                # LODs are kept in the file, hidden: same spot as the source
     c = bpy.context.view_layer.layer_collection.children['Jug_' + LABEL[lod]]; c.hide_viewport = True; c.collection.hide_render = True
 bpy.context.preferences.filepaths.save_version = 0

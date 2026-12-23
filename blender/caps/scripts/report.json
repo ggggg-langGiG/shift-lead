@@ -48,7 +48,7 @@
  },
  {
   "piece": "scrap-cap-bin",
-  "tris": 2146,
+  "tris": 1770,
   "objects": 3,
   "calls": 3,
   "materials": [
@@ -92,7 +92,7 @@
  },
  {
   "piece": "capper",
-  "tris": 4242,
+  "tris": 4290,
   "objects": 2,
   "calls": 4,
   "materials": [
@@ -116,7 +116,7 @@
  },
  {
   "piece": "cap-hopper",
-  "tris": 4812,
+  "tris": 8458,
   "objects": 3,
   "calls": 6,
   "materials": [
@@ -222,6 +222,69 @@
     0.205,
     2.2,
     0.205
+   ]
+  ]
+ },
+ {
+  "piece": "cap",
+  "tris": 948,
+  "objects": 1,
+  "calls": 1,
+  "materials": [
+   "MachinePaint"
+  ],
+  "box": [
+   [
+    -0.055,
+    -0.058,
+    -0.056
+   ],
+   [
+    0.055,
+    0.03,
+    0.063
+   ]
+  ]
+ },
+ {
+  "piece": "cap-lo",
+  "tris": 104,
+  "objects": 1,
+  "calls": 1,
+  "materials": [
+   "MachinePaint"
+  ],
+  "box": [
+   [
+    -0.057,
+    -0.058,
+    -0.054
+   ],
+   [
+    0.057,
+    0.03,
+    0.063
+   ]
+  ]
+ },
+ {
+  "piece": "cap-pulled",
+  "tris": 4626,
+  "objects": 1,
+  "calls": 1,
+  "materials": [
+   "MachinePaint"
+  ],
+  "box": [
+   [
+    -0.055,
+    -0.034,
+    -0.056
+   ],
+   [
+    0.055,
+    0.037,
+    0.083
    ]
   ]
  },

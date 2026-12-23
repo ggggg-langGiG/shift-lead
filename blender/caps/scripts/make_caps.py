@@ -5,6 +5,7 @@
 # Built the way the game's own layout stands them: x, z = the station's own frame, belt along z. Mirror where the layout mirrors.
 from partkit import *
 import random, json
+from cap_shape import cap as cap_shape, finish as cap_weld     # THE cap: one shape, four detail levels
 pi = math.pi
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system = 'METRIC'
@@ -204,21 +205,32 @@ def scrap_cap_bin():
     obj('Casters')
     for x in (-.2, .2):
         for z in (-.13, .13): rod(.03, .022, BLK, x, .03, z, 'z', 12 if HI else 8); box(.03, .03, .034, GREY, x, .05, z, .004, skip='+y')
-    heap('CapHeap', (0, .06, 0), .24, .155, 26, 1.4, .07); fill_block('CapHeapFill', (0, .06, 0), .235, .15)
+    heap('CapHeap', (0, .06, 0), 1.4); fill_block('CapHeapFill', (0, .06, 0), .235, .15)
     return {'PLACE_CapLanding': (0, .55, 0)}
-def loose_cap(m, up, s=10):
-    with frame(m=m): lathe([(.055, -.03), (.0535, .026), (.05, .03), (0, .03)] if up else [(0, -.03), (.05, -.03), (.055, -.026), (.055, .03), (.050, .03), (.048, -.02), (0, -.02)], WHT, 0, 0, 0, s=s)
-def heap(name, at, a, c, n, sc_, bulge, seed=3):
-    """A heap of loose white caps, pivot at its base; raise it with the fill level."""
-    r = random.Random(seed); obj(name, at, True, local=True); done = []
-    for k in range(n):
-        for t in range(60):
-            u, w = r.uniform(-a + .07, a - .07), r.uniform(-c + .07, c - .07)
-            if all((u - p) ** 2 + (w - q) ** 2 > (.115 * (1 - t / 75)) ** 2 for p, q in done): break
-        done.append((u, w)); e = max(abs(u) / a, abs(w) / c); flat = r.random() < .72
-        y = .012 + (1 - e * e) * bulge + (0 if flat else .03) + k * .0008
-        R = Matrix.Rotation(r.uniform(0, 6.28), 4, 'Y') @ Matrix.Rotation(r.uniform(-.35, .35) if flat else pi / 2 + r.uniform(-.4, .4), 4, 'X')
-        loose_cap(Matrix.Translation((u, y, w)) @ R @ Matrix.Scale(sc_, 4), r.random() < .55, 12 if HI else 8)
+def draw_cap(level, inside=True, peel=False, m=Matrix.Identity(4)):
+    """The cap, middle at the origin, tab toward +z."""
+    W, G, C = cap_shape(level, inside, peel); key, vs, ns, fs, q = {}, [], [], [], 0
+    for f in G:
+        g = []
+        for i in f:
+            n = C[q]; q += 1; k = (i, tuple(round(c, 4) for c in n))
+            if k not in key: key[k] = len(vs); x, y, z = W[i]; vs.append((x, z, -y)); ns.append((n[0], n[2], -n[1]))
+            g.append(key[k])
+        fs.append(g)
+    with frame(m=m): emit(vs, ns, fs, WHT)
+def loose_cap(m, up, big=1.4):
+    """One cap in a heap: top up (its tab hanging, so it rides a little higher) or fallen on its top, hollow side and tab up."""
+    if up: m = m @ Matrix.Translation((0, .012, 0)) @ Matrix.Rotation(.16, 4, 'X')
+    else: m = m @ Matrix.Rotation(pi, 4, 'X')
+    draw_cap('mid' if HI else 'lo', True, m=m)
+def heap(name, at, sc_, seed=3):
+    """The top of a heap of loose white caps, pivot at its base; raise it with the fill level. Two loose layers, no two caps inside each other."""
+    r = random.Random(seed); obj(name, at, True, local=True)
+    L = [(x, .035, z, .22, k % 3 == 1) for k, (x, z) in enumerate((x, z) for x in (-.155, 0, .155) for z in (-.076, .076))]
+    L += [(-.095, .112, -.03, .30, True), (.07, .115, .035, .28, False), (.165, .108, -.05, .38, True), (-.02, .118, -.085, .9, True), (-.17, .108, .07, .8, False)]
+    for x, y, z, tilt, up in L:
+        R = Matrix.Rotation(r.uniform(0, 6.28), 4, 'Y') @ Matrix.Rotation(r.choice((-1, 1)) * r.uniform(.5, 1) * tilt, 4, 'X')
+        loose_cap(Matrix.Translation((x, y, z)) @ R @ Matrix.Scale(sc_, 4), up)
 def fill_block(name, at, a, c):
     """The buried caps: a plain block one metre high; scale its height to the fill level. Its top hides under the heap."""
     obj(name, at, True, local=True); loops([(-a, a, -c, c, 0), (-a, a, -c, c, 1)], '+y', (0, 0, 0), 'CapPlasticShaded', 0, cap=True)
@@ -284,7 +296,8 @@ def capper():
     A, Bp = V((0, 2.3, -.62)), V((0, 1.69, 0)); dv = Bp - A; L = dv.length; mid = (A + Bp) / 2; a = math.atan2(-dv.y, dv.z)
     obj('CapChute', mid)
     with frame(m=Matrix.Translation(mid) @ Matrix.Rotation(a, 4, 'X')):
-        box(.13, .01, L, ST, 0, -.043, 0, .002)
+        for s in (-1, 1): box(.046, .01, L, ST, s * .042, -.043, 0, .002)      # two runners: the pull tab hangs in the open slot between them
+        box(.13, .012, .03, SD, 0, -.074, -.3, .003); [box(.012, .036, .03, SD, s * .059, -.06, -.3, .002) for s in (-1, 1)]
         for s in (-1, 1): box(.012, .085, L, ST, s * .066, -.004, 0, .003); lathe([(.006, -L / 2 + .02), (.006, L / 2 - .05)], ST, s * .03, .052, 0, 'z', 6)     # hold-down rails over the caps
         for z in (-.28, .02, .3): box(.155, .012, .018, SD, 0, .062, z, .002); [box(.01, .06, .018, SD, s * .0745, .036, z, .002) for s in (-1, 1)]
         for s in (-1, 1): box(.01, .05, .07, ALU, s * .069, -.01, L / 2 + .012, .002)                   # spring jaws at the lip
@@ -339,12 +352,12 @@ def cap_hopper():
     # the caps: a full load; scale it with the level like the game does
     obj('CapFill', (0, Y0_, 0), True, local=True); h = 1.17; f = lambda y: a0 + y / 1.3 * (a1 - a0) - .016
     loops([(-f(0), f(0), -f(0), f(0), .004), (-f(h), f(h), -f(h), f(h), h)], '+y', (0, 0, 0), 'CapPlasticShaded', 0, cap=True)
-    r = random.Random(8); a = f(h) - .06; n = 8 if not HI else 9
+    r = random.Random(8); a = f(h) - .06; n = 8
     for i in range(n):
         for j in range(n):
             u, w = ((i + .5 + r.uniform(-.28, .28)) / n * 2 - 1) * a, ((j + .5 + r.uniform(-.28, .28)) / n * 2 - 1) * a; flat = r.random() < .75; e = max(abs(u), abs(w)) / a
             R = Matrix.Rotation(r.uniform(0, 6.28), 4, 'Y') @ Matrix.Rotation(r.uniform(-.4, .4) if flat else pi / 2 + r.uniform(-.4, .4), 4, 'X')
-            loose_cap(Matrix.Translation((u, h + .01 + .05 * (1 - e * e) + (0 if flat else .02), w)) @ R @ Matrix.Scale(1.5, 4), r.random() < .6, 10 if HI else 7)
+            loose_cap(Matrix.Translation((u, h + .01 + .05 * (1 - e * e) + (0 if flat else .02), w)) @ R @ Matrix.Scale(1.5, 4), r.random() < .55)
     return {'LIVE_StackLight': (.95, 3.3, .95), 'LIVE_NameTag': (0, 4.2, 0), 'PLACE_FeedRiser': (-.98, 0, .784)}
 
 # ---------- overhead cap conveyor: a kit (belt middle 5 m up) ----------
@@ -382,6 +395,20 @@ def cap_feed_chute():
     for y in (.09, 1.1, 2.0): box(.41, .045, .41, FRM, 0, y, 0, .008)
     for ry in (0, pi / 2, pi, -pi / 2):
         with frame(ry=ry): ring(-.1, .1, .3, .95, .025, .012, SD, '+z', (0, 0, .175), r=.03, n=2); quad([(-.078, .322, .179), (.078, .322, .179), (.078, .928, .179), (-.078, .928, .179)], (0, 0, 1), 'DarkSightGlass'); plate(-.12, .12, 1.2, 1.9, .008, FRM, '+z', (0, 0, .175), .004, .012, 2)
+
+# ---------- the cap itself ----------
+@model
+def cap():
+    """One loose cap with its hollow inside: hands, close-ups, claws, flying caps. Middle at the origin, tab toward +z."""
+    JOIN[0] = 'Cap'; obj('Cap'); draw_cap('src' if HI else 'hi')
+@model
+def cap_lo():
+    """The same cap for crowds: about a hundred triangles."""
+    JOIN[0] = 'Cap_Lo'; obj('Cap_Lo'); draw_cap('lo')
+@model
+def cap_pulled():
+    """The cap being taken off by hand: tab curled up, its strip torn free."""
+    JOIN[0] = 'Cap_Pulled'; obj('Cap_Pulled'); draw_cap('src', True, True)
 
 # ---------- pallet and boxes ----------
 @model

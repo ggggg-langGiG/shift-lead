@@ -2,7 +2,7 @@
 
 New versions of everything in the game, made in Blender. They are **not in the browser game yet**. They're here so the game can be built in Unreal Engine later, with every part ready.
 
-The ten cars are new too. The people are still being made; until they're here, the game's downloaded ones are the only ones.
+The ten cars are new too. So are the people: the shift lead, the crew character (blue or green vest) and the forklift driver.
 
 ## Where things are
 | folder | what's in it |
@@ -15,6 +15,7 @@ The ten cars are new too. The people are still being made; until they're here, t
 | [`smallparts`](smallparts) | motors, sensors, control panels, lights, the motor close-up |
 | [`vehicles`](vehicles) | forklifts (with the driver's cab) and the powered pallet jack |
 | [`cars-suv`](cars-suv) (the lead's) · [`coupe`](cars-coupe) · [`sport`](cars-sport) · [`offroad`](cars-offroad) · [`pickup`](cars-pickup) · [`sedan`](cars-sedan) · [`wagon`](cars-wagon) · [`minivan`](cars-minivan) · [`hatchback`](cars-hatchback) · [`compact`](cars-compact) | the ten cars, our own designs ([all on one picture](plan/photos/all-ten-cars.jpg)); where they park: [`plan/cars-in-the-lot.json`](plan/cars-in-the-lot.json) |
+| [`people`](people) | shift lead, crew character, forklift driver, each with a skeleton and motions: standing, walking, running, driving, pushing a button, carrying ([line-up](people/photos/all-people-line-up.jpg)) |
 | [`dock`](dock) | truck, trailer, dock doors, levelers, pallets |
 | [`baler`](baler) | baler and its close-up, bales, bins, cart |
 | [`plantprops`](plantprops) | extinguisher, step stand, hand jack, signs, posters, time clock, small things |

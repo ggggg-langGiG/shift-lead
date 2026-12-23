@@ -197,7 +197,7 @@ def hinge(x, y, z, ax='y', l=.11):
 
 # ---------- to Blender (z up: x, -z, y) and out ----------
 B = lambda p: (p[0], -p[2], p[1])
-MATS, REPORT = {}, []
+MATS, REPORT, HIDE = {}, [], set()                   # HIDE: parts that only show at times
 def material(name):
     if name in MATS: return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; m.use_backface_culling = name != 'WindowGlass'; nt = m.node_tree; p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); I = p.inputs
@@ -226,7 +226,9 @@ def finish(piece, empties={}, at=(0, 0, 0)):
     sc = bpy.context.scene; coll = bpy.data.collections.new(piece); sc.collection.children.link(coll)
     root = bpy.data.objects.new(piece, None); coll.objects.link(root); made, tris, used = {}, 0, set()
     for b in OBJ.values():
-        if not b.f: continue
+        if not b.f:
+            if getattr(b, 'group', False): o = bpy.data.objects.new(b.name, None); o.empty_display_size = .2; coll.objects.link(o); made[b.name] = o       # only carries other parts
+            continue
         off = V() if b.local else b.org
         me = bpy.data.meshes.new(b.name); me.from_pydata([B(p - off) for p in b.v], [], b.f)
         names = [(n if HI or n not in PAINT else 'MachinePaint') for n in b.m]; slots = sorted(set(names)); used |= set(slots)
@@ -250,11 +252,14 @@ def finish(piece, empties={}, at=(0, 0, 0)):
         if len(p) > 3: e.rotation_euler = (0, 0, p[3])
     P = [p for b in OBJ.values() for p in ([b.org + Matrix.Rotation(b.ry, 3, 'Y') @ q for q in b.v] if b.local else b.v)]
     size = [[round(f(p[k] for p in P), 3) for k in range(3)] for f in (min, max)]
-    REPORT.append(dict(piece=piece, tris=tris, objects=len(made), calls=sum(len(o.data.materials) for o in made.values()), materials=sorted(used), box=size)); print(REPORT[-1])
+    REPORT.append(dict(piece=piece, tris=tris, objects=len(made), calls=sum(len(o.data.materials) for o in made.values() if o.data), materials=sorted(used), box=size)); print(REPORT[-1])
+    if not HI:
+        for n in HIDE & set(made): made[n].scale = (0, 0, 0)       # shrunk to nothing in the browser file (glTF has no 'hidden')
     if HI:
-        for o in made.values():
+        for o in [o for o in made.values() if o.data]:
             bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; o.data.uv_layers.active_index = 0; o.data.uv_layers[0].active_render = True
             bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.002); bpy.ops.object.mode_set(mode='OBJECT')
+        for n in HIDE & set(made): made[n].hide_viewport = made[n].hide_render = True
         root.location = B(at)
     else:
         bpy.ops.object.select_all(action='DESELECT')

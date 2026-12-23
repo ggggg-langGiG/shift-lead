@@ -225,15 +225,19 @@ HEAPS = json.load(open(os.path.join(HERE, 'cap_heaps.json')))      # where tippe
 def torn_cap(m):
     """A cap that was pulled up the 45, for heaps: the approved tear with fewer sides."""
     k = CS.SEG['hi'], CS.TAB['hi']; CS.SEG['hi'], CS.TAB['hi'] = (22, k[1]) if HI else (13, (4, 2)); draw_cap('hi', True, True, m); CS.SEG['hi'], CS.TAB['hi'] = k
-def heap(name, at, caps, sc_, walls, torn=(), round_=0):
+def heap(name, at, caps, sc_, walls, torn=(), round_=0, parent=None, least=1, lid=None):
     """Loose caps, tipped in. Browser: only what can be seen from above is kept, and the light that gets down between the caps is painted in.
     walls: outline of the bin above the heap as (half x, half z, y) rings. round_: how many caps from the top get the rounder shape."""
-    obj(name, at, True, local=True); b = OBJ[CUR[0]]; start = len(b.f); order = sorted(range(len(caps)), key=lambda k: -caps[k][2])
+    obj(name, at, True, parent, local=True); b = OBJ[CUR[0]]; start = len(b.f); order = sorted(range(len(caps)), key=lambda k: -caps[k][2])
     for n, k in enumerate(order):
         x, y, z, *q = caps[k]; m = Matrix.Translation((x, z, -y)) @ (YUP @ Quaternion(q).to_matrix().to_4x4() @ YUP.inverted()) @ Matrix.Rotation(k * 2.4, 4, 'Y') @ Matrix.Scale(sc_, 4)
         def out(m):                                    # how close the tab comes to the walls: turn each cap so that it stays well inside
             p = m @ V((.10, .015, .05) if n in torn else (-.004, -.05, .062)); (a0, c0, y0), (a1, c1, y1) = walls[0], walls[-1]; t = (p.y - y0) / (y1 - y0); return max(abs(p.x) - a0 - (a1 - a0) * t, abs(p.z) - c0 - (c1 - c0) * t, -.03)
         m = min((m @ Matrix.Rotation(a * pi / 6, 4, 'Y') for a in range(12)), key=out)
+        if lid:                                        # whatever still sticks through a wall or over the top is nudged in (the simulation knew no tabs)
+            for _ in range(3):
+                Q = [m @ V((x, z, -y)) for x, y, z in LO_PTS]; w = lambda q: a0 + (a1 - a0) * (q.y - y0) / (y1 - y0) - .004; (a0, c0, y0), (a1, c1, y1) = walls[0], walls[-1]
+                d = V([max([0] + [-q[k] - w(q) for q in Q]) - max([0] + [q[k] - w(q) for q in Q]) if k != 1 else min(0, lid - max(q.y for q in Q)) for k in range(3)]); m = Matrix.Translation(d) @ m
         if n in torn: torn_cap(m)
         else: draw_cap('hi' if HI and round_ < 20 else 'mid' if HI or n < round_ else 'lo', True, m=m)
     if HI: return
@@ -249,7 +253,7 @@ def heap(name, at, caps, sc_, walls, torn=(), round_=0):
         P_ = [b.v[i] for i in f]; fn = (P_[1] - P_[0]).cross(P_[2] - P_[0]); c = sum(P_, V()) / len(P_)
         if fn.length < 1e-12: continue
         fn.normalize(); s = [open_(c * .45 + p * .55, fn) for p in P_] + [open_(c, fn)]
-        if any(s): keep.append(q)
+        if sum(map(len, s)) >= least: keep.append(q)
         a = sum(sum(d.dot(fn) for d in t) for t in s) / len(s) / (sum(d.y for d in D))       # share of the sky it sees
         for i in f: light.setdefault(i, []).append(a)
     for i, a in light.items(): k = .36 + .64 * min(1, sum(a) / len(a) * 2.2) ** .75; b.c[i] = tuple(k * t for t in b.c[i])
@@ -261,6 +265,7 @@ def heap(name, at, caps, sc_, walls, torn=(), round_=0):
             g_.append(used[i])
         new.f.append(g_); new.m.append(ms[q])
     print('heap', name, len(F), 'faces, seen', len(keep)); OBJ[CUR[0]] = new
+LO_PTS = cap_shape('mid', False)[0]
 YUP = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))        # z up -> y up
 def fill_block(name, at, a, c):
     """The buried caps: a plain block one metre high; scale its height to the fill level. Its top hides under the heap."""
@@ -381,10 +386,14 @@ def cap_hopper():
     obj('StackLightPole', (.95, 0, .95)); rod(.03, 3.3, ST, .95, 1.65, .95, s=10); lathe([(.09, 0), (.09, .012), (.04, .02), (.03, .05)], SD, .95, 0, .95, s=12)
     for y in (.6, 2.6): box(.4, .03, .03, SD, .79, y, .79, .004, Matrix.Rotation(-pi / 4, 3, 'Y'))
     # the caps: a full load; scale it with the level like the game does
-    # several layers deep, down in the funnel; full = about a third of the way down from the rim, a bit higher in the middle
+    # five heaps, one shown at a time: the same pile, full to just under the rim and then sinking down the funnel (CapFill carries them)
     f = lambda y: a0 + y / 1.3 * (a1 - a0) - .013
-    heap('CapFill', (0, Y0_, 0), HEAPS['hopper'], 1.5, [(f(0), f(0), 0), (f(1.33), f(1.33), 1.33)], round_=45)
-    loops([(-f(0), f(0), -f(0), f(0), .004), (-f(.42), f(.42), -f(.42), f(.42), .42)], '+y', (0, 0, 0), 'BlackRubber', 0, cap=True)       # nothing to see down there
+    obj('CapFill', (0, Y0_, 0), True, local=True); OBJ[CUR[0]].group = True
+    for k, low, near in (('100', .74, 18), ('75', .52, 14), ('50', .30, 12), ('25', .06, 8), ('10', .02, 4)):
+        L = [c for c in HEAPS['hopper'][k] if c[2] > low - .03]
+        heap('CapFill_' + k, (0, Y0_, 0), L, 1.5, [(f(0), f(0), 0), (f(1.33), f(1.33), 1.33)], round_=near, parent='CapFill', least=8, lid=1.318)
+        loops([(-f(0) * .9, f(0) * .9, -f(0) * .9, f(0) * .9, .002), (-f(low) * .97, f(low) * .97, -f(low) * .97, f(low) * .97, low)], '+y', (0, 0, 0), 'BlackRubber', 0, cap=True)       # dark below: nothing to see down there
+        if k != '100': HIDE.add('CapFill_' + k)
     return {'LIVE_StackLight': (.95, 3.3, .95), 'LIVE_NameTag': (0, 4.2, 0), 'PLACE_FeedRiser': (-.98, 0, .784)}
 
 # ---------- overhead cap conveyor: a kit (belt middle 5 m up) ----------

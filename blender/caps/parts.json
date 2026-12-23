@@ -644,21 +644,29 @@
    0.0,
    -0.777
   ],
-  "triangles": 12550,
+  "triangles": 21726,
   "materials": [
    "MachinePaint",
    "StainlessSteel",
    "StainlessSteelDark"
   ],
   "objects": [
-   "CapFill",
+   "CapFill_10",
+   "CapFill_25",
+   "CapFill_50",
+   "CapFill_75",
+   "CapFill_100",
    "Hopper_Body",
    "PickupTube"
   ],
   "movingParts": [
    {
     "object": "CapFill",
-    "moves": "level lv 0..1: s = .35 + .65*lv; scale (s, s, s) and move y by -.49*(1 - s), so it slides down along the sloping sides without squashing the caps. Full: s 1, y +0, caps' top at 2.9 to 3.0 m, about a third of the bin below the rim (3.28). Lowest: s .35, y -.32, caps' top at 1.97 m, just above the outlet. Hide at 0"
+    "moves": "carries the five heaps; leave it where it is"
+   },
+   {
+    "object": "CapFill_100, CapFill_75, CapFill_50, CapFill_25, CapFill_10",
+    "moves": "show ONE at a time, by the cap percentage p (R.caps, 0-100). See capLevels. 100 is a heap to 12 mm under the rim"
    }
   ],
   "gameStates": "Filled box by box from the cap pallet. Stack light: green 35 caps or more, amber below 35, red blinking at 0.",
@@ -689,7 +697,7 @@
     ]
    }
   ],
-  "notes": "The bin is open right down; the heap is about .55 m deep. In the browser file only the sides of the caps that show from above are there, with the shade between them painted in. PickupTube fits the default layout (feed riser at PLACE_FeedRiser); it is separate, so turn or hide it if the riser stands elsewhere."
+  "notes": "The bin is open and deep when low; full reaches the top. Per heap only the sides of the caps that show from above are in the browser file, with the shade between them painted in. PickupTube fits the default layout (feed riser at PLACE_FeedRiser); it is separate, so turn or hide it if the riser stands elsewhere."
  },
  {
   "name": "cap-feed-riser",

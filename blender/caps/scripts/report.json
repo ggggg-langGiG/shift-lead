@@ -116,9 +116,9 @@
  },
  {
   "piece": "cap-hopper",
-  "tris": 12550,
-  "objects": 3,
-  "calls": 6,
+  "tris": 21726,
+  "objects": 8,
+  "calls": 10,
   "materials": [
    "MachinePaint",
    "StainlessSteel",

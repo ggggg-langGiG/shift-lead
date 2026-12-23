@@ -1,0 +1,66 @@
+[
+ {
+  "name": "compact",
+  "glb": "compact.glb",
+  "source": "compact-source.blend",
+  "what": "small three-door economy car, faded red, parked in the lot",
+  "gameSource": "intro.js carsFit: the parked car named 'Compact'",
+  "origin": "on the ground, middle of the car, +y up, nose +z",
+  "size": [
+   1.896,
+   1.66,
+   3.278
+  ],
+  "triangles": {
+   "hi": 9398,
+   "mid": 2032,
+   "lo": 418
+  },
+  "materials": [
+   "CompactGlass (see-through)",
+   "CompactBody"
+  ],
+  "textures": "one 1024 set (colour, metal/rough, normal) + a 16x4 colour strip for the glass",
+  "movingParts": [
+   {
+    "object": "compact_<hi|mid|lo>_wheel_FL",
+    "moves": "rolls about its own x axis; front ones also steer about y",
+    "pivot": [
+     0.688,
+     0.268,
+     1.11
+    ]
+   },
+   {
+    "object": "compact_<hi|mid|lo>_wheel_FR",
+    "moves": "rolls about its own x axis; front ones also steer about y",
+    "pivot": [
+     -0.688,
+     0.268,
+     1.11
+    ]
+   },
+   {
+    "object": "compact_<hi|mid|lo>_wheel_RL",
+    "moves": "rolls about its own x axis; front ones also steer about y",
+    "pivot": [
+     0.688,
+     0.268,
+     -0.995
+    ]
+   },
+   {
+    "object": "compact_<hi|mid|lo>_wheel_RR",
+    "moves": "rolls about its own x axis; front ones also steer about y",
+    "pivot": [
+     -0.688,
+     0.268,
+     -0.995
+    ]
+   }
+  ],
+  "gameStates": "none (parked). The scuffed hubcap is the front left one",
+  "placedBy": "LOT.parked in intro.js",
+  "notes": "Show one of compact_hi / _mid / _lo at a time. +x is the driver side. In the .blend the driver door and its glass, handle and mirror are separate DoorL_* objects (both sides mirrored in one object). Plate, sticker and permit texts are made up. Side views share one picture, so left and right have the same dust."
+ }
+]

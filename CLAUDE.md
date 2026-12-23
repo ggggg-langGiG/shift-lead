@@ -599,11 +599,11 @@ Justin asked for a full audit and "just fix things, don't really change the game
 - **Layout changes mid-shift** keep every jug on its own stretch of the line (`lineCuts` / `lineRemap` / `lineFeed`, main.js). Anything that calls `sim()` directly must call `lineFeed(dt)` first when `R.stash` is set. If a station is added or reordered, update `lineCuts`.
 - **Menus:** both roles on every end card (`roles()`); speed goes back to 1x on load and New Game; saving is off in creator mode; shop prices fit; close-ups fit phones (`MGFIT` / `mgFit`).
 - **Removed:** the "Two rows" and "Snake" layouts (Justin). The layouts are Real line, Real line (wide) and Loop; an old save with a removed one loads as Real line.
-- **Cache tag** (`?v=18` now) is on every local css/js link in index.html: raise all of them together whenever files change.
+- **Cache tag** (`?v=19` now) is on every local css/js link in index.html: raise all of them together whenever files change.
 - **Headless tests:** drawing pages take 2-6 GB each here, so run logic with drawing off, one drawing browser at a time.
 
 ### Blender models (Dec 22 2026)
-- `blender/` holds new models of everything in the game except people and cars, made for a later Unreal Engine version (Justin's goal) and maybe this game. **None are in the game.** Start with `blender/README.md`; `blender/plan/` has the layout data and the full rules of the game.
+- `blender/` holds new models of everything in the game except people and cars, made for a later Unreal Engine version (Justin's goal) and maybe this game. **Only the woods are in the game** (last section, `js/woods.js`). Start with `blender/README.md`; `blender/plan/` has the layout data and the full rules of the game.
 
 ### Pines, washer spray, bucket (Dec 22 2026, waiting on Justin's play-test)
 - **All pines** (Justin: the bushy trees looked cheap, "make them all like the pines", different sizes; overrides the mixed forest above): `buildForest` `pine(x,z,h,w,c)` stacks 3 or 4 cones on a trunk; full pines, tall slim dark ones, young ones, little ones along the clearing's edge. No leafy trees, birches or bushes any more; the far tree-line picture is pines only.
@@ -614,3 +614,11 @@ Justin asked for a full audit and "just fix things, don't really change the game
 - Justin: one motor per roller section "so maintenance ... can just fix that belt", then "that's actually a lot of motors ... just do 1, 4, and 7", and the straight's motor "on the outside" because he couldn't reach it from inside the U. Replaces the 11 of Dec 21.
 - `RACK_MOTORS` is now `in0` (infeed leg + first turn), `s0` (the whole straight), `out0` (second turn + outfeed leg). `s0` hangs on the robots' side, midway between the two cells, so he walks up to it: no more reaching over the rollers (`MOT_OVER` is gone). The turn tables have no motor.
 - A dead motor stops its whole section, so the straight's stops both robots' racks: harder than before, but one thing to fix.
+
+### The modelled woods (Dec 23 2026, waiting on Justin's play-test)
+- Justin: "add the new woods". The Blender pines (7 shapes, plus 2 junipers), rocks, grass tufts, forest floor, lawn and far tree line replace the stacked cones. **`js/woods.js`** (after scene.js) loads and draws them; **`models/woods.glb.js`** (3.2 MB, 1.8 MB zipped) is packed from `blender/landscape/*.glb` by `python tools/make-woods.py` (no Blender needed; rerun it when those models change).
+- **Loading:** an `async` script, parsed one small job a frame (`WOODS.todo`), so nothing waits for it. The cones of `buildForest` show until it's in, and stay if it's missing or broken (`woodsFail`; a layout change that fails brings them back through `FOR.again`). `bootTick` keeps the black start cover up while a file that has already arrived is being set up (`woodsBusy`, still under `BOOT_MAX`), so the swap normally isn't seen.
+- **Placement stays in `buildForest`:** same seeded spots, heights and greens. Each trunk entry carries `h, w, c, kind`, and `FOR.ctx` hands over the trees plus `road` / `lotIn` / `outside`, so rocks, tufts and forest floor keep off the paving in every layout. Its random numbers must stay in the same order. With the woods in, it skips the cones and calls `woodsReplant`.
+- **Drawing:** near / mid / far model by each tree's distance from the camera (`WOODS_K`: under 28 m, under 65 m, beyond; `WOODS_HYS` 3 m so none flip back and forth). One instanced mesh per model, refilled in `woodsTick` (parts.js `drawMain`, just before the picture) only when a `WOODS_CELL` 24 m patch comes on or goes off screen or a tree changes model. No allocation per frame; the meshes are kept between layouts.
+- **Low graphics:** mid / far only and no tufts (`woodsLow`, from `gfxApply`).
+- **Tint:** the materials are `outM`, so `setDay` tints them; the third value of an `OUT.mats` entry (`WOODS_NIGHT`) keeps them a bit lighter at night so the woods aren't a black wall. Don't set `OUT.h=null` when they come in: that wipes the start screen's own sky.

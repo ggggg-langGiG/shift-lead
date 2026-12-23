@@ -99,7 +99,7 @@ const YD=1.2,HH=13; // HH: wall / roof height (raised from 10 m for the high-bay
  const gg=new T.PlaneGeometry(1800,1800,90,90),gp=gg.attributes.position,gc=new Float32Array(gp.count*3);
  for(let k=0;k<gp.count;k++){const n=lowNoise(gp.getX(k),gp.getY(k)),v=.86+.14*n;gc[k*3]=v*(1+.05*n);gc[k*3+1]=v;gc[k*3+2]=v*(1-.06*n)}
  gg.setAttribute('color',new T.BufferAttribute(gc,3));
- const grass=new T.Mesh(gg,outM('#b0d4a2',{map:grassTex,vertexColors:true}));grass.rotation.x=-Math.PI/2;grass.position.y=-.08-YD;scene.add(grass);
+ const grass=new T.Mesh(gg,outM('#b0d4a2',{map:grassTex,vertexColors:true}));grass.rotation.x=-Math.PI/2;grass.position.y=-.08-YD;scene.add(grass);OUT.lawn=grass; // (woods.js gives it a new picture)
  // (the paved yard, the truck road and the forest round the plant depend on where the dock wall is: buildForest)
  // hills on the horizon
  const hg=new T.SphereGeometry(1,48,16,0,Math.PI*2,0,Math.PI/2),hc=['#4f7a3a','#5b8443','#46703a','#6a8a4a','#557d45'];
@@ -118,7 +118,9 @@ const SKYC={topN:new T.Color('#03050d'),topD:new T.Color('#2b66c6'),horN:new T.C
  gnd:new T.Color('#2a3326'),tintN:new T.Color(.08,.09,.17),tintW:new T.Color(1,.7,.5),white:new T.Color(1,1,1),hemiN:new T.Color('#8796c4'),hemiD:new T.Color('#dfe8ff'),
  sunLo:new T.Color('#ffa04d'),sunHi:new T.Color('#fff6d8')};
 const sunEl=h=>h>=6&&h<=17.75?1.05*Math.sin(Math.PI*(h-6)/11.75):-Math.min(1,(h<6?6-h:h-17.75)*.5);
-const _top=new T.Color(),_hor=new T.Color(),_tint=new T.Color(),_c=new T.Color(),_v=new T.Vector3();
+const _top=new T.Color(),_hor=new T.Color(),_tint=new T.Color(),_c=new T.Color(),_v=new T.Vector3();let _night=0; // 0 by day .. 1 at night
+// an OUT.mats entry: [material, its daytime colour, how much lighter than the rest it is kept at night (optional, woods.js)]
+const outTint=e=>{e[0].color.copy(e[1]).multiply(_tint);if(e[2])e[0].color.multiplyScalar(1+e[2]*_night)};
 function setDay(h){
  if(OUT.h!==null&&Math.abs(h-OUT.h)<.01)return;OUT.h=h;
  const hc=h;h=((h%24)+24)%24; // hc: continuous clock (moon path); h: hour of the day
@@ -132,7 +134,7 @@ function setDay(h){
  col.needsUpdate=true;
  scene.background.copy(_hor);scene.fog.color.copy(_hor);
  _tint.copy(SKYC.tintN).lerp(SKYC.white,day).lerp(SKYC.tintW,warm*.55);
- for(const [m,c] of OUT.mats)m.color.copy(c).multiply(_tint);
+ _night=1-day;for(const e of OUT.mats)outTint(e);
  SKYFILL.value.copy(SKYC.hemiN).lerp(SKYC.hemiD,day).multiplyScalar(Math.PI*(.2+.14*day)); // sky fill: bluish at night, brighter by day (x PI: three's legacy light scale)
  // the sun comes up in the east at clock-in and goes down in the west by the end of the shift
  const az=Math.PI*(h-6)/11.75,el=Math.max(-.3,e);
@@ -172,7 +174,7 @@ function treeLineTex(){const W=1024,H=256,c=document.createElement('canvas');c.w
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.anisotropy=ANISO;return t}
 function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: wall line} of the warehouse's far dock wall (faces the other way), or null
  const H=HALL,fr=H.front,WB=WH&&WH.box,key=[H.x0,H.x1,H.z0,H.z1,alongX,sg,wl,fr?fr.x:0,fr?fr.z:0,...(WB?[WB.x0,WB.x1,WB.z0,WB.z1]:[]),...open,...(far?['f',far.wl,...far.open]:[])].map(v=>typeof v==='number'?v.toFixed(1):v).join();
- if(key===FOR.key)return;FOR.key=key;
+ if(key===FOR.key)return;FOR.key=key;FOR.again=()=>{FOR.key='';buildForest(open,alongX,sg,wl,far)};
  if(FOR.g){scene.remove(FOR.g);FOR.g.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();if(o.isMesh&&o.geometry&&!Object.values(FOR.m).includes(o.geometry))o.geometry.dispose()})} // (the patches' geometries are their own clones: disposed too)
  const Mt=forestMats(),g=FOR.g=new T.Group();g.position.y=-YD;scene.add(g);
  let sd=91;const r=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646},pick=a=>a[Math.floor(r()*a.length)],rr=(a,b)=>a+r()*(b-a);
@@ -216,13 +218,13 @@ function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: 
   const px=x+rr(-1.6,1.6),pz=z+rr(-1.6,1.6),d=outside(px,pz),edge=CLR+rr(-1.5,2.5);
   if(d<edge||road(px,pz,3)||lotIn(px,pz,3))continue;if(d>95&&r()<.3)continue;if(Math.hypot(px-mx,pz-mz)>OUTR)continue; // a round forest (the tree line ring sits at its edge)
   // all pines, in every size (Justin, Dec 22 2026: the round leafy trees looked cheap). 3 or 4 stacked cones each, wide or slim
-  const pine=(x,z,h,w,c)=>{const n=h>13?4:3,cl=h*rr(.1,.2);add(T_,x,h*.2,z,h*.02,h*.4,h*.02,pick(BARK));shade(x,z,h*w); // cl: where the branches start
+  const pine=(x,z,h,w,c,kind)=>{const n=h>13?4:3,cl=h*rr(.1,.2);add(T_,x,h*.2,z,h*.02,h*.4,h*.02,pick(BARK));Object.assign(T_[T_.length-1],{h,w,c,kind});shade(x,z,h*w); // cl: where the branches start
    for(let k=0;k<n;k++){const f=k/n,b=cl+(h-cl)*f*.86,ch=(h-cl)*(1-f*.86)*(k===n-1?1:.72),cr=h*w*(1-f*.78);add(CN,x+rr(-.01,.01)*h,b+ch/2,z+rr(-.01,.01)*h,cr,ch,cr*rr(.92,1.08),c)}};
-  if(d<edge+7&&r()<.45)pine(px+rr(-2,2),pz+rr(-2,2),rr(1.3,3.6),rr(.26,.34),pick(YOUNG)); // little ones along the edge of the clearing
+  if(d<edge+7&&r()<.45)pine(px+rr(-2,2),pz+rr(-2,2),rr(1.3,3.6),rr(.26,.34),pick(YOUNG),3); // little ones along the edge of the clearing
   const t=r(),big=d<edge+4?rr(.55,1):rr(.7,1.25);
-  if(t<.55)pine(px,pz,rr(9,18)*big,rr(.19,.26),pick(PINE));       // full pines
-  else if(t<.85)pine(px,pz,rr(14,24)*big,rr(.12,.16),pick(SPRU)); // tall slim dark ones
-  else pine(px,pz,rr(3.5,8),rr(.22,.3),pick(YOUNG))}              // young ones
+  if(t<.55)pine(px,pz,rr(9,18)*big,rr(.19,.26),pick(PINE),0);       // full pines
+  else if(t<.85)pine(px,pz,rr(14,24)*big,rr(.12,.16),pick(SPRU),1); // tall slim dark ones
+  else pine(px,pz,rr(3.5,8),rr(.22,.3),pick(YOUNG),2)}              // young ones
  // Frame rate (Dec 20 2026): the woods used to be 6 instanced meshes drawn whole every frame (~740 k triangles, even
  // from inside the hall looking at a machine). Now they're cut into square patches FOR_CELL m across, each patch its
  // own instanced mesh per part with a bounding sphere round all its trees, so three.js skips the patches that are off
@@ -243,8 +245,10 @@ function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: 
   const ctr=new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);let R=0;
   for(let k=0;k<S_.length;k+=4)R=Math.max(R,Math.hypot(S_[k]-ctr.x,S_[k+1]-ctr.y,S_[k+2]-ctr.z)+S_[k+3]);
   gg.boundingSphere=new T.Sphere(ctr,R*1.01);gg.boundingBox=null;im.frustumCulled=true;g.add(im);return im}; // culled by that sphere (r128's InstancedMesh turns culling off by default: turned back on)
+ // the cone trees: only until the modelled woods are in (woods.js), and if they don't load
+ FOR.old=WOODS.on?null:[];FOR.ctx={mx,mz,H:{x0:H.x0,x1:H.x1,z0:H.z0,z1:H.z1},WB:WB&&{x0:WB.x0,x1:WB.x1,z0:WB.z0,z1:WB.z1},fr,road,lotIn,outside,trees:T_};
  for(const e of cells.values()){
-  inst(e[0],Mt.cyl,Mt.bark);inst(e[4],Mt.cylF,Mt.bark);inst(e[1],Mt.cone,Mt.leaf);inst(e[5],Mt.coneF,Mt.leaf);
+  if(FOR.old)for(const o of[inst(e[0],Mt.cyl,Mt.bark),inst(e[4],Mt.cylF,Mt.bark),inst(e[1],Mt.cone,Mt.leaf),inst(e[5],Mt.coneF,Mt.leaf)])if(o)FOR.old.push(o);
   const sh=inst(e[3],Mt.flat,Mt.shadow);if(sh){sh.renderOrder=-1}} // (no colours: the shadow material is plain black)
  // the far tree line: a ring of treetop silhouettes just past the last trees, with gaps where the truck lanes run out
  for(const [RR,HT,U0] of[[OUTR+6,28,0],[OUTR+34,40,.37]]){const N=160,pos=[],uvs=[],idx=[];let q2=0; // two rings, the far one taller: the woods read as deep layers, not one flat band
@@ -254,6 +258,7 @@ function buildForest(open,alongX,sg,wl,far){ // far: {open: door positions, wl: 
    idx.push(q2,q2+2,q2+1,q2+1,q2+2,q2+3);q2+=4}
   if(pos.length){const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pos,3));gg.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));gg.setIndex(idx);
    const ringM=new T.Mesh(gg,Mt.ring);ringM.frustumCulled=false;g.add(ringM)}}
+ woodsReplant(); // the modelled trees, rocks and grass on the same spots (woods.js)
 }
 
 // ---------- the hall ----------

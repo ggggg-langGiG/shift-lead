@@ -28,7 +28,7 @@ function woodsLoad(){if(WOODS.todo.length){try{WOODS.todo.shift()()}catch(e){woo
 function woodsFail(e){WOODS.fail=true;WOODS.on=false;WOODS.todo=[];if(WOODS.g)scene.remove(WOODS.g);console.warn('Shift Lead: models/woods.glb did not load',e)}
 // the file's models as geometry + outdoor material (tinted by setDay like the rest of the outdoors)
 function woodsParts(root){const G={},M={},tex=[];
- const mt=m=>{if(M[m.name])return M[m.name];for(const t of[m.map,m.normalMap])if(t){t.anisotropy=ANISO;tex.push(t)}
+ const mt=m=>{if(M[m.name])return M[m.name];for(const t of[m.map,m.normalMap])if(t){t.anisotropy=m.alphaTest?2:ANISO;tex.push(t)} // (cut-out needles and blades: many layers over each other, so cheap filtering)
   if(m.name==='TreeLine'||m.name==='Grass')return M[m.name]=m; // only their pictures are used
   const o={map:m.map,alphaTest:m.alphaTest,side:m.side,vertexColors:m.vertexColors};if(m.normalMap)o.normalMap=m.normalMap;
   if(m.name==='ForestFloor')Object.assign(o,{vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
@@ -42,7 +42,7 @@ function woodsQueue(){const later=WOODS.todo.filter(f=>!f.plant),job=f=>{f.plant
 // swap: the cones go, the models, lawn and far tree line come in
 function woodsShow(){WOODS.on=true;WOODS.force=true;scene.add(WOODS.g);
  for(const o of FOR.old||[]){FOR.g.remove(o);o.dispose();o.geometry.dispose()}FOR.old=null;
- if(!WOODS.blob)WOODS.blob=canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,31);q.addColorStop(0,'#fff');q.addColorStop(.5,'#8c8c8c');q.addColorStop(1,'#000');g.fillStyle='#000';g.fillRect(0,0,64,64);g.fillStyle=q;g.fillRect(0,0,64,64)});
+ if(!WOODS.blob)WOODS.blob=canvasTex(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,31);q.addColorStop(0,'#fff');q.addColorStop(.5,'#d8d8d8');q.addColorStop(.78,'#707070');q.addColorStop(1,'#000');g.fillStyle='#000';g.fillRect(0,0,64,64);g.fillStyle=q;g.fillRect(0,0,64,64)});
  FOR.m.shadow.alphaMap=WOODS.blob; // the dark patch under each tree fades right out: on bare soil the old one's rim showed
  const lt=WOODS.M.Grass.map,m=OUT.lawn.material;lt.wrapS=lt.wrapT=T.RepeatWrapping;lt.repeat.set(450,450);m.map=lt; // a 4 m tile
  const e=OUT.mats.find(q=>q[0]===m);e[1].setRGB(.8,1,.64);outTint(e);
@@ -106,29 +106,30 @@ function woodsFloor(C){const gr=wGrid(6),A=new Map(),cx=Math.round(C.mx),cz=Math
 function woodsArrays(L){const N=L.length,cells=new Map(),c=new T.Color(),NK=WOODS_K.length,tot=new Int32Array(NK);
  for(const a of L){tot[a[0]]++;const id=(Math.floor(a[1]/WOODS_CELL)+500)*1000+Math.floor(a[3]/WOODS_CELL);let q=cells.get(id);if(!q)cells.set(id,q=[]);q.push(a)}
  const D=WOODS.D={N,M:new Float32Array(N*16),C:new Float32Array(N*3),B:new Float32Array(N*3),K:new Uint8Array(N),X:new Float32Array(N),Z:new Float32Array(N),l:new Uint8Array(N).fill(2),cells:[]};let i=0;
- for(const q of cells.values()){const e={a:i,b:0,s:new T.Sphere(),far:false,vis:false};let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=1;
+ for(const q of cells.values()){const e={a:i,b:0,s:new T.Sphere(),far:false,vis:false,d:0};let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=1;
   for(const a of q){const o=i*16,cs=Math.cos(a[4]),sn=Math.sin(a[4]),K=WOODS_K[a[0]],M=D.M,w=K[1]?K[1]*.3*a[5]:2*a[5];
    M[o]=cs*a[5];M[o+2]=-sn*a[5];M[o+5]=a[6];M[o+8]=sn*a[5];M[o+10]=cs*a[5];M[o+12]=a[1];M[o+13]=a[2];M[o+14]=a[3];M[o+15]=1;
    c.set(a[7]).multiplyScalar(a[9]);c.toArray(D.C,i*3);c.set(a[8]).multiplyScalar(a[9]);c.toArray(D.B,i*3);D.K[i]=a[0];D.X[i]=a[1];D.Z[i]=a[3];
    x0=Math.min(x0,a[1]-w);x1=Math.max(x1,a[1]+w);z0=Math.min(z0,a[3]-w);z1=Math.max(z1,a[3]+w);h=Math.max(h,(K[1]||1.5)*a[6]*1.05);i++}
   e.b=i;e.s.center.set((x0+x1)/2,-YD+h/2,(z0+z1)/2);e.s.radius=Math.hypot(x1-x0,h,z1-z0)/2;D.cells.push(e)}
- // the instanced meshes: kept between layouts, made again only if a kind now has more trees than fit
+ // the instanced meshes (drawn after the hall and near before far, so what's hidden costs little): kept between layouts, made again only if a kind now has more trees than fit
  const P=WOODS.P=WOODS.P||new Array(NK*3).fill(null);
  WOODS_K.forEach((K,k)=>['near','mid','far'].forEach((lv,l)=>{const parts=WOODS.G[K[0]+'_'+lv],old=P[k*3+l];if(!parts||(old&&old.cap>=tot[k])||!tot[k])return;
   if(old)for(const m of old.im){WOODS.g.remove(m);m.dispose()}
   const cap=Math.ceil(tot[k]*1.2)+8,dyn=n=>new T.InstancedBufferAttribute(new Float32Array(cap*n),n).setUsage(T.DynamicDrawUsage),p=P[k*3+l]={n:0,cap,m:dyn(16),c:dyn(3),b:null,im:[]};
-  for(const [g,mt] of parts){const im=new T.InstancedMesh(g,mt,1);im.instanceMatrix=p.m;im.instanceColor=mt===WOODS.M.Bark?(p.b=dyn(3)):p.c;im.count=0;im.visible=false;im.frustumCulled=false;im.matrixAutoUpdate=false;WOODS.g.add(im);p.im.push(im)}}))}
+  for(const [g,mt] of parts){const im=new T.InstancedMesh(g,mt,1);im.instanceMatrix=p.m;im.instanceColor=mt===WOODS.M.Bark?(p.b=dyn(3)):p.c;im.count=0;im.visible=false;im.frustumCulled=false;im.matrixAutoUpdate=false;im.renderOrder=.1*(l+1);WOODS.g.add(im);p.im.push(im)}}))}
 const _wPV=new T.Matrix4(),_wF=new T.Frustum(),wUp=(a,n)=>{a.updateRange.offset=0;a.updateRange.count=n*a.itemSize;a.needsUpdate=true};
 // right before the picture is drawn (parts.js drawMain)
 function woodsTick(){if(!WOODS.on){woodsLoad();return}
- const W=WOODS,D=W.D,c=cam.position,X=D.X,Z=D.Z,K=D.K,l=D.l,H2=WOODS_HYS;let dirty=W.force;
+ const W=WOODS,D=W.D,c=cam.position,X=D.X,Z=D.Z,K=D.K,l=D.l,cs=D.cells,H2=WOODS_HYS;let dirty=W.force;
  // the camera has moved: which model does each tree near it need?
  if(W.force||(c.x-W.cx)**2+(c.y-W.cy)**2+(c.z-W.cz)**2>WOODS_MOVE*WOODS_MOVE){W.cx=c.x;W.cy=c.y;W.cz=c.z;
-  for(let q=0;q<D.cells.length;q++){const e=D.cells[q],s=e.s,far=Math.hypot(c.x-s.center.x,c.z-s.center.z)-s.radius>145;if(far&&e.far&&!W.force)continue;e.far=far;
+  for(let q=0;q<D.cells.length;q++){const e=D.cells[q],s=e.s,dc=Math.hypot(c.x-s.center.x,c.z-s.center.z),far=dc-s.radius>145;e.d=dc;if(far&&e.far&&!W.force)continue;e.far=far;
    for(let i=e.a;i<e.b;i++){const k=WOODS_K[K[i]],d=Math.hypot(X[i]-c.x,Z[i]-c.z),o=l[i];let n;
     if(W.low)n=K[i]>=WK['grass-short']?3:d<k[4]+(o<2?H2:0)&&k[4]>k[3]?1:d<k[5]+(o<3?H2:0)?2:3;
     else n=d<k[3]+(o<1?H2:0)?0:d<k[4]+(o<2?H2:0)&&k[4]>k[3]?1:d<k[5]+(o<3?H2:0)?2:3;
-    if(n!==o){l[i]=n;if(e.vis)dirty=true}}}}
+    if(n!==o){l[i]=n;if(e.vis)dirty=true}}}
+  for(let a=1;a<cs.length;a++){const e=cs[a];let b=a-1;while(b>=0&&cs[b].d>e.d){cs[b+1]=cs[b];b--}cs[b+1]=e}} // nearest patches first (nearly sorted already: cheap)
  W.force=false;
  cam.updateMatrixWorld();_wPV.multiplyMatrices(cam.projectionMatrix,_wPV.copy(cam.matrixWorld).invert());_wF.setFromProjectionMatrix(_wPV);
  for(let q=0;q<D.cells.length;q++){const e=D.cells[q],v=_wF.intersectsSphere(e.s);if(v!==e.vis){e.vis=v;dirty=true}}

@@ -201,7 +201,7 @@
   ]
  },
  "reject-lane": {
-  "triangles": 2976,
+  "triangles": 3036,
   "drawCalls": 7,
   "materials": [
    "CabinetGlass",
@@ -210,7 +210,7 @@
    "StainlessSteelDark"
   ],
   "min": [
-   -0.61,
+   -0.625,
    0.0,
    -1.298
   ],

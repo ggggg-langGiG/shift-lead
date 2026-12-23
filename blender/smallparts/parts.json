@@ -560,7 +560,7 @@
   "empties": [
    "PLACE_PanelLamp"
   ],
-  "notes": "On the sx = -1 side move EStop_Button to x +.2 (its yellow base is in the source as its own part). LIVE_Screen has UV 0..1."
+  "notes": "E-stop on +x, as in the game on the leak tester and the filler. For a panel the other way round, move EStop_Button and its yellow base (its own part in the source) to x -.2 and the two small buttons to +x. LIVE_Screen has UV 0..1."
  },
  {
   "name": "control-box-robot",
@@ -675,7 +675,7 @@
   "empties": [
    "PLACE_PanelLamp"
   ],
-  "notes": "PLACE_PanelLamp goes on the downstream edge: mirror its x when fz = -1."
+  "notes": "PLACE_PanelLamp sits on the downstream edge as the sniffer stands in the game; mirror its x if the panel faces the other way."
  },
  {
   "name": "panel-decapper",

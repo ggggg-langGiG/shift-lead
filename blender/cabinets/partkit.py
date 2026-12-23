@@ -22,19 +22,19 @@ TEX = {'BacklitPanel': 'backlit-panel.png', 'GloveBoxFront': 'glove-box-front.pn
 
 class Buf:
     def __init__(s, name, org, parent=None): s.rot = None; s.name, s.org, s.parent, s.v, s.n, s.uv, s.c, s.f, s.m = name, V(org), parent, [], [], [], [], [], []
-class S: model = ''; empties = {}; inst = []
+class S: model = ''; empties = {}; yaw = {}; inst = []
 OBJ, CUR, XF = {}, [''], []
-def start(model): S.model = model; S.empties = {}; S.inst = []; OBJ.clear(); XF.clear(); obj(model)
+def start(model): S.model = model; S.empties = {}; S.yaw = {}; S.inst = []; OBJ.clear(); XF.clear(); obj(model)
 def obj(name, org=(0, 0, 0), keep=False, parent=None):
     """Start a part. Kept parts stay separate in the browser GLB (they move or change); the rest join <Model>_Body."""
     key = name if (HI or keep) else S.model + '_Body'
     if key not in OBJ: OBJ[key] = Buf(key, org if (HI or keep) else (0, 0, 0), parent)
     CUR[0] = key
 def copy_of(name, src, org, parent=None): S.inst.append((name, src, V(org), parent))   # another object sharing src's mesh
-def live(name, at):
-    """An empty: PLACE_ = another finished model goes here, LIVE_ = the game draws or reads something here."""
+def live(name, at, ry=0):
+    """An empty: PLACE_ = another finished model goes here, turned ry about y; LIVE_ = the game draws or reads something here."""
     shared = ('StackLight', 'TouchPanel', 'PanelLamp', 'PhotoEye', 'Reflector', 'ControlBox', 'StatusBox', 'EyePost', 'Fence', 'Stool', 'GloveBox', 'Cap_')
-    S.empties[('PLACE_' if name.startswith(shared) else 'LIVE_') + name] = at
+    S.empties[('PLACE_' if name.startswith(shared) else 'LIVE_') + name] = at; S.yaw[('PLACE_' if name.startswith(shared) else 'LIVE_') + name] = ry
 @contextmanager
 def moved(at=(0, 0, 0), axes=None, scale=1):
     """Build in a local frame: axes = where local x, y, z point."""
@@ -304,7 +304,7 @@ def finish(at=(0, 0, 0)):
         par = OBJ[n].parent; o.parent = objs[par] if par else root
         if par: o.location = V(B(OBJ[n].org)) - V(B(OBJ[par].org))
         o.data.calc_loop_triangles(); tris += len(o.data.loop_triangles)
-    for n, p in S.empties.items(): e = bpy.data.objects.new(n, None); e.empty_display_size = .1; e.location = B(p); e.parent = root if 'Cap_' not in n else objs['CapTray']; e.location = V(e.location) - (V() if 'Cap_' not in n else objs['CapTray'].location); coll.objects.link(e)
+    for n, p in S.empties.items(): e = bpy.data.objects.new(n, None); e.empty_display_size = .1; e.rotation_euler = (0, 0, S.yaw[n]); e.location = B(p); e.parent = root if 'Cap_' not in n else objs['CapTray']; e.location = V(e.location) - (V() if 'Cap_' not in n else objs['CapTray'].location); coll.objects.link(e)
     root.location = B(at)
     bad = {o.name for o in objs.values() for p in o.data.polygons if p.area < 1e-10}
     pts = [q - V(b.org) * 0 for b in OBJ.values() for q in b.v]; lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]

@@ -224,11 +224,11 @@
   "gameSource": "machines: mRej",
   "origin": "floor under the main belt; belt flow is local +x, lane runs to local +z",
   "size": [
-   1.18,
+   1.195,
    1.99,
    4.323
   ],
-  "triangles": 2976,
+  "triangles": 3036,
   "drawCalls": 7,
   "materials": [
    "CabinetGlass",
@@ -261,7 +261,7 @@
    "LIVE_KickPoint",
    "LIVE_CloseUpCamera"
   ],
-  "notes": "Lane floor starts at (0, 1.0, 0.45) and drops 0.14 m over 2.5 m; stopper face is at the game's LANE_STOP 2.505. Lane eye post spot is LANE_EYE 0.5. Rollers are separate objects in the .blend. PLACE_ empties: control box, panel lamp, photo eyes, reflectors, eye posts, stack light."
+  "notes": "Lane floor starts at (0, 1.0, 0.45) and drops 0.14 m over 2.5 m; stopper face is at the game's LANE_STOP 2.505. Lane eye post spot is LANE_EYE 0.5. Rollers are separate objects in the .blend. PLACE_ empties: control box, panel lamp, photo eyes, reflectors, eye posts, stack light, each already turned the right way. Post A carries the lane eye, post B only its reflector (leave the eye off the eye-post model there)."
  },
  {
   "name": "reject-tote",

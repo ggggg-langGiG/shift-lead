@@ -86,24 +86,54 @@
   "notes": "Origin on the floor under the belt middle at the upstream end, travel along +x; the next piece goes on SNAP_Out. It is the game curve (quadratic, starts 1.5 m before the corner), not a circle. Turns toward +z; for the other hand turn it round and run the chain backwards (symmetric). Corners with less room or other angles: bend Belt_Straight_1200 along the spline."
  },
  {
-  "name": "Belt_Joint",
+  "name": "Belt_SensorBracket",
   "glb": "belt-kit.glb",
-  "what": "Splice plates where two belt sections meet",
-  "gameSource": "new detail; sections: parts.js belts[]",
-  "origin": "Origin on the floor under the joint",
+  "what": "Steel brackets for a photo eye and its reflector on the belt frame",
+  "gameSource": "new detail; the eyes hung in the air in the game",
+  "origin": "Origin on the floor under the belt middle, eye on +z",
   "size": [
-   0.18,
-   0.15,
-   0.452
+   0.05,
+   0.192,
+   0.627
   ],
-  "triangles": 94,
-  "trianglesSource": 274,
+  "triangles": 108,
+  "trianglesSource": 372,
   "materials": [
    "StainlessSteel",
    "StainlessSteelDark"
   ],
   "objects": [
-   "BeltJoint_SplicePlates"
+   "BeltSensorBracket"
+  ],
+  "empties": [
+   "PLACE_PhotoEye_Belt_SensorBracket",
+   "PLACE_Reflector_Belt_SensorBracket"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "where an eye pair is not at a belt joint: decapper, sniffer kicker, reject belt",
+  "notes": "Origin on the floor under the belt middle, eye on +z. Same PLACE_ empties as Belt_Joint; both already turned to face each other."
+ },
+ {
+  "name": "Belt_Joint",
+  "glb": "belt-kit.glb",
+  "what": "Splice plates where two belt sections meet, with the photo eye and reflector brackets",
+  "gameSource": "new detail; sections: parts.js belts[]",
+  "origin": "Origin on the floor under the joint",
+  "size": [
+   0.18,
+   0.309,
+   0.627
+  ],
+  "triangles": 202,
+  "trianglesSource": 646,
+  "materials": [
+   "StainlessSteel",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "BeltJoint_SplicePlates",
+   "BeltJoint_SensorBrackets"
   ],
   "empties": [
    "PLACE_PhotoEye_Belt_Joint",
@@ -639,6 +669,34 @@
   "gameStates": [],
   "placedBy": "free",
   "notes": "Extra. Hangs on the post at x=0, closes on a post at x=1.0."
+ },
+ {
+  "name": "LightPole_2050",
+  "glb": "fence-kit.glb",
+  "what": "Pole for a robot cell stack light, .06 m thick, 2.05 m high",
+  "gameSource": "machines.js mRobot",
+  "origin": "Origin on the floor, pole middle",
+  "size": [
+   0.16,
+   2.05,
+   0.16
+  ],
+  "triangles": 188,
+  "trianglesSource": 369,
+  "materials": [
+   "PaintedSteelDarkGrey",
+   "StainlessSteelDark"
+  ],
+  "objects": [
+   "LightPole"
+  ],
+  "empties": [
+   "PLACE_StackLight_LightPole_2050"
+  ],
+  "movingParts": [],
+  "gameStates": [],
+  "placedBy": "both robot cells, by the fence: x + 3.08, z - 1.63 from the robot station",
+  "notes": "Origin on the floor, pole middle. The stack light (smallparts) stands on PLACE_StackLight."
  },
  {
   "name": "LightCurtainPost_1900",

@@ -41,9 +41,10 @@ Folders: `jug` `rack` `washer` (finished first) · `caps` `robots` `cabinets` `c
 ## 3. Belts and small machine parts
 | Object | Kind | Folder | Source |
 |---|---|---|---|
-| Bottle belts: straight, 1.5 m bend, joints, legs, ends | M | conveyors | parts.js buildBelts |
+| Bottle belts: straight, 1.5 m bend, joints, legs, ends, brackets for photo eyes | M | conveyors | parts.js buildBelts |
 | Belt motors, photo eyes, reflectors, eye posts, junction boxes, lockout switches | M | smallparts | parts.js |
 | Two yellow crossover stairs | M | conveyors | plant.js makeStairs |
+| Pole for each robot cell's stack light (`fence-kit`, LightPole_2050) | M | conveyors | machines.js mRobot |
 | Cable trays, machine guards | M | conveyors | parts.js |
 | Rack conveyor: roller sections, two turn tables, legs, bumpers, pusher frame | M | robots | scene.js buildRackLine |
 | Its 3 gear motors with mounts, one per long section | M | smallparts | scene.js, mg-motor.js |

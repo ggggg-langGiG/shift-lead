@@ -1,7 +1,7 @@
 """Builds the whole Real Line plant in Blender from the finished parts, by the layout files alone.
-   python assemble.py <blender folder> <out.blend> [--layout file] [--raw] [--no-trees] [--report file.json]
+   python assemble.py <blender folder> <out.blend> [--layout file] [--no-trees] [--report file.json]
 Blender's Python module (bpy) is needed. Every model is loaded once; all copies share its mesh.
---raw puts the small parts on the PLACE_ empties exactly as they are; without it the FIX table below is used first.
+Small parts go on the models' PLACE_ empties exactly as those stand.
 Game frame: metres, x right, y up, z toward the docks. Blender: (x, -z, y)."""
 import bpy,sys,os,json,math,re
 from mathutils import Matrix,Vector,Quaternion
@@ -11,7 +11,7 @@ def opt(n):
 def flag(n):
     if n in A:A.remove(n);return True
     return False
-LAY,REP=opt('--layout'),opt('--report');RAW,NOTREES=flag('--raw'),flag('--no-trees')
+LAY,REP=opt('--layout'),opt('--report');NOTREES=flag('--no-trees')
 ROOT,OUT=A[0],A[1]
 J=lambda p:json.load(open(os.path.join(ROOT,p)))
 L=json.load(open(LAY)) if LAY else J('plan/layout-real-line.json')
@@ -19,11 +19,6 @@ C=Matrix.Rotation(math.pi/2,4,'X');Ci=C.inverted()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 PI=math.pi
-# ---------------------------------------------------------------- corrections to other folders' empties: glb, empty -> [x,y,z], turn about y
-FIX={}
-FIXF=os.path.join(os.path.dirname(os.path.abspath(__file__)),'empty-fixes.json')
-if os.path.exists(FIXF) and not RAW:
-    for f in json.load(open(FIXF))['fixes']:FIX[f['glb'],f['empty']]=(f['pos'],f['rotY'])
 # ---------------------------------------------------------------- library
 LIB={};problems=[]
 lib=bpy.data.collections.new('LIBRARY')
@@ -98,10 +93,8 @@ def fillEmpties(rec):
         g=PANEL.get(rec['glb']) if nm=='PLACE_Panel' else next((v for k,v in RULES if re.match(k,nm)),'?')
         if g is None:continue
         if g=='?':problems.append(f"{rec['glb']}: no rule for {nm}");continue
-        f=FIX.get((rec['glb'],nm))
-        lw=M(*f[0],f[1]) if f else w
         s=1.3 if nm.endswith('1_3') else 1.1 if rec['glb']=='caps/cap-hopper' else 1.29 if 'DoseLamp' in nm else None
-        m=rec['m']@lw
+        m=rec['m']@w
         if s:m=m@Matrix.Diagonal((s,s,s,1))
         if near(g,m.translation):continue
         r=place(rec['group'],g,m,parent=rec,fill=not nm.endswith('EyePost_LaneB'))   # the reflector goes on post B, not a second eye

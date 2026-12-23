@@ -73,6 +73,7 @@ for o in D['out']:
     e = o['extra'] if 'extra' in o else None
     if not e or (o['par']['width'], o['par']['height']) != (e['w'], e['h']): continue
     nm = next(v for k, v in NAME.items() if e['lines'][0].startswith(k)); wt = dict(text=' / '.join(e['lines']), wall=e['flat'])
+    if nm == 'ForkliftsOnly': e['a'], e['d'] = -.36, 6.1             # the game hangs it across the catwalk's bracket; here: flat on the wall, between two brackets
     add('SignBoard_' + nm, e['a'], e['d'], e['y'], e['face'], [e['w'], e['h'], e['t']], **wt); add('SignText_' + safe(' '.join(e['lines'])), e['a'], e['d'], e['y'], e['face'])
     if not e['flat']:
         f = e['face']; right = [f[1], -f[0]]

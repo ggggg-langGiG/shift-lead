@@ -327,8 +327,8 @@ def _():
     obj('SideArm', (0, 1.62, 0)); box(.1, .14, .012, SD, 0, 1.62, .006, .003); screws(0, 1.62, .012, .035, .052, .007)
     tube([(0, 1.62, .01), (0, 1.62, .3)], .024, ST, 14); lathe([(.034, 0), (.034, .02), (.026, .026)], SD, 0, 1.62, .012, 'z', 14); box(.12, .12, .03, SD, 0, 1.62, .284, .006)
     f = cabinet(.56, .42, .07, 1.62, .295, glands=0); screen(.42, .3, 0, 1.66, f)
-    obj('Buttons', (0, 1.45, f)); button(.02, 1.455, f, 'GreenButton', .014); button(.09, 1.455, f, 'BlackPaint', .014)
-    estop(-.2, 1.45, f, .045)
+    obj('Buttons', (0, 1.45, f)); button(-.02, 1.455, f, 'GreenButton', .014); button(-.09, 1.455, f, 'BlackPaint', .014)
+    estop(.2, 1.45, f, .045)
 @asset('control-box-robot', 'ControlBoxRobot', PLACE_PanelLamp=(0, 1.62, .08))
 def _():
     post(1.3, .05); f = cabinet(.32, .42, .14, 1.45, -.07, 'PaintedSteelGrey'); screen(.24, .14, 0, 1.44, f, .012)
@@ -337,7 +337,7 @@ def _():
 def _():
     post(1.35, .05); f = cabinet(.2, .3, .14, 1.45, -.07, 'PaintedSteelGrey', glands=1)
     obj('Buttons', (0, 1.5, f)); button(-.04, 1.53, f, 'GreenButton', .015); button(.02, 1.53, f, 'RedHandle', .015); selector(-.01, 1.455, f); plate(-.07, .05, -.015, .015, .002, 'BlackPaint', '+z', (0, 1.385, f), .0005)
-@asset('panel-sniffer', 'PanelSniffer', PLACE_PanelLamp=(-.17, 1.66, .08))
+@asset('panel-sniffer', 'PanelSniffer', PLACE_PanelLamp=(.17, 1.66, .08))
 def _():
     obj('Post'); box(.06, 1.2, .06, ST, 0, .6, 0, .005, skip='-y'); box(.2, .012, .2, ST, 0, .006, 0, .003, skip='-y')
     for i in (-1, 1):

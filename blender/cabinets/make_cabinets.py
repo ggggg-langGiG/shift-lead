@@ -158,7 +158,7 @@ def slots(fill):
             obj(f'PipeSleeve_{nm}', (.35, 2.9, z), keep=True); lathe([(r + .07, 0), (r + .07, .02), (r + .025, .026), (r + .025, .085), (r + .004, .09)], ST, .35, 2.898, z, s=16)
             live(f'Pipe_{nm}', (.35, 2.98, z))
     obj('StackLightPole', (.9, 2.85, -2.65)); rod(.03, .15, RUB, .9, 2.925, -2.65, s=8, cap=True); flange(.06, .015, SD, .9, 2.858, -2.65, s=10)
-    live('TouchPanel', (-HW, 1.62, -2.15)); live('PanelLamp', (-1.48, 1.88, -2.15)); live('StackLight', (.9, 3.0, -2.65)); live('PhotoEye_InfeedFull', (xi + .24, 1.15, E - .18)); live('Reflector_InfeedFull', (xi - .22, 1.15, E - .18))
+    live('TouchPanel', (-HW, 0, -2.15), -math.pi / 2); live('PanelLamp', (-1.48, 1.88, -2.15)); live('StackLight', (.9, 3.0, -2.65)); live('PhotoEye_InfeedFull', (xi + .24, 1.15, E - .18), math.pi); live('Reflector_InfeedFull', (xi - .22, 1.15, E - .18))
     live('BottlesIn', (0, 1.02, -2.8)); live('BottlesOut', (0, 1.02, 2.8)); live('CloseUpCamera', (-2.6, 2.6, 0))
     for n in (0, 11): live(f'Slot_{n + 1:02d}', (0, 1.02, slotZ(n)))
 
@@ -196,7 +196,7 @@ def visual_window():
     obj('LampConduit')
     tube([(2.05, 1.78, -.44), (2.05, 2.3, -.44)], .014, SD, 6)
     obj('StackLightPole', (2.05, 2.62, -.55)); rod(.03, .14, RUB, 2.05, 2.69, -.55, s=8); flange(.06, .015, SD, 2.05, 2.628, -.55, s=10)
-    live('StackLight', (2.05, 2.75, -.55)); live('StatusBox', (2.05, 1.6, -.44)); live('PanelLamp', (2.05, 1.68, -.38)); live('InspectionPoint', (0, 1.02, 0)); live('CloseUpCamera', (0, 1.75, 1.9))
+    live('StackLight', (2.05, 2.75, -.55)); live('StatusBox', (2.05, 0, -.49)); live('PanelLamp', (2.05, 1.68, -.38)); live('InspectionPoint', (0, 1.02, 0)); live('CloseUpCamera', (0, 1.75, 1.9))
     for x, n in ((-2.45, 'Left'), (2.45, 'Right')): live(f'Fence_{n}_Start', (x, 0, .38)); live(f'Fence_{n}_End', (x, 0, 1.65))
     live('Stool', (1, 0, 1.2)); live('GloveBox', (2.36, 1.4, 1.0))
 
@@ -280,16 +280,18 @@ def reject_lane():
         for x in (-.22, .22):
             for y in (.05, .24):
                 with face('+z', (x, y, LL + .055)): bolt(0, 0, 0)
-    live('EyePost_LaneA', lane((-.33, .08, .5))); live('EyePost_LaneB', lane((.33, .08, .5))); live('PhotoEye_LaneBacksUp', lane((-.33, .22, .5))); live('Reflector_LaneBacksUp', lane((.33, .22, .5))); live('LaneFrame', (0, 1, .45)); live('LaneStop', lane((0, 0, 2.505)))
+    live('EyePost_LaneA', (-.33, .927, .954)); live('EyePost_LaneB', (.33, .927, .954)); live('PhotoEye_LaneBacksUp', lane((-.33, .22, .5))); live('Reflector_LaneBacksUp', lane((.33, .22, .5)), math.pi); live('LaneFrame', (0, 1, .45)); live('LaneStop', lane((0, 0, 2.505)))
     obj('LaneLegs')
     for z, h in ((.6, .91), (2.8, .79)):
         for x in (-.22, .22): box(.045, h, .045, ST, x, h / 2, z, .007, skip='-y +y'); box(.1, .012, .1, SD, x, .006, z, .003, skip='-y'); bolt(x + .035, .012, z, '+y', .01); bolt(x - .035, .012, z, '+y', .01)
         box(.42, .035, .03, ST, 0, .35, z, .006)
     for x in (-.22, .22): box(.025, .025, 2.2, ST, x, .35, 1.7, .005)
     obj('BeltEyeMounts')
-    for z in (-.33, .33): box(.02, .16, .02, SD, -.6, 1.02, z, .003)
+    for s, zu, top in ((-1, .334, 1.0745), (1, .305, 1.162)):                 # angles bolted to the belt frame: under the eye's foot plate, behind the reflector
+        box(.05, .04, .006, ST, -.6, .99, s * .218, .0015); box(.05, .006, zu - .212, ST, -.6, .973, s * (zu + .218) / 2, .0015); box(.05, top - .97, .006, ST, -.6, (top + .97) / 2, s * zu, .0015)
+    box(.05, .005, .03, ST, -.6, 1.0745, -.334, .0015)
     obj('StackLightPole', (.35, 1.19, -.95)); rod(.03, .8, RUB, .35, 1.59, -.95, s=8); flange(.06, .015, SD, .35, 1.198, -.95, s=10)
-    live('StackLight', (.35, 2.0, -.95)); live('ControlBox', (-.62, 0, .62)); live('PanelLamp', (-.62, 1.64, .62)); live('PhotoEye_Belt', (-.6, 1.12, -.3)); live('Reflector_Belt', (-.6, 1.12, .29)); live('KickPoint', (0, 1.02, 0)); live('CloseUpCamera', (-1.4, 2.4, 1.7))
+    live('StackLight', (.35, 2.0, -.95)); live('ControlBox', (-.62, 0, .62)); live('PanelLamp', (-.62, 1.64, .62)); live('PhotoEye_Belt', (-.6, 1.12, -.3), -math.pi / 2); live('Reflector_Belt', (-.6, 1.12, .29), math.pi / 2); live('KickPoint', (0, 1.02, 0)); live('CloseUpCamera', (-1.4, 2.4, 1.7))
 
 def reject_tote():
     """The big square REJECTS tote: ribbed plastic walls on a pallet base. Local z along the reject lane."""

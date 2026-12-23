@@ -54,6 +54,20 @@ def Belt_Bend_90():
     obj('GuideRails_Bend90'); rails(P, E, caps=False)
     for v in (.22, .78): t = V((2 * (1 - v) * 1.5, 2 * v * 1.5)); bracket((2 * (1 - v) * v * 1.5 + v * v * 1.5, v * v * 1.5), math.atan2(t.y, t.x))
     return {'SNAP_Out': (1.5, 0, 1.5, -math.pi / 2)}
+def eye_brackets(name, x=0, y=.99, z=.215):
+    """Steel angles that carry the photo eye (+z side) and its reflector (-z side); z, y = where they bolt to the side of the frame."""
+    obj(name)
+    for s, zu, top in ((1, .324, 1.0745), (-1, .285, 1.162)):                 # upright: under the eye's foot plate / behind the reflector
+        d = '+z' if s > 0 else '-z'; y0 = y - .02
+        box(.05, .04, .006, ST, x, y, s * (z + .003), .0015); box(.05, .006, zu - z + .003, ST, x, y0 + .003, s * (zu + .003 + z) / 2, .0015)
+        box(.05, top - y0, .006, ST, x, (top + y0) / 2, s * zu, .0015)
+        for dx in (-.015, .015): bolt(x + dx, y + .006, s * (z + .006), d, .006, .004)
+    box(.05, .005, .03, ST, x, 1.0745, .324, .0015)                                                                          # shelf the eye stands on
+@piece('belt-kit', .4)
+def Belt_SensorBracket():
+    """For an eye pair that is not at a belt joint (decapper, sniffer kicker, reject belt)."""
+    eye_brackets('BeltSensorBracket'); return EYES
+EYES = {'PLACE_PhotoEye': (0, 1.12, .29, math.pi / 2), 'PLACE_Reflector': (0, 1.12, -.27, -math.pi / 2)}                     # lens and reflector look at each other across the belt
 @piece('belt-kit', .4)
 def Belt_Joint():
     obj('BeltJoint_SplicePlates')
@@ -62,7 +76,7 @@ def Belt_Joint():
         for x in (-.065, .065):
             for y in (.91, .986): bolt(x, y, s * .219, d, .009, .007)
     box(.18, .008, .36, SD, 0, .857, 0, .003, skip='+y')
-    return {'PLACE_PhotoEye': (0, 1.12, .29), 'PLACE_Reflector': (0, 1.12, -.27)}
+    eye_brackets('BeltJoint_SensorBrackets', y=.950, z=.219); return EYES
 @piece('belt-kit', .4)
 def Belt_Legs():
     obj('BeltLegs')
@@ -162,6 +176,15 @@ def Fence_Gate_1000():
     for s in (-1, 1): tube([(.93, 1.0, s * .024), (.93, 1.0, s * .07), (.93, 1.11, s * .07), (.93, 1.11, s * .024)], .008, SD, 6, .02)
     obj('GateLock'); box(.04, .16, .05, 'RedHandle', 1.0, 1.35, .045, .006); box(.05, .06, .04, YP, .95, 1.35, .035, .005)
     return {'SNAP_NextPost': (1.0, 0, 0)}
+@piece('fence-kit', .5)
+def LightPole_2050():
+    """Pole of a robot cell's stack light: .06 thick, floor to 2.05 m, where the stack light's foot stands."""
+    obj('LightPole'); lathe([(.03, .008), (.03, 2.042)], DG, 0, 0, 0, s=20 if HI else 14)
+    lathe([(.03, 2.035), (.052, 2.036), (.052, 2.049), (.051, 2.05), (0, 2.05)], SD, 0, 0, 0, s=20 if HI else 14)
+    box(.16, .01, .16, DG, 0, .005, 0, .003, skip='-y'); lathe([(.045, .01), (.031, .03)], DG, 0, 0, 0, s=20 if HI else 14)
+    for x in (-.058, .058):
+        for z in (-.058, .058): bolt(x, .01, z, '+y', .010, .010)
+    return {'PLACE_StackLight': (0, 2.05, 0)}
 def curtain(tag, h):
     obj(f'CurtainPost_{tag}'); y0, y1 = .02, h + .02
     box(.18, .02, .18, YP, 0, .01, 0, .004, skip='-y')

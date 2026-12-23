@@ -178,14 +178,34 @@ for p in J('outside/layout.json')['pieces']:
     for k in range(rp['count']):
         go('outside','outside/'+p['piece'],*[p['pos'][i]+rp['step'][i]*k for i in(0,1,2)],p['ry'],p.get('scale'))
 LS=J('landscape/layout.json')
+TINTED=set()
+BARK=[sum(int(t[7][q:q+2],16)/255*t[8] for t in LS['trees'])/len(LS['trees']) for q in(1,3,5)]
+def tint(r,crown,k=1):      # every tree and tuft has its own shade: kept as the object's colour, which its material multiplies with. Trunks share one brown (a tree is one object)
+    for o in r['objs'] if r else []:
+        for m in o.data.materials:
+            if m.name in TINTED:continue
+            TINTED.add(m.name);nt=m.node_tree;b=next((n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'),None)
+            if not b:continue
+            i=b.inputs['Base Color'];x=nt.nodes.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';x.inputs[0].default_value=1
+            if i.links:nt.links.new(i.links[0].from_socket,x.inputs[6])
+            else:x.inputs[6].default_value=i.default_value
+            if m.name.startswith('Bark'):x.inputs[7].default_value=(*BARK,1)
+            else:nt.links.new(nt.nodes.new('ShaderNodeObjectInfo').outputs['Color'],x.inputs[7])
+            nt.links.new(x.outputs[2],i)
+        o.color=(*[min(1,int(crown[q:q+2],16)/255*k) for q in(1,3,5)],1)
 def land(kind,x,y,z,ry,s,lod='near',g='landscape/trees'):return place('landscape',g,M(x,y,z,ry,s),piece=kind+('_'+lod if lod else ''),fill=False)
-go('landscape','landscape/ground',0,LS['grassY'],0,piece='grass-field')
+G='landscape/ground'
+go('landscape',G,0,LS['grassY'],0,piece='grass-field')
 if not NOTREES:
-    for t in LS['trees']:land(t[0],*t[1:5],t[5],'mid' if math.hypot(t[1],t[3]+23)<70 else 'far')
-    for t in LS['bushes']:land(t[0],*t[1:5],list(t[5:8]),'mid')
-    for t in LS['hills']:land(t[0],*t[1:5],list(t[5:8]),'near','landscape/ground')
-    for t in LS['clouds']:land(t[0],*t[1:5],t[5],'near','landscape/ground')
-    for t in LS['treeLine']['pieces']:go('landscape','landscape/ground',*LS['treeLine']['position'],piece=t)
+    go('landscape',G,*LS['forestFloor']['position'],piece=LS['forestFloor']['piece'])
+    for k,x,y,z,ry,sc,crown,bark,bright,w in LS['trees']:
+        d=math.hypot(max(0,abs(x-24)-57),max(0,abs(z-3)-27))          # how far from the building
+        tint(land(k,x,y,z,ry,[sc*w,sc,sc*w],'near' if d<60 else 'mid' if d<90 else 'far'),crown,bright)
+    for k,x,y,z,ry,sx,sy,sz,crown,bright in LS['bushes']:tint(land(k,x,y,z,ry,[sx,sy,sz]),crown,bright)
+    for k,x,y,z,ry,sc,c in LS['suggested']:tint(land(k,x,y,z,ry,sc,'near',G),c)
+    for k,x,y,z,ry,sx,sy,sz,c in LS['hills']:tint(land(k,x,y,z,ry,[sx,sy,sz],'near',G),c)
+    for t in LS['clouds']:land(t[0],*t[1:5],t[5],'near',G)
+    for t in LS['treeLine']['pieces']:go('landscape',G,*LS['treeLine']['position'],piece=t)
 # ================================================================ life: jugs and racks
 def belt(s):
     for q in L['belt']['segments']:

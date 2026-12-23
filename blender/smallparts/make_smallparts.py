@@ -203,6 +203,10 @@ def guard_bolt(x, y, z):
         emit([(x + a * r, y + b * r, z + .006), (x + c * r, y + d * r, z + .006), (x + c * r, y + d * r, z + .03), (x + a * r, y + b * r, z + .03)], [n] * 4, [[0, 1, 2, 3]], ST)
         emit([(x + a * r, y + b * r, z + .03), (x + c * r, y + d * r, z + .03), (x + c * r2, y + d * r2, z + .035), (x + a * r2, y + b * r2, z + .035)], [(n[0] * .5, n[1] * .5, 1)] * 4, [[0, 1, 2, 3]], ST)
     emit([(x + a * r2, y + b * r2, z + .035) for a, b in q], [(0, 0, 1)] * 6, [[0, 1, 2, 3, 4, 5]], ST)
+def find_cap():                                        # THE cap (caps/scripts/cap_shape.py): one shape for every cap in the plant
+    for q in ('../caps/scripts', '../../caps/out/scripts'):
+        if os.path.exists(os.path.join(HERE, q, 'cap_shape.py')): sys.path.insert(0, os.path.join(HERE, q)); break
+    import cap_shape; return cap_shape.cap
 @asset('motor-closeup', 'MotorCloseup', **{f'PLACE_BoltTray_{k + 1}': (1.12 + k * .13, -.47, .12) for k in range(4)}, PLACE_CoverAside=(-.5, -.9, .75), PLACE_DebrisInDrive=(.32, .4, .1))
 def _():
     G, GD = 'PaintedSteelGrey', 'PaintedSteelDarkGrey'
@@ -287,8 +291,15 @@ def _():
     for k, (x, y) in enumerate(BOLTS): obj(f'GuardBolt_{k + 1}', (x, y, z), True); guard_bolt(x, y, z)
     # the jams: a cap or a crumple of shrink wrap caught in the drive
     p = V((DB.x - .13, DB.y - .12, .1)); XF[0] = Matrix.Translation(p) @ (Matrix.Rotation(.5, 4, 'X') @ Matrix.Rotation(.3, 4, 'Y'))
-    obj('Debris_Cap', (0, 0, 0), True); lathe([(.05, -.03), (.055, -.03), (.055, .024), (.051, .03), (0, .031)], 'WhitePlastic', 0, 0, 0, s=24); lathe([(0, .02), (.048, .02), (.05, -.03)][::-1], 'WhitePlastic', 0, 0, 0, s=24, rot=None)
-    for k in range(24 if HI else 16): a = 2 * math.pi * k / (24 if HI else 16); box(.003, .046, .004, 'WhitePlastic', .0555 * math.cos(a), -.004, .0555 * math.sin(a), 0, Matrix.Rotation(-a, 3, 'Y'))
+    obj('Debris_Cap', (0, 0, 0), True); W_, F_, C_ = find_cap()('src' if HI else 'hi', True); q = 0; key, vs_, ns_, fs_ = {}, [], [], []
+    for f in F_:                                       # the plant's own bottle cap, its pull tab toward the front
+        g = []
+        for i in f:
+            n_ = C_[q]; q += 1; k = (i, tuple(round(c, 3) for c in n_))
+            if k not in key: key[k] = len(vs_); vs_.append((W_[i][0], W_[i][2], -W_[i][1])); ns_.append((n_[0], n_[2], -n_[1]))
+            g.append(key[k])
+        fs_.append(g)
+    emit(vs_, ns_, fs_, 'WhitePlastic')
     XF[0] = Matrix.Translation(p); obj('Debris_ShrinkWrap', (0, 0, 0), True); import bmesh; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3 if HI else 2, radius=.08); rnd = random.Random(4)
     for v in bm.verts: k = rnd.uniform(.72, 1.25); v.co = V((v.co.x * 1.4 * k, v.co.y * .7 * k, v.co.z * .9 * k))
     bm.normal_update()

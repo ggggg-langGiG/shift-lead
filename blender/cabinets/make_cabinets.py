@@ -377,7 +377,7 @@ def closeup_reject():
     box(w, t, d, CB, 0, t / 2, .6, .002)
     for s in (-1, 1): box(w, h, t, CB, 0, h / 2, .6 + s * (d / 2 - t / 2), .002); box(t, h, d - 2 * t, CB, s * (w / 2 - t / 2), h / 2, .6, .002)
     for s in (-1, 1): box(w, .01, .07, CB, 0, h - .02, .6 + s * (d / 2 + .028), .002, Matrix.Rotation(s * .7, 3, 'X'))
-    for n in range(6): live(f'Cap_{n + 1}', (-.15 + (n % 3) * .15, .09, .53 + (n // 3) * .14), (n % 3 - 1) * .3)
+    for n in range(6): live(f'Cap_{n + 1}', (-.15 + (n % 3) * .15, .035, .53 + (n // 3) * .14), (n % 3 - 1) * .3)
 
 def pipe_run(a, b, r, liquid, name, caps=True):
     a, b = V(a), V(b); d = b - a; q = V((0, 1, 0)).rotation_difference(d).to_matrix(); L = d.length

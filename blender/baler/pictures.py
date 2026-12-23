@@ -36,6 +36,11 @@ def old_floor():
     bx(.18, .48, .24, M('#7c858e', .5, .45), -1.02, 1.45, .32); cy(.015, 1.4, M('#a9afb4', .42, .7), -1.02, 2.39, .32, n=6)
     for i in range(3): cy(.028, .04, M('#e0261b', .4) if i == 2 else dark, -1.02, 1.6 - i * .13, .46, 'z', 10)
     bx(.3, .38, .002, M('#f4cc1c'), .5, 2.86, .565); bx(.27, .075, .002, M('#111111'), .5, 2.99, .566); bx(.3, .36, .002, M('#eeeee6'), -.45, 2.84, .565); signs(.568)
+def new_jugs(items):                                   # the finished jug model (moulded bottom), empty and without its cap
+    J = next(q for q in (f'{HERE}/../jug', f'{HERE}/../../jug', f'{HERE}/../../jug/out-new') if os.path.exists(q + '/base_shape.py') or q.endswith('out-new')); b = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=J + '/jug-hi.glb'); q = [o for o in bpy.data.objects if o not in b]; me = next(o.data for o in q if 'Body' in o.name)
+    for o in q: bpy.data.objects.remove(o)
+    for p, R in items: o = bpy.data.objects.new('jug', me); sc.collection.objects.link(o); o.matrix_world = Matrix.Translation(B(p)) @ R @ Matrix.Translation((0, 0, -.3))
 def jugs(items):
     from importlib import import_module
     P = [(0, 0), (.137, 0), (.158, .008), (.163, .025), (.163, .135), (.147, .16), (.163, .185), (.163, .295), (.147, .32), (.163, .345), (.163, .405), (.137, .475), (.073, .52), (.048, .55), (.047, .6), (0, .6)]; n = 24
@@ -43,7 +48,7 @@ def jugs(items):
     for p, R in items: o = bpy.data.objects.new('jug', me); sc.collection.objects.link(o); o.matrix_world = Matrix.Translation(B(p)) @ R
 side = lambda yaw=0: Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
 def load(dy, dz):                                      # 5 jugs in the chamber, 4 on the cart (close-up coordinates + offset)
-    jugs([((s * .31, .17 + L * .3 + dy, z + dz), side(.08 * s + L * .1)) for L in range(2) for s in (-1, 1) for z in (-.23, -.62)][:6] + [((-1.8 + (k - 1.5) * .31, .38 + dy, .25 + dz), side(math.pi / 2 + .2 * (k % 2))) for k in range(4)])
+    (new_jugs if what == 'closenew' else jugs)([((s * .31, .17 + L * .3 + dy, z + dz), side(.08 * s + L * .1)) for L in range(2) for s in (-1, 1) for z in (-.23, -.62)][:6] + [((-1.8 + (k - 1.5) * .31, .38 + dy, .25 + dz), side(math.pi / 2 + .2 * (k % 2))) for k in range(4)])
 def old_close():
     t2, d2, inn, st = M('#4fa59d', .6, .35), M('#2c6763'), M('#1b2422', .9, .1), M('#8d969c', .4, .6); O = .92; Z = .46
     b = lambda w, h, d, m, x, y, z, **k: bx(w, h, d, m, x, y + O, z + Z, **k)

@@ -122,11 +122,11 @@
   "gameSource": "js/mg-baler.js phase done (squashed jugs + 2 straps)",
   "origin": "bottom middle",
   "size": [
-   1.355,
-   0.297,
+   1.357,
+   0.298,
    0.827
   ],
-  "triangles": 2820,
+  "triangles": 4116,
   "materials": [
    "CrushedPET",
    "MachinePaint",
@@ -137,7 +137,7 @@
    "appears when g.ph is done, replaces the squashed jugs"
   ],
   "placedBy": "LIVE_BaleSpot in baler.glb",
-  "notes": "Straps at x +-.45 as in the game."
+  "notes": "Straps at x +-.45 as in the game. About half the crushed jugs still wear their white cap (caps/scripts/cap_shape.py); the bottoms are the moulded kind."
  },
  {
   "name": "bale-jugs",
@@ -146,11 +146,11 @@
   "gameSource": "not in the game as an object: made for Unreal / later use",
   "origin": "bottom middle",
   "size": [
-   1.394,
+   1.396,
    0.897,
    0.827
   ],
-  "triangles": 6300,
+  "triangles": 8532,
   "materials": [
    "CrushedPET",
    "MachinePaint",
@@ -159,7 +159,7 @@
   "movingParts": [],
   "gameStates": [],
   "placedBy": "nowhere yet",
-  "notes": "Stack: put bales at 0.90 m height steps, turn every other one 180 deg about y so they do not look alike, 1.45 m apart side by side; three high at most. A stack is copies of this one part."
+  "notes": "Stack: put bales at 0.90 m height steps, turn every other one 180 deg about y so they do not look alike, 1.45 m apart side by side; three high at most. A stack is copies of this one part. About half the crushed jugs still wear their white cap (caps/scripts/cap_shape.py); the bottoms are the moulded kind."
  },
  {
   "name": "sniffer-reject-bin",

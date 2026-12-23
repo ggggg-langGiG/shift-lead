@@ -118,27 +118,33 @@ if WHAT in ('cap', 'bottom'):                 # one setting after another, each 
     T, Rx, Rz = Matrix.Translation, lambda a: Matrix.Rotation(a, 4, 'X'), lambda a: Matrix.Rotation(a, 4, 'Z')
     floor.materials[0] = plain('F2', (.20, .22, .25), .7) if WHAT == 'cap' else floor.materials[0]
     def tile(name, build, loc, at, lens, h=1.):
+        W2 = W_ * 2 + 5 if name == 'square' else W_
         if len(sys.argv) > 5 and name not in sys.argv[5].split(','): return
-        keep = set(bpy.data.objects); build(); camera(loc, at, lens); os.makedirs(D + '/parts', exist_ok=True); shoot(W_, int(W_ * h), f'{D}/parts/{WHAT}-{name}.png', S_)
+        keep = set(bpy.data.objects); build(); camera(loc, at, lens); os.makedirs(D + '/parts', exist_ok=True); shoot(W2, int(W2 * h), f'{D}/parts/{WHAT}-{name}.png', S_)
         for o in list(bpy.data.objects):
             if o not in keep: bpy.data.objects.remove(o)
 if WHAT == 'cap':
     bg.inputs[1].default_value = .35
-    def lit(): light((.30, -.12, .22), (0, 0, .05), .75, .10); light((-.35, -.35, .30), (0, 0, .05), .7, .3); light((0, .4, .35), (0, 0, .05), .5, .25)
-    up = .0578                                # standing on nothing: the tab reaches the floor
+    def lit(): light((.30, -.12, .22), (0, 0, .05), .95, .06); light((-.35, -.35, .30), (0, 0, .05), .38, .3); light((0, .4, .35), (0, 0, .05), .5, .25)
+    up = .0560                                # standing on nothing: the tab reaches the floor
     def one(me, X=Matrix()): return lambda: (lit(), add(me, T((0, 0, up)) @ X))
-    old = lib['prev']['Cap'].data if 'prev' in lib else None
-    if old: old.materials.clear(); old.materials.append(M['white']); tile('old', one(old, T((0, 0, -.024)) @ Rz(-pi / 2)), (.10, -.34, .20), (0, 0, .052), 62)
     new = capmesh('src')
     tile('new', one(new), (.10, -.34, .20), (0, 0, .052), 62)
     tile('top', one(new), (0, -.045, .42), (0, -.004, .06), 66)
+    tile('zoom', one(new), (.22, -.22, .30), (.03, -.035, .07), 120)
     tile('side', one(new), (.24, -.30, .062), (0, 0, .05), 66)
-    tile('pulled', one(capmesh('src', True)), (.20, -.30, .15), (0, -.018, .056), 58)
-    def neck():
-        for q in list(sc.objects):
-            if q.type == 'LIGHT': bpy.data.objects.remove(q)
-        light((.45, -.3, .95), (0, 0, .6), 3, .2); light((-.5, -.5, .8), (0, 0, .6), 2.5, .4); light((0, .6, 1), (0, 0, .6), 2.5, .4); put('hi', 'new', cap=None, water='newWater'); add(new, T((0, 0, .62)))
-    tile('neck', neck, (.17, -.52, .74), (0, 0, .575), 62)
+    tile('square', one(new), (.62 * .375, -.62 * .927, .075), (0, 0, .047), 100, .5)
+    tile('back', one(new), (-.06, .34, .16), (0, 0, .052), 62)
+    pe = one(capmesh('src', 2), T((0, 0, .05)))
+    tile('peel', lambda: (pe(), light((-.35, -.40, .30), (-.05, 0, .08), 1.3, .15)), (.12, -.46, .20), (-.036, .01, .082), 66)
+    def neck(me, X=Matrix()):
+        def go():
+            for q in list(sc.objects):
+                if q.type == 'LIGHT': bpy.data.objects.remove(q)
+            light((.45, -.3, .95), (0, 0, .6), 3, .2); light((-.5, -.5, .8), (0, 0, .6), 2.5, .4); light((0, .6, 1), (0, 0, .6), 2.5, .4); put('hi', 'new', cap=None, water='newWater'); add(me, T((0, 0, .62)) @ X)
+        return go
+    tile('neck', neck(new), (.17, -.52, .74), (0, 0, .575), 62)
+    tile('pulled', neck(capmesh('src', 1), T((-.003, 0, .007)) @ Matrix.Rotation(math.radians(-6), 4, 'Y')), (.22, -.44, .70), (.012, 0, .612), 78)
     tile('levels', lambda: (lit(), [add(capmesh(l), T((x, 0, up))) for x, l in ((-.135, 'src'), (0, 'mid'), (.135, 'lo'))]), (.08, -.62, .30), (0, 0, .045), 62, .5)
 if WHAT == 'bottom':
     laid = lambda yaw=0: Rz(yaw) @ T((0, 0, .16275)) @ Rx(-pi / 2) @ T((0, 0, -.3))      # lying, its bottom toward the camera

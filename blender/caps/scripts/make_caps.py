@@ -86,7 +86,7 @@ def claw(name, at, parent=None, rod_up=.45):
     lathe([(.022, .06), (.022, rod_up)], ST, 0, 0, 0, s=12)
     lathe([(.03, .16), (.052, .155), (.06, .147), (.06, .045), (.054, .035), (0, .035)] if HI else [(.022, .16), (.056, .152), (.06, .142), (.06, .035)], ALU, 0, 0, 0, s=16)
     lathe([(.0615, .105), (.0615, .095)] if not HI else [(.06, .108), (.063, .106), (.063, .094), (.06, .092)], BLK, 0, 0, 0, s=16)
-    lathe([(0, .04), (.07, .04), (.078, .033), (.078, .005), (.072, -.004), (.034, -.006), (.034, -.018), (0, -.018)], SD, 0, 0, 0, s=18 if HI else 12)     # finger plate and the soft pusher in its middle
+    lathe([(0, .04), (.07, .04), (.078, .033), (.078, .005), (.072, -.004), (.034, -.006), (.034, -.0275), (0, -.0275)], SD, 0, 0, 0, s=18 if HI else 12)     # finger plate and the soft pusher in its middle
     tube([(0, .09, -.055), (0, .09, -.088), (0, .152, -.088), (0, .152, -.02)], .006, 'BlackRubber', 5, .02)                              # air line
     if HI:
         for k in range(6): a = k * pi / 3 + .5; bolt(.055 * math.cos(a), .04, .055 * math.sin(a), '+y', .006, .005)
@@ -226,8 +226,8 @@ def loose_cap(m, up, big=1.4):
 def heap(name, at, sc_, seed=3):
     """The top of a heap of loose white caps, pivot at its base; raise it with the fill level. Two loose layers, no two caps inside each other."""
     r = random.Random(seed); obj(name, at, True, local=True)
-    L = [(x, .035, z, .22, k % 3 == 1) for k, (x, z) in enumerate((x, z) for x in (-.155, 0, .155) for z in (-.076, .076))]
-    L += [(-.095, .112, -.03, .30, True), (.07, .115, .035, .28, False), (.165, .108, -.05, .38, True), (-.02, .118, -.085, .9, True), (-.17, .108, .07, .8, False)]
+    L = [(x, .030, z, .22, k % 3 == 1) for k, (x, z) in enumerate((x, z) for x in (-.155, 0, .155) for z in (-.076, .076))]
+    L += [(-.095, .101, -.03, .30, True), (.07, .102, .035, .28, False), (.165, .097, -.05, .38, True), (-.02, .108, -.085, .9, True), (-.17, .098, .07, .8, False)]
     for x, y, z, tilt, up in L:
         R = Matrix.Rotation(r.uniform(0, 6.28), 4, 'Y') @ Matrix.Rotation(r.choice((-1, 1)) * r.uniform(.5, 1) * tilt, 4, 'X')
         loose_cap(Matrix.Translation((x, y, z)) @ R @ Matrix.Scale(sc_, 4), up)
@@ -298,16 +298,16 @@ def capper():
     with frame(m=Matrix.Translation(mid) @ Matrix.Rotation(a, 4, 'X')):
         for s in (-1, 1): box(.046, .01, L, ST, s * .042, -.043, 0, .002)      # two runners: the pull tab hangs in the open slot between them
         box(.13, .012, .03, SD, 0, -.074, -.3, .003); [box(.012, .036, .03, SD, s * .059, -.06, -.3, .002) for s in (-1, 1)]
-        for s in (-1, 1): box(.012, .085, L, ST, s * .066, -.004, 0, .003); lathe([(.006, -L / 2 + .02), (.006, L / 2 - .05)], ST, s * .03, .052, 0, 'z', 6)     # hold-down rails over the caps
-        for z in (-.28, .02, .3): box(.155, .012, .018, SD, 0, .062, z, .002); [box(.01, .06, .018, SD, s * .0745, .036, z, .002) for s in (-1, 1)]
+        for s in (-1, 1): box(.012, .085, L, ST, s * .066, -.004, 0, .003); lathe([(.006, -L / 2 + .02), (.006, L / 2 - .05)], ST, s * .03, .0425, 0, 'z', 6)     # hold-down rails over the caps
+        for z in (-.28, .02, .3): box(.155, .012, .018, SD, 0, .0525, z, .002); [box(.01, .06, .018, SD, s * .0745, .0265, z, .002) for s in (-1, 1)]
         for s in (-1, 1): box(.01, .05, .07, ALU, s * .069, -.01, L / 2 + .012, .002)                   # spring jaws at the lip
     obj('FeedTube'); tube([(0, 2.82, -.15), (0, 2.62, -.5), (0, 2.27, -.64)], .068, ST, 14, .16); rod(.082, .03, SD, 0, 2.3, -.633, s=14)
     obj('ChuteHanger'); [box(.02, .42, .04, SD, s * .085, 2.13, -.28, .004) for s in (-1, 1)]
     # pressure shoe: rollers press the cap home as the jug rides under
-    obj('PressureShoe', (0, 1.74, .38)); box(.18, .05, .55, SD, 0, 1.745, .38, .008); box(.1, .12, .2, ST, 0, 1.83, .38, .01)
-    for z in line(.15, .61, .115): lathe([(0, -.07), (.017, -.07), (.017, .07), (0, .07)], 'BlackRubber', 0, 1.717, z, 'x', 10)
-    lathe([(.03, 1.88), (.03, 2.06), (.045, 2.065), (.045, 2.3)], ST, 0, 0, .38, s=14)
-    for s in (-1, 1): lathe([(.011, 1.77), (.011, 2.3)], ST, s * .065, 0, .28, s=8); lathe([(.011, 1.77), (.011, 2.3)], ST, s * .065, 0, .48, s=8)
+    obj('PressureShoe', (0, 1.74, .38)); box(.18, .05, .55, SD, 0, 1.7355, .38, .008); box(.1, .12, .2, ST, 0, 1.8205, .38, .01)
+    for z in line(.15, .61, .115): lathe([(0, -.07), (.017, -.07), (.017, .07), (0, .07)], 'BlackRubber', 0, 1.7075, z, 'x', 10)
+    lathe([(.03, 1.87), (.03, 2.06), (.045, 2.065), (.045, 2.3)], ST, 0, 0, .38, s=14)
+    for s in (-1, 1): lathe([(.011, 1.755), (.011, 2.3)], ST, s * .065, 0, .28, s=8); lathe([(.011, 1.755), (.011, 2.3)], ST, s * .065, 0, .48, s=8)
     box(.2, .04, .3, SD, 0, 2.28, .38, .006)
     obj('SideGuides')                                  # rails that steady the jugs' shoulders
     for s in (-1, 1): lathe([(0, -1.25), (.012, -1.248), (.012, 1.248), (0, 1.25)], ST, s * .2, 1.36, 0, 'z', 8); [tube([(s * .2, 1.36, z), (s * .3, 1.36, z), (s * .3, .95, z)], .011, SD, 6, .04) for z in (-.9, 0, .9)]
@@ -407,8 +407,8 @@ def cap_lo():
     JOIN[0] = 'Cap_Lo'; obj('Cap_Lo'); draw_cap('lo')
 @model
 def cap_pulled():
-    """The cap being taken off by hand: tab curled up, its strip torn free."""
-    JOIN[0] = 'Cap_Pulled'; obj('Cap_Pulled'); draw_cap('src', True, True)
+    """The cap being taken off by hand: pulled up the 45, about to pop off."""
+    JOIN[0] = 'Cap_Pulled'; obj('Cap_Pulled'); draw_cap('src' if HI else 'hi', True, True)
 
 # ---------- pallet and boxes ----------
 @model

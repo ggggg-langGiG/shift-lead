@@ -3,12 +3,12 @@ import bpy, json, sys, math, os, bmesh
 from mathutils import Matrix, Vector as V
 H=os.path.dirname(os.path.abspath(__file__));which,cam,out=sys.argv[1:4];W_=int(sys.argv[4]) if len(sys.argv)>4 else 1000;SAM=int(sys.argv[5]) if len(sys.argv)>5 else 40
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
-J=json.load(open(H+'/old.json'));Y=Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))
+J=json.load(open(next(q for q in (H+'/old.json',H+'/../../src/old.json') if os.path.exists(q))));Y=Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))
 import base64
 imgs={}
 def img(k):
     if k not in imgs:
-        f=f'/tmp/_w_{k}.png';open(f,'wb').write(base64.b64decode(J['tex'][k].split(',')[1]));imgs[k]=bpy.data.images.load(f)
+        import tempfile;f=tempfile.gettempdir()+f'/_w_{k}.png';open(f,'wb').write(base64.b64decode(J['tex'][k].split(',')[1]));imgs[k]=bpy.data.images.load(f)
     return imgs[k]
 mats={}
 def mat(u):
@@ -47,9 +47,9 @@ def split(o):
 if which=='old':
     for l in J['L']: split(put(mesh(l,l['ty'])))
 else:
-    bpy.ops.import_scene.gltf(filepath=H+'/../washer.glb')
+    bpy.ops.import_scene.gltf(filepath=next(q for q in (H+'/../washer.glb',H+'/../../washer.glb') if os.path.exists(q)))
     cb=bpy.data.objects['ChainBed'].data.materials[0];nt=cb.node_tree;p=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')   # the game's own chain picture on the bed, as in the game
-    t=nt.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(H+'/chain.png');mp=nt.nodes.new('ShaderNodeMapping');uv=nt.nodes.new('ShaderNodeUVMap');mp.inputs['Scale'].default_value=(5/.3,3.4/.32,1)
+    t=nt.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(next(q for q in (H+'/chain.png',H+'/../../src/chain.png') if os.path.exists(q)));mp=nt.nodes.new('ShaderNodeMapping');uv=nt.nodes.new('ShaderNodeUVMap');mp.inputs['Scale'].default_value=(5/.3,3.4/.32,1)
     nt.links.new(uv.outputs[0],mp.inputs[0]);nt.links.new(mp.outputs[0],t.inputs[0]);nt.links.new(t.outputs[0],p.inputs['Base Color'])
     E=lambda n:bpy.data.objects[n].matrix_world.translation.copy()
     bpy.context.view_layer.update()
@@ -59,8 +59,13 @@ else:
         live=(max(s)<.35 and c[1]>4.2 and c[1]<4.8 and c[2]<-1.3 and s[0]<.1)or(abs(s[0]-.62)<.01 and abs(s[1]-.39)<.01)
         if not live and max(s)<.11 and c[2]>2.1 and c[1]>1: live=d['type']=='MeshBasicMaterial' or (c[1]>1.6 and s[0]<.11 and s[1]<.04 and d['name']=='black')
         if live: split(put(mesh(l,'live')))
+JG=None
+if which!='old':                                       # the finished jug model (no caps: they come off before the wash)
+    jd=next(q for q in (H+'/../../jug',H+'/../../../jug/out-new') if os.path.exists(q+'/base_shape.py'));b=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=jd+'/jug-hi.glb')
+    q=[o for o in bpy.data.objects if o not in b];JG=next(o.data for o in q if 'Body' in o.name);[bpy.data.objects.remove(o) for o in q]
 for k,e in J['inst'].items():
     me=mesh(e,k)
+    if JG and k in('clean','chemW','chemR'): m0=me.materials[0];me=JG.copy();me.materials.clear();me.materials.append(m0)
     if not e['m']: continue
     if k in('spray',) : 
         me.materials[0].node_tree.nodes  # drawn additive in the game; thin alpha here

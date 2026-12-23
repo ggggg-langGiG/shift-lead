@@ -814,20 +814,20 @@
  {
   "name": "cap",
   "glb": "cap.glb",
-  "what": "The bottle cap: white push-on peel-off cap with a pull tab, detailed, hollow inside",
+  "what": "The bottle cap: white push-on peel-off cap, slanted pull tab, tear line up the 45 and round under the rim, detailed, hollow inside",
   "gameSource": "scene.js capGeo",
   "origin": "middle of the cap (.62 above a jug's foot)",
   "size": [
    0.11,
-   0.088,
-   0.119
+   0.079,
+   0.116
   ],
   "boxMin": [
    -0.055,
    -0.058,
-   -0.056
+   -0.055
   ],
-  "triangles": 948,
+  "triangles": 1192,
   "materials": [
    "MachinePaint"
   ],
@@ -848,12 +848,12 @@
   "origin": "middle of the cap",
   "size": [
    0.114,
-   0.088,
-   0.117
+   0.08,
+   0.115
   ],
   "boxMin": [
    -0.057,
-   -0.058,
+   -0.059,
    -0.054
   ],
   "triangles": 104,
@@ -872,20 +872,20 @@
  {
   "name": "cap-pulled",
   "glb": "cap-pulled.glb",
-  "what": "The cap with its tab pulled up and the strip torn free, for close-ups",
+  "what": "The cap pulled up the 45 by its tab, about to pop off, for close-ups",
   "gameSource": "new",
   "origin": "middle of the cap",
   "size": [
-   0.11,
-   0.071,
-   0.139
+   0.16,
+   0.073,
+   0.111
   ],
   "boxMin": [
    -0.055,
    -0.034,
-   -0.056
+   -0.055
   ],
-  "triangles": 4626,
+  "triangles": 3732,
   "materials": [
    "MachinePaint"
   ],

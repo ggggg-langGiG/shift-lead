@@ -158,7 +158,13 @@ def cart():
         for z in (-.38, .38): box(.05, .98, .05, SD, x, .62, z, .008); caster(x, z, .135, .05, .035, .5 if x > 0 else -.3)
     tube([(.7, 1.05, -.34), (.8, 1.05, -.34), (.8, 1.05, .34), (.7, 1.05, .34)], .014, ST, 8, .06)
 
-JP = [(0, 0), (.14, .003), (.16, .03), (.16, .115), (.147, .13), (.16, .145), (.16, .275), (.147, .29), (.16, .305), (.16, .4), (.13, .475), (.07, .52), (.047, .55), (.047, .6), (0, .6)]
+def find_cap():                                        # THE cap (caps/scripts/cap_shape.py): one shape for every cap in the plant
+    for q in ('../caps/scripts', '../../caps/out/scripts'):
+        if os.path.exists(os.path.join(HERE, q, 'cap_shape.py')): sys.path.insert(0, os.path.join(HERE, q)); break
+    import cap_shape; return cap_shape.cap
+CAP = find_cap()
+# the reject jugs' outline: pushed-in moulded bottom, wall with its two grooves, shoulder, open neck (a bottle cap sits on half of them)
+JP = [(0, .018), (.034, .022), (.085, .014), (.128, .002), (.16, .03), (.16, .115), (.147, .13), (.16, .145), (.16, .275), (.147, .29), (.16, .305), (.16, .4), (.13, .475), (.07, .52), (.047, .55), (.047, .6), (0, .6)]
 def cube(w, h, d, x, y, z):
     vs, ns, fs = [], [], []
     for ax in range(3):
@@ -186,7 +192,7 @@ def shell(vs, fs, cc):
     emit(out, ns, ff, 'CrushedPET', None, co)
 def bale(name, W, H, D, straps, cells, seed):
     """Crushed reject jugs pressed into a block: real jug shapes, squashed, crumpled and flattened against the block's faces."""
-    r = random.Random(seed); obj(name); hi = kit.HI; S = 16 if hi else 8; P = JP if hi else [JP[k] for k in (0, 2, 4, 6, 8, 10, 12, 14)]; n = len(P)
+    r = random.Random(seed); obj(name); hi = kit.HI; S = 16 if hi else 8; P = JP if hi else [JP[k] for k in (0, 3, 4, 6, 8, 11, 13, 14, 16)]; n = len(P)
     nx, ny, nz = cells; blues = ['#86bdf2', '#7cb4ec', '#92c4f4', '#74abe4']; e = .085
     q = cube(W - 2 * e, H - 2 * e, D - 2 * e, 0, H / 2, 0); emit(*q, 'CrushedPET', None, [col('#1d3b5e')] * len(q[0]))
     for i, j, k in ((i, j, k) for i in range(nx) for j in range(ny) for k in range(nz)):
@@ -194,10 +200,10 @@ def bale(name, W, H, D, straps, cells, seed):
         cx = ((i + .5) / nx - .5) * W * .97 + r.uniform(-.03, .03); cy = H * (j + .5) / ny + r.uniform(-.02, .02); cz = ((k + .5) / nz - .5) * D * .94 + r.uniform(-.03, .03)
         sq = r.uniform(.42, .62); yaw = r.randrange(4) * math.pi / 2 + r.uniform(-.5, .5)
         M = ry(yaw) @ rx(math.pi / 2 + r.uniform(-.28, .28)) @ ry(r.uniform(-.3, .3)); ph = [r.uniform(0, 6.3) for _ in range(6)]
-        c0 = V(col(r.choice(blues))) * r.uniform(.88, 1.04); deep = r.uniform(.012, .05); cc = []; cap = V(col('#e8edf2' if r.random() < .5 else '#2a62c0')) if r.random() < .5 else c0; vs = []
-        for R, h in P:
-            for a in range(S):
-                t = 2 * math.pi * a / S; cr = 1 + .13 * math.sin(3 * t + ph[0] + h * 9) + .09 * math.sin(5 * t + ph[1] - h * 17)
+        c0 = V(col(r.choice(blues))) * r.uniform(.88, 1.04); deep = r.uniform(.012, .05); cc = []; vs = []; capped = r.random() < .5
+        if capped: r.random()                          # (keeps the block's crumple exactly as it was)
+        def crush(R, t, h, tint):                      # a point of the straight jug -> where it ended up in the block, with its colour
+                cr = 1 + .13 * math.sin(3 * t + ph[0] + h * 9) + .09 * math.sin(5 * t + ph[1] - h * 17)
                 q = M @ V((R * math.cos(t) * 1.18 * cr, h - .3 + .025 * math.sin(2 * t + ph[2]), R * math.sin(t) * sq + .03 * math.sin(h * 11 + ph[3]) + .014 * math.sin(4 * t + h * 23 + ph[4])))
                 p = [cx + q.x, cy + q.y, cz + q.z]; nip = max(max(0, 1 - abs(p[0] - s) / .07) for s in straps) * .012
                 # pressed flat against the faces, but each jug keeps some of its bulge and lies a little deeper or prouder than the next
@@ -206,9 +212,22 @@ def bale(name, W, H, D, straps, cells, seed):
                     l -= deep + (nip if x else 0); v = abs(p[x])
                     if v > l - .03: v = l - .03 + .045 * math.tanh((v - l + .03) / .09)
                     p[x] = math.copysign(min(v, l + .012), p[x]); sh = min(sh, .55 + .45 * max(0, min(1, 1 - (l + .012 - v) / .05)) if v > l - .06 else 1)
-                p[1] = max(.002, p[1] + H / 2); vs.append(V(p)); cc.append(tuple((cap if h > .54 else c0) * sh))
+                p[1] = max(.002, p[1] + H / 2); return V(p), tuple(tint * sh)
+        for R, h in P:
+            for a in range(S):
+                t = 2 * math.pi * a / S; rib = .012 * (a % 2) if hi and R == .085 else 0      # the ribs in the bottom
+                v_, c_ = crush(R, t, h - rib, c0); vs.append(v_); cc.append(c_)
         fs = [[a * S + b, a * S + (b + 1) % S, (a + 1) * S + (b + 1) % S, (a + 1) * S + b] for a in range(n - 1) for b in range(S)]
         shell(vs, fs, cc)
+        m_ = crush(0, 0, .62, c0)[0]                   # (a cap deep inside the block is never seen)
+        if capped and (hi or min(W / 2 - abs(m_.x), H / 2 - abs(m_.y - H / 2), D / 2 - abs(m_.z)) < .11):
+            W_, F_, C_ = CAP('hi' if hi else 'lo'); X = [M @ V((a, z, -b)) for a, b, z in W_]     # caps are stiff: they stay round and only get pushed inside the block's faces
+            for x, lo_, up in ((0, -W / 2, W / 2), (1, 0, H), (2, -D / 2, D / 2)): m_[x] = min(max(m_[x], lo_ + .002 - min(v[x] for v in X)), up - .002 - max(v[x] for v in X))
+            vs = []; ns = []; fs = []; q = 0
+            for f in F_:
+                fs.append(list(range(len(vs), len(vs) + len(f))))
+                for k_ in f: a, b, z = C_[q]; q += 1; vs.append(m_ + X[k_]); ns.append(M @ V((a, z, -b)))
+            emit(vs, ns, fs, 'CrushedPET', None, [col('#f0f2f4')] * len(vs))
     for s in straps:                                   # straps: thin bands right round, with a crimp seal
         t, hh, dd = .0025, H - .004, D
         for z in (-dd / 2, dd / 2): box(.03, hh, t, 'StrapPlastic', s, hh / 2, z, 0)

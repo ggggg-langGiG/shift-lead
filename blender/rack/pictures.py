@@ -3,7 +3,7 @@ import bpy, sys, os, math
 R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R)
 from rack_geo import *
 from mathutils import Matrix
-WHAT = sys.argv[1]; SAMPLES = 40
+WHAT = sys.argv[1]; SAMPLES = 32
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 def pmat(n, c, r, coat=0, metal=0):
     m = bpy.data.materials.new(n); m.use_nodes = True; p = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
@@ -43,29 +43,24 @@ def old_rack():
     import bmesh; b = bmesh.new(); b.from_mesh(m); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(m); b.free()
     print('old triangles', sum(len(p.vertices)-2 for p in m.polygons)); return m
 
-def lathe(name, prof, m, S=40):
-    v, f = [], []
-    for r, y in prof:
-        r = max(r, 1e-4)
-        v += [(r*math.cos(2*math.pi*k/S), r*math.sin(2*math.pi*k/S), y) for k in range(S)]
-    for i in range(len(prof)-1):
-        for k in range(S): q = (k+1) % S; f.append((i*S+k, i*S+q, (i+1)*S+q, (i+1)*S+k))
-    me = bpy.data.meshes.new(name); me.from_pydata(v, [], f)
-    # lying in a hole as the game has it: middle at the origin, .85 size, neck toward game -z (Blender +y)
-    me.transform(Matrix.Rotation(-math.pi/2, 4, 'X') @ Matrix.Scale(.85, 4) @ Matrix.Translation((0, 0, -.3))); me.materials.append(m)
-    me.shade_smooth(); return me
-r_ = .163
-body = [(0, .012), (r_*.72, .012), (r_*.8, 0), (r_*.93, .004), (r_, .03), (r_, .10)]
-for z in (.13, .19, .29, .35): body += [(r_, z-.012), (r_-.007, z-.005), (r_-.007, z+.005), (r_, z+.012)]
-body += [(r_, .42), (r_*.985, .44), (r_*.92, .465), (r_*.75, .495), (r_*.5, .52), (r_*.33, .537), (.047, .55), (.045, .585), (0, .585)]
-JUG = lathe('Jug', body, pmat('Jug', lin('2a72d6'), .16, coat=.5))
-CAP = lathe('Cap', [(0, .600), (.044, .600), (.050, .595), (.052, .560), (.050, .556), (.0475, .556)], pmat('Cap', (.8, .82, .84), .4), 24)
+def jug_set(level):
+    """The bottles: the finished jug model (jug/jug-<level>.glb: body with its moulded bottom, water, cap), lying in a hole as the game has it:
+    middle at the origin, .85 size, neck toward game -z (Blender +y)."""
+    J = next(q for q in ('../jug', '../../jug', '../../jug/out-new') if os.path.exists(f'{R}/{q}/base_shape.py') or q == '../../jug/out-new'); b = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=f'{R}/{J}/jug-{level}.glb'); q = [o for o in bpy.data.objects if o not in b]; bpy.context.view_layer.update(); me = []
+    for o in q:
+        if o.type == 'MESH' and not any(t in o.name for t in ('Dirt', 'Film', 'Label')):
+            d = o.data.copy(); d.name = o.name; d.transform(Matrix.Rotation(-math.pi/2, 4, 'X') @ Matrix.Scale(.85, 4) @ Matrix.Translation((0, 0, -.3)) @ o.matrix_world); me.append(d)
+    for o in q: bpy.data.objects.remove(o)
+    return me
 def obj(me, loc=(0, 0, 0), ry=0, par=None):
     o = bpy.data.objects.new(me.name, me); o.location = loc; o.rotation_euler = (0, 0, ry); o.parent = par; sc.collection.objects.link(o); return o
-def fill(par, n=2):
+JUGS = {}
+def fill(par, n=2, level='hi'):
+    if level not in JUGS: JUGS[level] = jug_set(level)
     for x, y in CELLS:
         for z in (FRONT_Z, BACK_Z)[:n]:
-            for me in (JUG, CAP): obj(me, (x, -z, y), par=par)
+            for me in JUGS[level]: obj(me, (x, -z, y), par=par)
 fl = bpy.data.meshes.new('Floor'); fl.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); fl.materials.append(pmat('Floor', (.8, .81, .83), .6)); obj(fl)
 w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.82, .85, .9, 1); bg.inputs[1].default_value = .9
 def aim(o, at): o.rotation_euler = (V(at)-o.location).to_track_quat('-Z', 'Y').to_euler()
@@ -74,7 +69,7 @@ def light(loc, e, s, at=(0, 0, 1)):
 def cam(loc, at, lens):
     c = bpy.data.cameras.new('C'); c.lens = lens; o = bpy.data.objects.new('C', c); o.location = loc; sc.collection.objects.link(o); aim(o, at); sc.camera = o
 def shoot(name, x, y):
-    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.max_bounces = 5
+    sc.render.engine = 'CYCLES'; sc.cycles.use_denoising = True; sc.cycles.transparent_max_bounces = 24; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.max_bounces = 5
     sc.render.threads_mode = 'FIXED'; sc.render.threads = 3
     sc.render.resolution_x, sc.render.resolution_y = x, y; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -.95   # (the game darkens too: exposure .52)
     sc.render.filepath = f'{R}/{name}.png'; bpy.ops.render.render(write_still=True)
@@ -91,10 +86,10 @@ if WHAT in ('old', 'new', 'empty', 'back', 'close', 'closeold'):
 if WHAT == 'stack':
     key(1.5)
     for x in (-.77, .77):
-        for k in range(3): o = obj(new('hi'), (x, 0, k*PITCH)); fill(o)
+        for k in range(3): o = obj(new('hi'), (x, 0, k*PITCH)); fill(o, 2, 'mid')
     cam((4.6, 8.2, 2.3), (0, 0, 2.85), 42); shoot('stack', 800, 1000)
 if WHAT in ('lodnear', 'lodfar'):
     key(1.4 if WHAT == 'lodnear' else 1, WHAT == 'lodnear')
-    for x, l in ((.85, 'hi'), (-.85, 'lo')): o = obj(new(l), (x, 0, 0)); fill(o, 1 if l == 'lo' else 2)
+    for x, l in ((.85, 'hi'), (-.85, 'lo')): o = obj(new(l), (x, 0, 0)); fill(o, 1 if l == 'lo' else 2, l)
     if WHAT == 'lodnear': cam((1.2, 5.6, 1.75), (0, 0, .93), 45); shoot('_lodnear', 1000, 640)
     else: cam((2, 13, 1.75), (0, 0, .95), 45); shoot('_lodfar', 1000, 640)

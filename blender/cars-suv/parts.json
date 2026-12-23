@@ -13,8 +13,8 @@
   ],
   "oldSize": "about 2.07 over mirrors, 1.73 high, 4.61 long",
   "triangles": {
-   "SUV_hi": 25444,
-   "SUV_mid": 4556
+   "SUV_hi": 25696,
+   "SUV_mid": 4580
   },
   "materials": [
    "CarTrim",
@@ -64,11 +64,27 @@
    "SUV_hi: near and opening scene",
    "SUV_mid: far; same names ending in _mid; lamps are part of the body there"
   ],
+  "sitting": {
+   "model": "people/lead-hi.glb",
+   "clip": "Drive",
+   "offset": [
+    0.42,
+    0.115,
+    0.21
+   ],
+   "offsetAxes": "x to the driver side, y up, z forward, metres from the car origin",
+   "hipJoint": [
+    0.42,
+    0.641,
+    0.185
+   ],
+   "cushionTopUnderHips": 0.48
+  },
   "placedBy": "buildLot MY_STALL, LOT.car",
   "notes": [
    "The old door pivot was .6, 0, 1.07 (inside the car). This one sits where a real hinge is, so any point written in the door's own metres shifts: new = old + (-.25, 0, .075).",
    "carFit adds dark boxes for floor, seats, dash and door lining to the old hollow model: leave those out with this one.",
-   "The driver's seat is built round CAR_SEAT (.42, .20). Not yet tried with the getting-out clip.",
+   "Both front seats are shaped to the lead in the Drive clip: thighs on the cushion, back on the backrest, 3 cm from head to head rest. Not yet tried with the getting-out clip.",
    "Glass and lamp covers are see-through by alpha. Paint uses clear coat (MeshPhysicalMaterial in three r128).",
    "The rims are a little lighter and less metallic in the GLB than in the source, for the hall light."
   ]

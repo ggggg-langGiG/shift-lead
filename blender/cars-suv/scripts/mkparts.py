@@ -11,7 +11,8 @@ json.dump([{
   {'object': 'SteerFL, SteerFR', 'pivot': [.775, .376, 1.432], 'moves': 'rotation.y steers; brake caliper stays with it'}, {'object': 'WheelFL, WheelFR, WheelRL, WheelRR', 'pivot': 'axle middle, z 1.432 / -1.298, y .376', 'moves': 'rotation.x rolls (inside the Steer node)'},
   {'object': 'SteeringWheel', 'pivot': [.42, .965, .64], 'moves': 'turns round its own tilted column (tilt .40 rad)'}, {'object': 'HeadLights, TailLights', 'moves': 'nothing; switch their material glow on and off'}],
  'gameStates': ['SUV_hi: near and opening scene', 'SUV_mid: far; same names ending in _mid; lamps are part of the body there'],
+ 'sitting': {'model': 'people/lead-hi.glb', 'clip': 'Drive', 'offset': [.42, .115, .21], 'offsetAxes': 'x to the driver side, y up, z forward, metres from the car origin', 'hipJoint': [.42, .641, .185], 'cushionTopUnderHips': .48},
  'placedBy': 'buildLot MY_STALL, LOT.car',
  'notes': ["The old door pivot was .6, 0, 1.07 (inside the car). This one sits where a real hinge is, so any point written in the door's own metres shifts: new = old + (-.25, 0, .075).",
-  "carFit adds dark boxes for floor, seats, dash and door lining to the old hollow model: leave those out with this one.", "The driver's seat is built round CAR_SEAT (.42, .20). Not yet tried with the getting-out clip.",
+  "carFit adds dark boxes for floor, seats, dash and door lining to the old hollow model: leave those out with this one.", "Both front seats are shaped to the lead in the Drive clip: thighs on the cushion, back on the backrest, 3 cm from head to head rest. Not yet tried with the getting-out clip.",
   'Glass and lamp covers are see-through by alpha. Paint uses clear coat (MeshPhysicalMaterial in three r128).', 'The rims are a little lighter and less metallic in the GLB than in the source, for the hall light.']}], open('out/parts.json', 'w'), indent=1)

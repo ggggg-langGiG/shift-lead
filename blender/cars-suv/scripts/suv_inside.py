@@ -62,24 +62,27 @@ def half(fn, hi, h, at, mat, grp='body', k=2.4):
     P, T = mesh(fn, (0, hi[1], hi[2]), (hi[0], hi[3], hi[4]), h, 4); P, T, N = mirror(*soft(fn, P, T, k))
     for x in at: put(grp, mat, P + [x, 0, 0], T, N, mir=False)
 bx = lambda c, s, r, ang=0: (lambda P: (lambda q: np.linalg.norm(np.maximum(np.abs(q) - (np.array(s) / 2 - r), 0), axis=1) - r)((np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], 1) - c) @ rot('x', ang)))
-CZ = S.CAR_SEAT[1] + .13; hs = .018 if Q == 0 else .026
-cush = lambda P: smin(bx([0, .600, CZ], (.40, .17, .53), .05, -.12)(P), bx([.215, .640, CZ - .02], (.095, .19, .48), .042, -.12)(P), .03)
-back = lambda P: smin(smin(bx([0, .935, CZ - .285], (.38, .62, .11), .045, -.24)(P), bx([.205, .900, CZ - .255], (.10, .50, .16), .045, -.24)(P), .035), bx([0, 1.19, CZ - .345], (.40, .14, .10), .045, -.24)(P), .05)
-head = bx([0, 1.345, CZ - .375], (.27, .17, .10), .042, -.14)
+import seat as ST; hs = .018 if Q == 0 else .022
 sx = S.CAR_SEAT[0]
 if Q < 2:
-    half(cush, (.29, .46, CZ - .33, .80, CZ + .33), hs, (sx, -sx), 'Seat'); half(back, (.29, .55, CZ - .50, 1.32, CZ - .05), hs, (sx, -sx), 'Seat'); half(head, (.16, 1.22, CZ - .47, 1.47, CZ - .28), hs, (sx, -sx), 'Seat')
+    PADS = {0: [lambda P: P[:, 0] - .150, lambda P: P[:, 2] - .435, lambda P: .085 - P[:, 2], lambda P: .45 - P[:, 1]], 1: [lambda P: P[:, 0] - .145, lambda P: P[:, 1] - 1.10, lambda P: .55 - P[:, 1], lambda P: ST.FACE(P[:, 1]) - .035 - P[:, 2]]}
+    for n, (fn, (hx, y0, z0, y1, z1)) in enumerate(ST.SHAPES):
+        P, T = mesh(fn, (0, y0, z0), (hx, y1, z1), hs, 4); A = mirror(*soft(fn, P, T, (1.05, 1.05, .8)[n] if Q else 1.))
+        if n in PADS:
+            p, t = ST.patch(fn, P, T, PADS[n]); p, t, nn = soft(fn, p, t, .8 if Q else 1.); C = mirror(*edge(p, t, nn, .003, .008, .002))
+        for x in (sx, -sx):
+            put('body', 'Seat', A[0] + [x, 0, 0], A[1], A[2], mir=False)
+            if n in PADS: put('body', 'SeatInsert', C[0] + [x, 0, 0], C[1], C[2], mir=False)
     for x in (sx, -sx):
-        put('body', 'SeatInsert', *rbox([x, .673, CZ + .02], (.27, .040, .44), .014, rot('x', -.12)), mir=False); put('body', 'SeatInsert', *rbox([x, .925, CZ - .222], (.25, .46, .030), .012, rot('x', -.24)), mir=False)
-        put('body', 'Black', *rbox([x, .44, CZ], (.40, .17, .46), .02), mir=False)
-        for d in (-.055, .055): put('body', 'Chrome', *tube([(x + d, 1.22, CZ - .365), (x + d, 1.30, CZ - .375)], .007, n=8), mir=False)
+        put('body', 'Black', *rbox([x, .369, .19], (.40, .030, .46), .008), mir=False)
+        for d in (-.055, .055): put('body', 'Chrome', *tube([(x + d, 1.19, -.030), (x + d, 1.31, .018)], .007, n=8), mir=False)
 RZ = -.72
 rcu = bx([0, .60, RZ], (1.22, .19, .52), .06, -.10); rba = lambda P: smin(bx([0, .93, RZ - .29], (1.20, .66, .14), .055, -.24)(P), bx([.62, .9, RZ - .29], (.06, .5, .1), .03, -.24)(P), .02)
 if Q < 2:
     half(rcu, (.66, .46, RZ - .32, .76, RZ + .32), .03, (0,), 'Seat'); half(rba, (.68, .55, RZ - .52, 1.32, RZ - .05), .03, (0,), 'Seat')
     for x in (.40, 0, -.40): put('body', 'Seat', *rbox([x, 1.335, RZ - .385], (.25, .15, .09), .035, rot('x', -.14)), mir=False)
 else:
-    for x in (sx, -sx): put('body', 'Seat', *rbox([x, .60, CZ], (.48, .22, .52), 0), mir=False); put('body', 'Seat', *rbox([x, .95, CZ - .285], (.46, .66, .13), 0, rot('x', -.24)), mir=False)
+    for x in (sx, -sx): put('body', 'Seat', *rbox([x, .435, .19], (.50, .115, .54), 0), mir=False); put('body', 'Seat', *rbox([x, .83, -.018], (.46, .80, .095), 0), mir=False); put('body', 'Seat', *rbox([x, 1.352, .034], (.25, .16, .09), 0), mir=False)
     put('body', 'Seat', *rbox([0, .75, RZ - .1], (1.2, .5, .7), 0), mir=False)
 # ---- dash, screens, console, wheel, pedals
 dash = lambda P: smax(smax(smax(P[:, 1] - (1.070 - .05 * P[:, 0]**2 - .035 * step(.93, .78, P[:, 2])), .78 - P[:, 1], .05), .765 - P[:, 2] + .45 * (.95 - P[:, 1]) + .035 * np.exp(-((P[:, 1] - .93) / .03)**2) * -1, .07), np.maximum(P[:, 2] - 1.02, np.abs(P[:, 0]) - .745), .04)

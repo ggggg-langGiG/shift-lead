@@ -127,7 +127,7 @@ class Pose:
         def turn(a, d): a = nrm(a); K = np.array([[0,-a[2],a[1]],[a[2],0,-a[0]],[-a[1],a[0],0]]); t = math.radians(d); return np.eye(3)+math.sin(t)*K+(1-math.cos(t))*K@K
         for i, n in enumerate(('Index','Middle','Ring','Pinky')):
             for j in range(3):
-                R = turn(ax, cu[j]*(1+.08*i))
+                R = turn(ax, (cu[i][j] if hasattr(cu[0], '__len__') else cu[j]*(1+.08*i)))
                 if j == 0 and spread: R = turn(HM.T@np.array([0,0,1.]), spread*(1.2-i*.8))@R
                 s.R[f'{S_}Hand{n}{j+1}'] = R if S_ == 'Left' else M_@R@M_
         for j, d in enumerate(thumb or (0,0,0)):
@@ -199,10 +199,35 @@ def drive(t):                      # seated, hands on a wheel tilted back, small
         if sg < 0: F = F@np.diag([1,1,1.])
         p.R[S_+'Shoulder'] = ry(-6*sg); p.two(S_+'Arm', S_+'ForeArm', rim-d*8.2+nrm(np.cross(up, [1,0,0]))*2.2, np.array([.85*sg,-1,-.25]), S_+'Hand', F@r.T); p.fingers(S_, (38,48,30), thumb=(8,16,18), close=14)
     for S_, sg in (('Left',1),('Right',-1)): p.leg(S_, (12.5*sg, 9.6, 41 if sg > 0 else 44), foot(sg, -6, 6), .16)
+    return lapfold(p, SEAT)
+def lapfold(p, SEAT, ex=None):          # ex: small extra place and turn for the two hem bones (out, up, forward, roll, yaw, tip) and the waist bone (up, forward, tip)
     G, T = p.fk()
     for n, src, dst, tip in [('VestWaist', *SEAT[0], -40)]+[(S_+'Vest', [9.*sg, *SEAT[1][0][1:]], [9.3*sg, *SEAT[1][1][1:]], -84) for S_, sg in (('Left',1),('Right',-1))]:      # the front of the vest folds out onto the lap
-        a = PAR[n]; Rd = rx(tip); q = np.array(dst)-Rd@(np.array(src)-POS[n]); p.R[n] = G[a].T@Rd; p.loc[n] = G[a].T@(q-T[a])-(POS[n]-POS[a])
+        a = PAR[n]; dst = np.array(dst, float); Rd = rx(tip)
+        if ex is not None:
+            if n == 'VestWaist': dst = dst+[0,ex[6],ex[7]]; Rd = rx(tip+ex[8])
+            else: g_ = 1 if n[0] == 'L' else -1; dst = dst+[ex[0]*g_,ex[1],ex[2]]; Rd = rz(ex[3]*g_)@ry(ex[4]*g_)@rx(tip+ex[5])
+        q = dst-Rd@(np.array(src)-POS[n]); p.R[n] = G[a].T@Rd; p.loc[n] = G[a].T@(q-T[a])-(POS[n]-POS[a])
     return p
+# ---- the forklift: places below are its own measures turned into centimetres of this person, whose floor point stands at FL_ROOT
+FL_SCALE = 1.25; FL_ROOT = np.array([0,.44,-.47]); FL_K = 100/(PP['scale']*FL_SCALE)
+fl = lambda x, y, z: (np.array([x,y,z], float)-FL_ROOT)*FL_K
+SEATF = [list(map(list, s)) for s in SEAT]
+FL = dict(hip=(0,-21.5,.3), lean=-15., bend=(3.,4.,5.), neck=4., head=3., foot=((13.,9.0,39.,0.),(12.5,20.5,64.5,-12.)), knee=.12, belly=-3., lap=[0.16, 4.21, -9.28, 4.97, 0.06, 50.71, 4.4, -0.25, 11.75], hand={'wrist': [-3.834, 2.885, 6.055], 'turn': [0.855, 0.824, 0.905], 'curl': [[73.089, 89.104, 60.567], [33.742, 57.414, 45.307], [38.28, 42.163, 29.419], [34.54, 38.825, 27.876]], 'thumb': [5.564, 7.83, 1.995], 'close': -2.146, 'spread': -4.019, 'sh': [-6.0, 0.0]})
+FL_RIM = dict(c=fl(0,1.61,-.131), r=.15*FL_K, up=np.array([0,-math.cos(2.18),math.sin(2.18)]), g=70.)
+def hands(p, st, h=None):
+    """closed hands on the rim; h: wrist place and hand turn in the rim's own frame, finger bends. Worked out for the left, mirrored for the right"""
+    h = h or FL['hand']; w = FL_RIM
+    for S_, sg in (('Left',1),('Right',-1)):
+        m = (lambda q: q) if sg > 0 else (lambda q: M_@q@M_); g = math.radians(w['g']-st*sg); X = np.array([1.,0,0]); r = X*math.sin(g)+w['up']*math.cos(g); T_ = -X*math.cos(g)+w['up']*math.sin(g); B = np.stack([T_, r, np.cross(T_, r)], 1)
+        a = np.array(h['turn'], float); E = B@turn_about(a+[0,0,1e-9], math.degrees(np.linalg.norm(a))); wr = w['c']+w['r']*r+B@np.array(h['wrist']); f = np.array([sg,1,1])
+        p.R[S_+'Shoulder'] = m(ry(h['sh'][0])@rz(h['sh'][1])); p.two(S_+'Arm', S_+'ForeArm', wr*f, np.array([.85,-1,-.25])*f, S_+'Hand', m(E)); p.fingers(S_, h['curl'], thumb=h['thumb'], close=h['close'], spread=h['spread'])
+def forklift(t):                   # seated high, close to a flat wheel, small corrections
+    a = 2*math.pi*t; st = 3.*math.sin(a)+1.2*math.sin(2*a); q = FL; p = Pose(np.array(q['hip'])+[.25*math.sin(a), 0, 0]); b = q['bend']
+    p.set('Hips', rx(q['lean'])); p.set('Spine', rx(b[0])@rz(.5*math.sin(a))); p.set('Spine1', rx(b[1]+.4*math.sin(2*a))); p.set('Spine2', rx(b[2])@ry(st*.2)); p.set('Neck', rx(q['neck'])); p.set('Head', rx(q['head']+.8*math.sin(2*a))@ry(5*math.sin(a-.5)))
+    if q['hand']: hands(p, st)
+    for S_, sg, f in (('Left',1,q['foot'][0]),('Right',-1,q['foot'][1])): p.leg(S_, (f[0]*sg, f[1], f[2]), foot(sg, -f[3], 5), q['knee'])
+    return lapfold(p, SEATF, q.get('lap'))
 def reachpose(k, tgt, press=0):
     p = Pose((0, -.4-1.0*k, 2.2*k)); p.set('Hips', ry(7*k)@rx(2*k)); p.set('Spine', rx(2.5*k)); p.set('Spine1', ry(5*k)@rx(1.5*k)); p.set('Spine2', ry(5*k)); p.set('Neck', ry(-6*k)@rx(4*k)); p.set('Head', ry(-7*k)@rx(5*k)); relaxed(p, 'Left', 2-5*k, 5.5, 15); relaxed(p, 'Right', 1, 4.8, 12); return p
 def push(t):                       # 2 s: arm comes up, finger presses, arm goes down again
@@ -227,12 +252,16 @@ def reach(t):                      # test pose: both arms up and out
         d = nrm(np.array([0,.9,.5]) if sg > 0 else np.array([0,.1,1.])); F = frame(d, np.array([-1.*sg,.2,0])); r = frame(HD, HL) if sg > 0 else frame(HD*[-1,1,1], HL*[-1,1,1]); p.R[S_+'Shoulder'] = rz(14*sg if sg > 0 else -4); p.two(S_+'Arm', S_+'ForeArm', np.array([20.*sg,y,z]), np.array([.9*sg,-.5,-.2]), S_+'Hand', F@r.T); p.fingers(S_, 2)
     return p
 def set_lap(vest, nrim, jeans):
+    lap_of(vest, nrim, jeans, drive, SEAT)
+    if WHO == 'driver': lap_of(vest, nrim, jeans, forklift, SEATF); SEATF[0][1][2] += FL['belly']
+def lap_of(vest, nrim, jeans, drive, SEAT):
     v = vest[:nrim]; w = weights(jeans, 'jeans'); q = skin(jeans, w, drive(0.)); X = np.abs(v[:,0]); fr = (v[:,2] > 4)&(np.abs(X-9) < 2.5)
     top = lambda z: float(q[(np.abs(np.abs(q[:,0])-10.) < 5.5)&(np.abs(q[:,2]-z) < 3)&(q[:,1] > 50)][:,1].max())+1.2
     y1 = float(v[fr][:,1].min()); z1 = float(v[fr&(v[:,1] < y1+2.5)][:,2].mean()); wv = weights(v, 'vest'); hz = skin(v, wv*0+np.eye(len(BN))[IX['Hips']], drive(0.)); c = (X < 9)&(v[:,2] > 4)
     k = np.argmin(np.abs(hz[c][:,1]-top(15.)-1.)); yw, zw = float(v[c][k,1]), float(v[c&(np.abs(v[:,1]-v[c][k,1]) < 2)][:,2].mean()); zl = float(hz[c&(np.abs(v[:,1]-yw) < 2)][:,2].mean())
     yk = min(yw, 103.); ln = yk-y1; SEAT[0] = ([0,yk,zw],[0,top(zl)+1.8,zl+(yw-yk)*.6]); ze = SEAT[0][1][2]+ln*.93; SEAT[1] = ([0,y1+.3,z1],[0,top(ze)+1.8,ze]); print('lap', SEAT, 'waist', yw)
 CLIPS = {'Idle': (idle, 6., True), 'Walk': (walk, WALK['T'], True), 'Run': (run, RUN['T'], True), 'Drive': (drive, 4., True), 'Push': (push, 2., False), 'Carry': (carry, 3., True)}
+if WHO == 'driver': CLIPS['Forklift'] = (forklift, 4., True)
 if __name__ == '__main__':
     for n, (f, T, loop) in CLIPS.items():
         # foot slide while on the ground, sole height, wrist to body

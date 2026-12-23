@@ -163,7 +163,8 @@
     "Run 0.70 s",
     "Drive 4.0 s",
     "Push 2.0 s (once)",
-    "Carry 3.0 s"
+    "Carry 3.0 s",
+    "Forklift 4.0 s"
    ],
    "placedBy": "game code",
    "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
@@ -232,7 +233,32 @@
    "run_m_per_s": 2.779,
    "drive": "hips 0.512 m above the floor, wheel centre 0.83 m up and 0.42 m ahead of the origin, wheel radius 0.161 m, tilted back",
    "push": "finger presses at half time, about 1.17 m up, a little right of the middle",
-   "carry": "hands 0.42 m apart at the wrists, 1.05 m up, for a box about 0.37 m wide"
+   "carry": "hands 0.42 m apart at the wrists, 1.05 m up, for a box about 0.37 m wide",
+   "forklift": {
+    "clip": "Forklift",
+    "loop": true,
+    "seconds": 4.0,
+    "onlyIn": [
+     "driver-hi.glb",
+     "driver-source.blend"
+    ],
+    "forklift": "forklift-ai.glb",
+    "parent": "Forklift_Body",
+    "rootOffset": [
+     0,
+     0.44,
+     -0.47
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": 1.25,
+    "meaning": "put the root of driver-hi.glb at rootOffset in the forklift own coordinates (y up, forks +z) with this uniform scale; no other offset. The origin is the cab floor under the hips",
+    "wheel": "made for the steering wheel at rest; both hands slide about 4 degrees back and forth along the rim. If the wheel is turned by the game, turn it only a little: the hands do not follow",
+    "measured": "game units x 100, whole loop: palms on the rim (0.1 to 0.2 pressed in, deepest hand point 0.9), belly to rim 0.7 free, left sole 0.2 above the mat, right boot 0.2 from the pedal, cap about 11 under the guard, buttocks 2.5 into the cushion, thighs up to 6 at its front edge, back up to 3.6 into the backrest"
+   }
   }
  },
  "unreal": {

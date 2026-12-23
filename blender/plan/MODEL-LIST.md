@@ -99,7 +99,7 @@ Folders: `jug` `rack` `washer` (finished first) · `caps` `robots` `cabinets` `c
 |---|---|---|---|
 | AI forklift; player's forklift with cab, wheel, levers, mast, forks | M | vehicles | plant.js, fkcam.js |
 | Motor-less hand pallet jack | M | vehicles / plantprops | crew.js |
-| Lead, crew character (coworker and helper), forklift driver, and their motions | M | people | own designs with a 55-bone skeleton (Idle, Walk, Run, Drive, Push, Carry). Vests: lead orange, coworker green, helper blue, driver yellow; green is a second picture, see `people/parts.json`. Stairs, jumping, smoking and getting out of the car have no own motion yet. The browser game still uses the downloaded characters and Mixamo motions |
+| Lead, crew character (coworker and helper), forklift driver, and their motions | M | people | own designs with a 55-bone skeleton (Idle, Walk, Run, Drive, Push, Carry; the driver also has Forklift). Vests: lead orange, coworker green, helper blue, driver yellow; green is a second picture, see `people/parts.json`. Stairs, jumping, smoking and getting out of the car have no own motion yet. The browser game still uses the downloaded characters and Mixamo motions |
 | Lead's SUV and the nine parked cars | M | cars-suv, cars-coupe, cars-sport, ... | own designs, spots in `plan/cars-in-the-lot.json`. Driver's door of the SUV opens (`DoorL`); the lead fits its seat (Drive motion); getting out is not tried yet. The browser game still uses "Generic Passenger Car Pack" by Comrade1280, CC BY 4.0 |
 | Hard hat | M | plantprops | |
 

@@ -1,0 +1,47 @@
+[
+ {
+  "name": "sport",
+  "glb": "sport.glb",
+  "what": "small two-seat sports car, pearl yellow, own design",
+  "nodes": [
+   "sport_hi",
+   "sport_mid",
+   "sport_lo"
+  ],
+  "origin": "on the ground, middle of the car; +y up, nose +z, driver's side +x, metres",
+  "size": [
+   1.9,
+   1.18,
+   3.92
+  ],
+  "triangles": {
+   "hi": 11206,
+   "mid": 1932,
+   "lo": 466,
+   "source": 241606
+  },
+  "materials": {
+   "CarPaint": "the hi body (clear coat)",
+   "CarTrim": "everything else, one 1024 texture set (colour, roughness/metal, normal, glow)",
+   "CarGlass": "see-through, hi only"
+  },
+  "movingParts": [
+   {
+    "object": "WheelFL, WheelFR, WheelRL, WheelRR (and _mid, _lo)",
+    "moves": "origin on the axle; rolls round x, front ones steer round y"
+   }
+  ],
+  "axles": {
+   "front_z": 1.2,
+   "rear_z": -1.265,
+   "wheel_radius": 0.318,
+   "half_track_front": 0.757,
+   "half_track_rear": 0.78
+  },
+  "gameSource": "parked cars in the lot (LOT.parked)",
+  "placedBy": "same spot and scale as the other parked cars",
+  "source": "sport-source.blend: detailed, doors as their own parts with hinge pivots",
+  "notes": "LOD: hi close, mid from about 12 m, lo from about 30 m. mid and lo carry windows, lamps and shut lines in the texture. Plate text WKND 7 is made up.",
+  "size_note": "width with mirrors; body 1.82"
+ }
+]

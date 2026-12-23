@@ -1,0 +1,65 @@
+[
+ {
+  "name": "sedan",
+  "glb": "sedan.glb",
+  "source": "sedan-source.blend",
+  "what": "Mid-size four-door family sedan, about eight years old, silver-blue metallic, bright window line, five-spoke alloys, dust on the sills. Own design, invented plate KD 7315.",
+  "gameSource": "one of the parked cars in the lot (models/cars.glb.js 'Sedan'); not wired into the game",
+  "origin": "on the ground, middle of the car; +y up, nose +z, driver side +x",
+  "size": [
+   1.94,
+   1.35,
+   4.37
+  ],
+  "triangles": {
+   "hi": 8251,
+   "mid": 1892,
+   "lo": 602
+  },
+  "materials": [
+   "SedanBody (one 1024 texture set: colour, normal; roughness/metal 512)",
+   "CarGlass (alpha blend, no texture; can be shared by all cars)"
+  ],
+  "movingParts": [
+   {
+    "object": "WheelFL",
+    "moves": "turns about its own x axis (rolling); front ones also about y (steering). Children of sedan_hi",
+    "pivot": [
+     0.737,
+     0.31,
+     1.325
+    ]
+   },
+   {
+    "object": "WheelFR",
+    "moves": "turns about its own x axis (rolling); front ones also about y (steering). Children of sedan_hi",
+    "pivot": [
+     -0.737,
+     0.31,
+     1.325
+    ]
+   },
+   {
+    "object": "WheelRL",
+    "moves": "turns about its own x axis (rolling); front ones also about y (steering). Children of sedan_hi",
+    "pivot": [
+     0.737,
+     0.31,
+     -1.284
+    ]
+   },
+   {
+    "object": "WheelRR",
+    "moves": "turns about its own x axis (rolling); front ones also about y (steering). Children of sedan_hi",
+    "pivot": [
+     -0.737,
+     0.31,
+     -1.284
+    ]
+   }
+  ],
+  "gameStates": "none (parked)",
+  "placedBy": "same units, axle positions and wheel size as the old Sedan, so the game scale CAR_K applies unchanged",
+  "notes": "Show one of sedan_hi / sedan_mid / sedan_lo at a time. mid and lo have their wheels built in. Doors do not open in the game file. In the source the front and rear doors are separate objects per side pair (DoorL_*, DoorRL_* hold both sides), wheels hang on empties at the axles; Unreal: import the .blend export or the GLB, 1 unit = 1 m. Left and right body sides share texture space in the GLB (mirrored); the source has its own unwraps."
+ }
+]

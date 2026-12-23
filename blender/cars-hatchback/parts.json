@@ -1,0 +1,5 @@
+{"parts": [{"name": "hatchback", "glb": "hatchback.glb", "source": "hatchback-source.blend", "what": "parked car: five-door sporty hatchback, solid mid grey, dark ten-spoke forked alloys, roof-edge spoiler",
+"gameSource": "js/intro.js carsStart/carsFit (the 'Hatchback' group of models/cars.glb.js)", "placedBy": "LOT.parked", "origin": "on the ground, middle of the car; nose +z, +y up, metres", "size": [2.11, 1.45, 4.18], "sizeNote": "1.80 wide without mirrors",
+"levels": {"hatchback_hi": 9085, "hatchback_mid": 2204, "hatchback_lo": 616}, "materials": ["HatchbackBody (one picture set: colour 1024, roughness/metal 512, normal 1024)", "CarGlass (alpha, hi only; can be shared by all cars)"],
+"movingParts": [{"object": "wheel_FL_*, wheel_FR_*, wheel_RL_*, wheel_RR_*", "moves": "roll about x (front ones steer about y); pivots at the axles: x +-0.772, y 0.325, z 1.28 and -1.27; tyre radius 0.325"}],
+"notes": "Children of each level node; show one level at a time. Doors do not open. Fuel flap only in the .blend. Plate text HB 7316 / WATER WORKS is invented."}]}

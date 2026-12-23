@@ -1,0 +1,142 @@
+{
+ "parts": [
+  {
+   "name": "lead hi",
+   "glb": "lead-hi.glb",
+   "what": "Shift lead, close up: hair tufts, lashes, all clips",
+   "gameSource": "player character",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.05,
+    1.79,
+    0.36
+   ],
+   "triangles": 17979,
+   "materials": [
+    "LeadHead (alpha cut-out .42, double sided)",
+    "LeadBody (double sided)"
+   ],
+   "movingParts": "52-bone skeleton, at most 4 weights a point",
+   "gameStates": [
+    "Idle 6.0 s",
+    "Walk 1.08 s",
+    "Run 0.70 s",
+    "Drive 4.0 s",
+    "Push 2.0 s (once)",
+    "Carry 3.0 s"
+   ],
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
+  },
+  {
+   "name": "lead mid",
+   "glb": "lead-mid.glb",
+   "what": "Shift lead, middle distance",
+   "gameSource": "player character",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.05,
+    1.79,
+    0.36
+   ],
+   "triangles": 4554,
+   "materials": [
+    "LeadHead (alpha cut-out .42, double sided)",
+    "LeadBody (double sided)"
+   ],
+   "movingParts": "52-bone skeleton, at most 4 weights a point",
+   "gameStates": "uses the clips of lead-hi.glb (same bone names)",
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
+  },
+  {
+   "name": "lead lo",
+   "glb": "lead-lo.glb",
+   "what": "Shift lead, far away",
+   "gameSource": "player character",
+   "origin": "floor, between the feet, facing +z",
+   "size": [
+    1.05,
+    1.79,
+    0.36
+   ],
+   "triangles": 1287,
+   "materials": [
+    "LeadHead (alpha cut-out .42, double sided)",
+    "LeadBody (double sided)"
+   ],
+   "movingParts": "52-bone skeleton, at most 4 weights a point",
+   "gameStates": "uses the clips of lead-hi.glb (same bone names)",
+   "placedBy": "game code",
+   "notes": "rest pose is a 35 degree A-pose; size is given in the rest pose"
+  }
+ ],
+ "clips": {
+  "note": "all clips stay in place; move the person at these speeds so the feet do not slide",
+  "walk_m_per_s": 1.12,
+  "run_m_per_s": 2.85,
+  "drive": "hips 0.525 m above the floor, wheel centre 0.85 m up and 0.43 m ahead, wheel radius 0.165 m, tilted back",
+  "push": "finger presses at half time, about 1.2 m up, a little right of the middle",
+  "carry": "hands 0.43 m apart at the wrists, 1.08 m up, for a box about 0.38 m wide"
+ },
+ "unreal": {
+  "source": "lead-source.blend: 1 unit = 1 m, scale applied, 2048 pictures packed, three meshes, six clips as NLA tracks",
+  "units": "import the GLB as it is (metres, y up are converted on import); from the .blend export FBX with scale 1.0",
+  "boneNames": {
+   "Hips": "pelvis",
+   "Spine": "spine_01",
+   "Spine1": "spine_02",
+   "Spine2": "spine_03",
+   "Neck": "neck_01",
+   "Head": "head",
+   "LeftShoulder": "clavicle_l",
+   "LeftArm": "upperarm_l",
+   "LeftForeArm": "lowerarm_l",
+   "LeftHand": "hand_l",
+   "LeftUpLeg": "thigh_l",
+   "LeftLeg": "calf_l",
+   "LeftFoot": "foot_l",
+   "LeftToeBase": "ball_l",
+   "LeftHandThumb1": "thumb_01_l",
+   "LeftHandThumb2": "thumb_02_l",
+   "LeftHandThumb3": "thumb_03_l",
+   "LeftHandIndex1": "index_01_l",
+   "LeftHandIndex2": "index_02_l",
+   "LeftHandIndex3": "index_03_l",
+   "LeftHandMiddle1": "middle_01_l",
+   "LeftHandMiddle2": "middle_02_l",
+   "LeftHandMiddle3": "middle_03_l",
+   "LeftHandRing1": "ring_01_l",
+   "LeftHandRing2": "ring_02_l",
+   "LeftHandRing3": "ring_03_l",
+   "LeftHandPinky1": "pinky_01_l",
+   "LeftHandPinky2": "pinky_02_l",
+   "LeftHandPinky3": "pinky_03_l",
+   "RightShoulder": "clavicle_r",
+   "RightArm": "upperarm_r",
+   "RightForeArm": "lowerarm_r",
+   "RightHand": "hand_r",
+   "RightUpLeg": "thigh_r",
+   "RightLeg": "calf_r",
+   "RightFoot": "foot_r",
+   "RightToeBase": "ball_r",
+   "RightHandThumb1": "thumb_01_r",
+   "RightHandThumb2": "thumb_02_r",
+   "RightHandThumb3": "thumb_03_r",
+   "RightHandIndex1": "index_01_r",
+   "RightHandIndex2": "index_02_r",
+   "RightHandIndex3": "index_03_r",
+   "RightHandMiddle1": "middle_01_r",
+   "RightHandMiddle2": "middle_02_r",
+   "RightHandMiddle3": "middle_03_r",
+   "RightHandRing1": "ring_01_r",
+   "RightHandRing2": "ring_02_r",
+   "RightHandRing3": "ring_03_r",
+   "RightHandPinky1": "pinky_01_r",
+   "RightHandPinky2": "pinky_02_r",
+   "RightHandPinky3": "pinky_03_r"
+  },
+  "note": "bones keep the names the browser game looks for; the list gives the Unreal mannequin name for each, for a retarget. Unreal has no root bone here: Hips is the top bone"
+ },
+ "build": "scripts/src: four.sh makes the shapes, all.sh lead makes pictures, mesh, skeleton and files. people.py holds what differs between people. Left and right arms and boots share the same place in the picture"
+}

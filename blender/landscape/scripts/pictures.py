@@ -3,8 +3,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy; WHAT, D = sys.argv[1], os.path.abspath(sys.argv[2]); S = int(sys.argv[3]) if len(sys.argv) > 3 else 36; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 bpy.ops.wm.read_factory_settings(use_empty=True) if WHAT == 'old' else bpy.ops.wm.open_mainfile(filepath=os.path.join(OUT, 'landscape-source.blend'))
 from looks import *; import random; sc = bpy.context.scene
-TINT = {'pine-a': '356638', 'pine-b': '2d5a30', 'spruce': '22482c', 'sapling': '356638', 'leafy-a': '5c9440', 'leafy-b': '4f8a3a', 'birch': '8fb04a', 'bush-a': '4a7b36', 'bush-b': '3e6e30'}; H = {'pine-a': 14, 'pine-b': 14, 'spruce': 19, 'sapling': 4.5, 'leafy-a': 11.5, 'leafy-b': 11.5, 'birch': 10.5, 'bush-a': 1, 'bush-b': 1}
-X = {'pine-a': -20, 'spruce': -12.5, 'leafy-a': -4, 'leafy-b': 6.5, 'birch': 14.5, 'pine-b': 21.5}; F = {'sapling': (-16.5, -6), 'bush-a': (0, -7), 'bush-b': (17.5, -7)}
+OLDT = {'pine-a': '356638', 'pine-b': '2d5a30', 'spruce': '22482c', 'sapling': '356638', 'leafy-a': '5c9440', 'leafy-b': '4f8a3a', 'birch': '8fb04a', 'bush-a': '4a7b36', 'bush-b': '3e6e30'}; H = {'pine-a': 14, 'pine-b': 14, 'spruce': 19, 'sapling': 4.5, 'leafy-a': 11.5, 'leafy-b': 11.5, 'birch': 10.5, 'bush-a': 1, 'bush-b': 1}
+NEWT = {'pine-a': '356638', 'pine-b': '2d5a30', 'pine-tall': '2f5f3a', 'pine-slim': '3a6b3a', 'pine-young': '3f7040', 'spruce': '22482c', 'sapling': '356638', 'bush-a': '4a7b36', 'bush-b': '3e6e30'}; TINT = OLDT if WHAT == 'old' else NEWT
+X = {'pine-a': -20, 'spruce': -12.5, 'leafy-a': -4, 'leafy-b': 6.5, 'birch': 14.5, 'pine-b': 21.5} if WHAT == 'old' else {'pine-a': -20, 'spruce': -12.5, 'pine-slim': -5, 'pine-tall': 5.5, 'pine-young': 13.5, 'pine-b': 21.5}; F = {'sapling': (-16.5, -6), 'bush-a': (0, -7), 'bush-b': (17.5, -7)}
 tint = lambda k: tuple(1.15*c for c in lin(TINT[k]))
 if WHAT != 'old':
     for o in list(sc.objects): o.hide_render = True
@@ -42,12 +43,23 @@ if WHAT == 'old':       # the game's cones and balls, sizes from buildForest
 if WHAT in ('old', 'new'): cam((3, -56, 4), (.6, 0, 8.6), 38); shoot(f'{D}/trees-{WHAT}.png', 1000, 460, S)
 if WHAT == 'lod':
     x = 0
-    for k in ('pine-a', 'leafy-b', 'birch'):
-        for l, w in (('src', 7.6), ('near', 7.6), ('mid', 7.6), ('far', 9.5)): copy(f'{k}_{l}', (x, 0, 0), .5, 1, tint(k)); x += w*{'pine-a': 1, 'leafy-b': 1.25, 'birch': .75}[k]
-    cam((x/2-4, -104, 6), (x/2-4, 0, 6.6), 39); shoot(f'{D}/lod.png', 1000, 260, S)
+    for k in ('pine-a', 'pine-tall', 'pine-slim', 'pine-young'):
+        for l, w in (('src', 7.6), ('near', 7.6), ('mid', 7.6), ('far', 9.5)): copy(f'{k}_{l}', (x, 0, 0), .5, 1, tint(k)); x += w*{'pine-a': 1, 'pine-tall': .85, 'pine-slim': .6, 'pine-young': .6}[k]
+    cam((x/2-4, -112, 8), (x/2-4, 0, 8.4), 39); shoot(f'{D}/lod.png', 1000, 260, S)
+def scatter(near, R):      # rocks, tufts and a trunk on grass and needles, as they stand in the game
+    for n, x, y, z, sc_ in (('rock-boulder', -1.35, 1.2, .3, 1), ('rock-slab', 1.75, .55, 2.9, 1), ('rock-mid-a', .55, 2.5, .8, 1.05), ('rock-mid-b', 3.1, 2.6, 2.2, 1.1), ('rock-cluster', .35, -.55, .4, 1)): copy(f'{n}_{near}', (x, y, 0), z, sc_)
+    P = [(-2.6, .55), (-2.35, .25), (-.35, .35), (-.1, .75), (-1.9, .15), (2.75, .35), (2.6, .0), (.95, .25), (1.2, 2.0), (3.6, 2.1), (-3.3, 1.6), (.2, -.95), (.95, -.75), (-3.0, -.6), (2.2, -1.0)]
+    for i, (x, y) in enumerate(P): copy(f"{('grass-tall', 'grass-short', 'grass-dry', 'grass-short', 'grass-tall')[i % 5]}_{near}", (x, y, 0), i*1.9, R.uniform(.7, 1.05))
+    for i in range(46): x, y = R.uniform(-5, 5.5), R.uniform(-1.6, 8); copy(f"{R.choice(('grass-patch', 'grass-short', 'grass-patch', 'grass-dry'))}_{near}", (x, y, 0), i*2.1, R.uniform(.5, .95))
+    for k, x, y in (('pine-a', -3.6, 7), ('pine-tall', 1.2, 9), ('pine-b', 5, 8), ('spruce', -8, 11), ('pine-slim', 8.5, 12), ('pine-a', 3.5, 15), ('pine-b', -3, 15), ('spruce', 0, 20), ('pine-a', -11, 18), ('pine-tall', 12, 18), ('pine-young', -5.6, 4.6)): copy(f'{k}_near', (x, y, 0), x, 1 if k != 'pine-young' else .5, tint(k))
+if WHAT in ('rocks', 'rockstest'):
+    g = src['grass-field'].data; bpy.data.objects.remove(bpy.data.objects['Floor']); link(bpy.data.objects.new('g', g), (30, 0, -.004))
+    import ground_geo as gg; fm = bpy.data.materials['ForestFloor']; link(gg.forest_floor([[0, x, 0, -y] for x, y in ((-3.6, 7), (1.2, 9), (5, 8), (-8, 11), (8.5, 12), (3.5, 15), (-3, 15), (0, 20), (-11, 18), (12, 18), (-3.5, 11), (2, 12), (6, 11), (0, 15), (7, 16), (-7, 15))], fm))
+    scatter('near', random.Random(3)); cam((.2, -5.0, 1.6), (.2, 1.6, .62), 34); shoot(f'{D}/rocks-new.png', 1000 if WHAT == 'rocks' else 700, 600 if WHAT == 'rocks' else 420, S)
 if WHAT == 'parts':
-    for i, (n, x, y, s) in enumerate((('rock-a_near', -2.2, 0, 1), ('rock-b_near', -.9, -.3, 1), ('rock-c_near', -.05, -.5, 1), ('grass-short_near', .8, -.4, 1), ('grass-tall_near', 1.7, -.2, 1), ('grass-tall_src', 2.7, 0, 1), ('grass-short_src', 3.3, -.8, 1), ('rock-a_src', -3.9, .2, 1))): copy(n, (x, y, 0), .4, s, tuple(1.2*c for c in lin('4f8a2e')) if 'grass' in n else (1, 1, 1))
-    floor.node_tree.nodes; cam((0, -7.5, 1.9), (-.1, 0, .35), 38); shoot(f'{D}/parts1.png', 1000, 330, S)
+    x = 0; floor.node_tree.nodes
+    for n, w in (('rock-boulder', 2.9), ('rock-mid-a', 1.7), ('rock-mid-b', 1.6), ('rock-slab', 2.2), ('rock-cluster', 1.5), ('grass-short', .9), ('grass-tall', .95), ('grass-dry', .95), ('grass-patch', 1.6)): copy(n+'_near', (x+w/2, 0, 0), .4); x += w
+    cam((x/2, -13.5, 2.2), (x/2, 0, .55), 37); shoot(f'{D}/parts1.png', 1000, 250, S)
     for o in list(sc.objects):
         if o.type in ('CAMERA', 'MESH') and not o.hide_render and o.name != 'Floor': bpy.data.objects.remove(o)
     copy('hill-a_near', (-150, 60, 0), 0, 1, lin('557d45')); copy('hill-b_near', (90, 60, 0), .4, 1, lin('6a8a4a')); copy('cloud-a_near', (-60, 40, 62), 0, 1); copy('cloud-b_near', (45, 40, 66), .3, 1)

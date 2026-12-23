@@ -2,11 +2,11 @@
 "pine-a_src": {
 "kind": "pine-a",
 "level": "src",
-"triangles": 9006,
+"triangles": 8998,
 "size": [
-6.86,
+6.87,
 14.35,
-7.02
+7.17
 ],
 "materials": [
 "Foliage",
@@ -18,9 +18,9 @@
 "level": "near",
 "triangles": 1500,
 "size": [
-7.32,
+7.24,
 14.35,
-7.44
+7.3
 ],
 "materials": [
 "Foliage",
@@ -32,13 +32,13 @@
 "level": "mid",
 "triangles": 300,
 "size": [
-7.82,
-14.35,
-8.09
+8.22,
+14.0,
+7.87
 ],
 "materials": [
 "Foliage",
-"Bark"
+"FoliageFar"
 ]
 },
 "pine-a_far": {
@@ -46,9 +46,9 @@
 "level": "far",
 "triangles": 48,
 "size": [
-7.17,
+7.01,
 14.0,
-7.32
+7.15
 ],
 "materials": [
 "FoliageFar"
@@ -57,9 +57,9 @@
 "pine-b_src": {
 "kind": "pine-b",
 "level": "src",
-"triangles": 9006,
+"triangles": 8998,
 "size": [
-6.45,
+6.48,
 14.36,
 6.46
 ],
@@ -73,9 +73,9 @@
 "level": "near",
 "triangles": 1500,
 "size": [
-6.76,
+6.78,
 14.36,
-6.76
+6.9
 ],
 "materials": [
 "Foliage",
@@ -87,13 +87,13 @@
 "level": "mid",
 "triangles": 300,
 "size": [
-7.43,
-14.36,
-7.02
+7.44,
+14.0,
+7.17
 ],
 "materials": [
 "Foliage",
-"Bark"
+"FoliageFar"
 ]
 },
 "pine-b_far": {
@@ -101,9 +101,174 @@
 "level": "far",
 "triangles": 48,
 "size": [
-6.49,
+7.02,
 14.0,
-6.62
+7.17
+],
+"materials": [
+"FoliageFar"
+]
+},
+"pine-tall_src": {
+"kind": "pine-tall",
+"level": "src",
+"triangles": 8996,
+"size": [
+6.13,
+18.36,
+6.03
+],
+"materials": [
+"Foliage",
+"Bark"
+]
+},
+"pine-tall_near": {
+"kind": "pine-tall",
+"level": "near",
+"triangles": 1498,
+"size": [
+6.44,
+18.36,
+6.58
+],
+"materials": [
+"Foliage",
+"Bark"
+]
+},
+"pine-tall_mid": {
+"kind": "pine-tall",
+"level": "mid",
+"triangles": 300,
+"size": [
+6.71,
+18.0,
+7.09
+],
+"materials": [
+"Foliage",
+"FoliageFar"
+]
+},
+"pine-tall_far": {
+"kind": "pine-tall",
+"level": "far",
+"triangles": 48,
+"size": [
+6.71,
+18.0,
+6.84
+],
+"materials": [
+"FoliageFar"
+]
+},
+"pine-slim_src": {
+"kind": "pine-slim",
+"level": "src",
+"triangles": 8998,
+"size": [
+3.9,
+12.35,
+3.96
+],
+"materials": [
+"Foliage",
+"Bark"
+]
+},
+"pine-slim_near": {
+"kind": "pine-slim",
+"level": "near",
+"triangles": 1500,
+"size": [
+4.06,
+12.35,
+4.19
+],
+"materials": [
+"Foliage",
+"Bark"
+]
+},
+"pine-slim_mid": {
+"kind": "pine-slim",
+"level": "mid",
+"triangles": 300,
+"size": [
+4.4,
+12.28,
+4.45
+],
+"materials": [
+"Foliage",
+"FoliageFar"
+]
+},
+"pine-slim_far": {
+"kind": "pine-slim",
+"level": "far",
+"triangles": 48,
+"size": [
+3.98,
+12.0,
+4.06
+],
+"materials": [
+"FoliageFar"
+]
+},
+"pine-young_src": {
+"kind": "pine-young",
+"level": "src",
+"triangles": 8998,
+"size": [
+3.49,
+6.23,
+3.37
+],
+"materials": [
+"Foliage",
+"Bark"
+]
+},
+"pine-young_near": {
+"kind": "pine-young",
+"level": "near",
+"triangles": 1200,
+"size": [
+3.54,
+6.34,
+3.47
+],
+"materials": [
+"Foliage",
+"Bark"
+]
+},
+"pine-young_mid": {
+"kind": "pine-young",
+"level": "mid",
+"triangles": 300,
+"size": [
+4.1,
+6.6,
+3.93
+],
+"materials": [
+"Foliage",
+"FoliageFar"
+]
+},
+"pine-young_far": {
+"kind": "pine-young",
+"level": "far",
+"triangles": 48,
+"size": [
+3.41,
+5.5,
+3.48
 ],
 "materials": [
 "FoliageFar"
@@ -112,11 +277,11 @@
 "spruce_src": {
 "kind": "spruce",
 "level": "src",
-"triangles": 9006,
+"triangles": 8998,
 "size": [
-6.29,
-19.8,
-6.25
+6.04,
+19.64,
+6.15
 ],
 "materials": [
 "Foliage",
@@ -128,9 +293,9 @@
 "level": "near",
 "triangles": 1500,
 "size": [
-6.37,
-20.08,
-6.18
+6.63,
+19.83,
+6.27
 ],
 "materials": [
 "Foliage",
@@ -142,13 +307,13 @@
 "level": "mid",
 "triangles": 300,
 "size": [
-7.14,
-20.68,
-6.9
+7.15,
+20.29,
+6.95
 ],
 "materials": [
 "Foliage",
-"Bark"
+"FoliageFar"
 ]
 },
 "spruce_far": {
@@ -156,9 +321,9 @@
 "level": "far",
 "triangles": 48,
 "size": [
-6.18,
+6.42,
 19.0,
-6.3
+6.55
 ],
 "materials": [
 "FoliageFar"
@@ -167,11 +332,11 @@
 "sapling_src": {
 "kind": "sapling",
 "level": "src",
-"triangles": 9006,
+"triangles": 8998,
 "size": [
-2.06,
+2.03,
 4.85,
-2.02
+2.01
 ],
 "materials": [
 "Foliage",
@@ -183,9 +348,9 @@
 "level": "near",
 "triangles": 824,
 "size": [
-2.03,
+2.1,
 4.85,
-2.14
+2.03
 ],
 "materials": [
 "Foliage",
@@ -197,13 +362,13 @@
 "level": "mid",
 "triangles": 300,
 "size": [
-2.3,
-5.02,
-2.25
+2.41,
+4.91,
+2.3
 ],
 "materials": [
 "Foliage",
-"Bark"
+"FoliageFar"
 ]
 },
 "sapling_far": {
@@ -211,174 +376,9 @@
 "level": "far",
 "triangles": 48,
 "size": [
-1.97,
+2.08,
 4.5,
-2.01
-],
-"materials": [
-"FoliageFar"
-]
-},
-"leafy-a_src": {
-"kind": "leafy-a",
-"level": "src",
-"triangles": 9000,
-"size": [
-7.39,
-11.92,
-7.55
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"leafy-a_near": {
-"kind": "leafy-a",
-"level": "near",
-"triangles": 1500,
-"size": [
-7.86,
-12.15,
-7.86
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"leafy-a_mid": {
-"kind": "leafy-a",
-"level": "mid",
-"triangles": 300,
-"size": [
-9.05,
-12.71,
-8.61
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"leafy-a_far": {
-"kind": "leafy-a",
-"level": "far",
-"triangles": 48,
-"size": [
-7.83,
-11.77,
-7.99
-],
-"materials": [
-"FoliageFar"
-]
-},
-"leafy-b_src": {
-"kind": "leafy-b",
-"level": "src",
-"triangles": 9000,
-"size": [
-9.19,
-11.54,
-8.61
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"leafy-b_near": {
-"kind": "leafy-b",
-"level": "near",
-"triangles": 1500,
-"size": [
-9.42,
-11.88,
-8.82
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"leafy-b_mid": {
-"kind": "leafy-b",
-"level": "mid",
-"triangles": 300,
-"size": [
-10.31,
-12.37,
-9.53
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"leafy-b_far": {
-"kind": "leafy-b",
-"level": "far",
-"triangles": 48,
-"size": [
-9.12,
-11.49,
-9.3
-],
-"materials": [
-"FoliageFar"
-]
-},
-"birch_src": {
-"kind": "birch",
-"level": "src",
-"triangles": 9000,
-"size": [
-4.36,
-10.95,
-4.2
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"birch_near": {
-"kind": "birch",
-"level": "near",
-"triangles": 1500,
-"size": [
-4.79,
-11.24,
-4.53
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"birch_mid": {
-"kind": "birch",
-"level": "mid",
-"triangles": 300,
-"size": [
-6.1,
-11.21,
-5.49
-],
-"materials": [
-"Foliage",
-"Bark"
-]
-},
-"birch_far": {
-"kind": "birch",
-"level": "far",
-"triangles": 48,
-"size": [
-4.63,
-10.88,
-4.72
+2.12
 ],
 "materials": [
 "FoliageFar"
@@ -387,39 +387,37 @@
 "bush-a_src": {
 "kind": "bush-a",
 "level": "src",
-"triangles": 4500,
+"triangles": 4496,
 "size": [
-2.19,
-1.63,
-2.19
+2.05,
+1.38,
+1.71
 ],
 "materials": [
-"Foliage",
-"Bark"
+"Foliage"
 ]
 },
 "bush-a_near": {
 "kind": "bush-a",
 "level": "near",
-"triangles": 750,
+"triangles": 748,
 "size": [
-2.31,
-1.79,
-2.34
+2.11,
+1.49,
+1.82
 ],
 "materials": [
-"Foliage",
-"Bark"
+"Foliage"
 ]
 },
 "bush-a_mid": {
 "kind": "bush-a",
 "level": "mid",
-"triangles": 186,
+"triangles": 150,
 "size": [
-2.44,
-1.99,
-2.48
+2.1,
+1.53,
+1.92
 ],
 "materials": [
 "Foliage"
@@ -430,9 +428,9 @@
 "level": "far",
 "triangles": 32,
 "size": [
-2.33,
-1.65,
-2.33
+2.24,
+1.29,
+2.24
 ],
 "materials": [
 "FoliageFar"
@@ -441,39 +439,37 @@
 "bush-b_src": {
 "kind": "bush-b",
 "level": "src",
-"triangles": 4500,
+"triangles": 4496,
 "size": [
-2.37,
-1.42,
-2.0
+1.84,
+1.01,
+2.39
 ],
 "materials": [
-"Foliage",
-"Bark"
+"Foliage"
 ]
 },
 "bush-b_near": {
 "kind": "bush-b",
 "level": "near",
-"triangles": 750,
+"triangles": 748,
 "size": [
-2.48,
-1.45,
-2.08
+1.68,
+1.15,
+2.48
 ],
 "materials": [
-"Foliage",
-"Bark"
+"Foliage"
 ]
 },
 "bush-b_mid": {
 "kind": "bush-b",
 "level": "mid",
-"triangles": 186,
+"triangles": 150,
 "size": [
-2.87,
-1.83,
-2.46
+1.64,
+1.38,
+2.58
 ],
 "materials": [
 "Foliage"
@@ -484,9 +480,9 @@
 "level": "far",
 "triangles": 32,
 "size": [
-2.5,
-1.33,
-2.5
+1.65,
+0.94,
+1.65
 ],
 "materials": [
 "FoliageFar"
@@ -495,193 +491,349 @@
 "grass-short_src": {
 "kind": "grass-short",
 "level": "src",
-"triangles": 2520,
+"triangles": 6200,
 "size": [
-0.5,
-0.26,
-0.5
+0.42,
+0.27,
+0.4
 ],
 "materials": [
-"Foliage"
+"GrassBlade"
 ]
 },
 "grass-short_near": {
 "kind": "grass-short",
 "level": "near",
-"triangles": 28,
+"triangles": 48,
 "size": [
-0.56,
-0.28,
-0.54
+0.41,
+0.24,
+0.59
 ],
 "materials": [
-"Foliage"
+"GrassTuft"
 ]
 },
 "grass-short_far": {
 "kind": "grass-short",
 "level": "far",
-"triangles": 4,
+"triangles": 8,
 "size": [
-0.58,
-0.27,
-0.47
+0.4,
+0.3,
+0.4
 ],
 "materials": [
-"Foliage"
+"GrassTuft"
 ]
 },
 "grass-tall_src": {
 "kind": "grass-tall",
 "level": "src",
-"triangles": 2520,
+"triangles": 7136,
 "size": [
-0.87,
-0.55,
-0.86
+0.81,
+0.76,
+0.7
 ],
 "materials": [
-"Foliage"
+"GrassBlade"
 ]
 },
 "grass-tall_near": {
 "kind": "grass-tall",
 "level": "near",
-"triangles": 28,
+"triangles": 56,
 "size": [
-0.86,
-0.64,
-0.82
+0.84,
+0.63,
+0.84
 ],
 "materials": [
-"Foliage"
+"GrassTuft"
 ]
 },
 "grass-tall_far": {
 "kind": "grass-tall",
 "level": "far",
-"triangles": 4,
+"triangles": 8,
 "size": [
-0.85,
-0.64,
-0.84
+0.59,
+0.72,
+0.59
 ],
 "materials": [
-"Foliage"
+"GrassTuft"
 ]
 },
-"rock-a_src": {
-"kind": "rock-a",
+"grass-dry_src": {
+"kind": "grass-dry",
 "level": "src",
-"triangles": 5120,
+"triangles": 7240,
 "size": [
-1.65,
-1.2,
-1.18
+0.73,
+0.61,
+0.69
 ],
 "materials": [
-"Rock"
+"GrassBlade"
 ]
 },
-"rock-a_near": {
-"kind": "rock-a",
+"grass-dry_near": {
+"kind": "grass-dry",
 "level": "near",
-"triangles": 320,
+"triangles": 48,
 "size": [
-1.62,
-1.19,
-1.17
+0.74,
+0.46,
+0.75
 ],
 "materials": [
-"Rock"
+"GrassTuft"
 ]
 },
-"rock-a_far": {
-"kind": "rock-a",
+"grass-dry_far": {
+"kind": "grass-dry",
 "level": "far",
-"triangles": 80,
+"triangles": 8,
 "size": [
-1.58,
-1.08,
-1.15
+0.54,
+0.58,
+0.54
+],
+"materials": [
+"GrassTuft"
+]
+},
+"grass-patch_src": {
+"kind": "grass-patch",
+"level": "src",
+"triangles": 10416,
+"size": [
+1.1,
+0.38,
+1.2
+],
+"materials": [
+"GrassBlade"
+]
+},
+"grass-patch_near": {
+"kind": "grass-patch",
+"level": "near",
+"triangles": 56,
+"size": [
+1.19,
+0.3,
+1.22
+],
+"materials": [
+"GrassTuft"
+]
+},
+"grass-patch_far": {
+"kind": "grass-patch",
+"level": "far",
+"triangles": 8,
+"size": [
+0.72,
+0.36,
+0.72
+],
+"materials": [
+"GrassTuft"
+]
+},
+"rock-boulder_src": {
+"kind": "rock-boulder",
+"level": "src",
+"triangles": 6954,
+"size": [
+2.53,
+1.43,
+1.73
 ],
 "materials": [
 "Rock"
 ]
 },
-"rock-b_src": {
-"kind": "rock-b",
+"rock-boulder_near": {
+"kind": "rock-boulder",
+"level": "near",
+"triangles": 1159,
+"size": [
+2.52,
+1.41,
+1.72
+],
+"materials": [
+"Rock"
+]
+},
+"rock-boulder_far": {
+"kind": "rock-boulder",
+"level": "far",
+"triangles": 89,
+"size": [
+2.53,
+1.45,
+1.73
+],
+"materials": [
+"Rock"
+]
+},
+"rock-mid-a_src": {
+"kind": "rock-mid-a",
 "level": "src",
-"triangles": 5120,
+"triangles": 3534,
+"size": [
+1.27,
+0.81,
+0.98
+],
+"materials": [
+"Rock"
+]
+},
+"rock-mid-a_near": {
+"kind": "rock-mid-a",
+"level": "near",
+"triangles": 589,
+"size": [
+1.28,
+0.8,
+0.99
+],
+"materials": [
+"Rock"
+]
+},
+"rock-mid-a_far": {
+"kind": "rock-mid-a",
+"level": "far",
+"triangles": 90,
+"size": [
+1.27,
+0.82,
+1.0
+],
+"materials": [
+"Rock"
+]
+},
+"rock-mid-b_src": {
+"kind": "rock-mid-b",
+"level": "src",
+"triangles": 4008,
+"size": [
+1.12,
+0.92,
+0.94
+],
+"materials": [
+"Rock"
+]
+},
+"rock-mid-b_near": {
+"kind": "rock-mid-b",
+"level": "near",
+"triangles": 668,
 "size": [
 1.11,
-0.52,
-0.92
+0.92,
+0.94
 ],
 "materials": [
 "Rock"
 ]
 },
-"rock-b_near": {
-"kind": "rock-b",
-"level": "near",
-"triangles": 320,
-"size": [
-1.05,
-0.51,
-0.9
-],
-"materials": [
-"Rock"
-]
-},
-"rock-b_far": {
-"kind": "rock-b",
+"rock-mid-b_far": {
+"kind": "rock-mid-b",
 "level": "far",
-"triangles": 80,
+"triangles": 88,
 "size": [
-1.03,
-0.48,
-0.89
+1.12,
+0.9,
+0.94
 ],
 "materials": [
 "Rock"
 ]
 },
-"rock-c_src": {
-"kind": "rock-c",
+"rock-slab_src": {
+"kind": "rock-slab",
 "level": "src",
-"triangles": 5120,
+"triangles": 4128,
 "size": [
-0.66,
-0.53,
-0.51
+1.88,
+0.51,
+1.26
 ],
 "materials": [
 "Rock"
 ]
 },
-"rock-c_near": {
-"kind": "rock-c",
+"rock-slab_near": {
+"kind": "rock-slab",
 "level": "near",
-"triangles": 320,
+"triangles": 688,
 "size": [
-0.63,
-0.53,
-0.51
+1.88,
+0.49,
+1.24
 ],
 "materials": [
 "Rock"
 ]
 },
-"rock-c_far": {
-"kind": "rock-c",
+"rock-slab_far": {
+"kind": "rock-slab",
 "level": "far",
-"triangles": 80,
+"triangles": 90,
 "size": [
-0.62,
+1.9,
 0.49,
-0.47
+1.24
+],
+"materials": [
+"Rock"
+]
+},
+"rock-cluster_src": {
+"kind": "rock-cluster",
+"level": "src",
+"triangles": 5844,
+"size": [
+1.25,
+0.5,
+0.87
+],
+"materials": [
+"Rock"
+]
+},
+"rock-cluster_near": {
+"kind": "rock-cluster",
+"level": "near",
+"triangles": 974,
+"size": [
+1.25,
+0.5,
+0.87
+],
+"materials": [
+"Rock"
+]
+},
+"rock-cluster_far": {
+"kind": "rock-cluster",
+"level": "far",
+"triangles": 129,
+"size": [
+1.24,
+0.5,
+0.86
 ],
 "materials": [
 "Rock"
@@ -794,14 +946,27 @@
 "grass-field": {
 "kind": "grass-field",
 "level": "near",
-"triangles": 3200,
+"triangles": 7968,
 "size": [
-1800.0,
+1872.0,
 0.0,
-1800.0
+1872.0
 ],
 "materials": [
 "Grass"
+]
+},
+"forest-floor": {
+"kind": "forest-floor",
+"level": "near",
+"triangles": 5762,
+"size": [
+384.0,
+0.0,
+388.0
+],
+"materials": [
+"ForestFloor"
 ]
 },
 "treeline-ring-near": {

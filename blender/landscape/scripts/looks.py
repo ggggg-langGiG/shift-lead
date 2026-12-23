@@ -6,7 +6,7 @@ lin = lambda s: tuple(int(s[i:i+2], 16)/255 for i in (0, 2, 4))      # as three 
 def image(f):
     i = bpy.data.images.get(f)
     return i or bpy.data.images.load(os.path.join(TEX, f))
-def pmat(name, tex=None, tint=(1, 1, 1), rough=.9, vcol=True, clip=False, emit=False, spec=.25, rnd=0):
+def pmat(name, tex=None, tint=(1, 1, 1), rough=.9, vcol=True, clip=False, emit=False, spec=.25, normal=None, fade=False):
     """Principled material: texture x Tint vertex colour x tint; clip = cut-out leaves. tint may be 'object' (the object's own colour)."""
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
     p.inputs['Roughness'].default_value = rough; p.inputs['Specular IOR Level'].default_value = spec; col = None
@@ -21,6 +21,8 @@ def pmat(name, tex=None, tint=(1, 1, 1), rough=.9, vcol=True, clip=False, emit=F
             c = nt.nodes.new('ShaderNodeMath'); c.operation = 'GREATER_THAN'; c.inputs[1].default_value = .4; nt.links.new(t.outputs['Alpha'], c.inputs[0]); nt.links.new(c.outputs[0], p.inputs['Alpha'])
     if vcol:
         a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Tint'; col = mul(col, a.outputs['Color']) if col else a.outputs['Color']
+    if normal: bump(nt, p, normal)
+    if fade: nt.links.new(a.outputs['Alpha'], p.inputs['Alpha'])
     if tint == 'object': o = nt.nodes.new('ShaderNodeObjectInfo'); col = mul(col, o.outputs['Color'])
     elif tint != (1, 1, 1) and col: col = mul(col, tint)
     if col: nt.links.new(col, p.inputs['Base Color'])
@@ -31,10 +33,13 @@ def pmat(name, tex=None, tint=(1, 1, 1), rough=.9, vcol=True, clip=False, emit=F
         else: mx.inputs[0].default_value = 1
         nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
     return m
-def export_mat(name, tex=None, base=(1, 1, 1), rough=.9):   # the plain version the GLB writer reads
+def bump(nt, p, f):
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = image(f); t.image.colorspace_settings.name = 'Non-Color'; n = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(t.outputs['Color'], n.inputs['Color']); nt.links.new(n.outputs[0], p.inputs['Normal'])
+def export_mat(name, tex=None, base=(1, 1, 1), rough=.9, normal=None):   # the plain version the GLB writer reads
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Roughness'].default_value = rough
     if tex: t = nt.nodes.new('ShaderNodeTexImage'); t.image = image(tex); nt.links.new(t.outputs['Color'], p.inputs['Base Color'])
     else: p.inputs['Base Color'].default_value = (*base, 1)
+    if normal: bump(nt, p, normal)
     return m
 def aim(o, at): o.rotation_euler = (V(at)-o.location).to_track_quat('-Z', 'Y').to_euler()
 def link(o, loc=None, rz=0, s=None, col=None):
@@ -47,7 +52,7 @@ def link(o, loc=None, rz=0, s=None, col=None):
 def plane(half, mat, name='Floor'):
     m = bpy.data.meshes.new(name); m.from_pydata([(-half, -half, 0), (half, -half, 0), (half, half, 0), (-half, half, 0)], [], [(0, 1, 2, 3)]); m.materials.append(mat)
     u = m.uv_layers.new(name='UVMap')
-    for l in m.loops: v = m.vertices[l.vertex_index].co; u.data[l.index].uv = (v.x/6, v.y/6)
+    for l in m.loops: v = m.vertices[l.vertex_index].co; u.data[l.index].uv = (v.x/4, v.y/4)
     return link(bpy.data.objects.new(name, m))
 def studio(sun=3.2, world=.75, at=(-.5, -.75, .8), soft=.12):
     w = bpy.data.worlds.new('W'); sc = bpy.context.scene; sc.world = w; w.use_nodes = True; b = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); b.inputs[0].default_value = (.82, .87, .95, 1); b.inputs[1].default_value = world

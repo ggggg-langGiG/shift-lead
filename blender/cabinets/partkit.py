@@ -32,7 +32,7 @@ def obj(name, org=(0, 0, 0), keep=False, parent=None):
     CUR[0] = key
 def copy_of(name, src, org, parent=None): S.inst.append((name, src, V(org), parent))   # another object sharing src's mesh
 def live(name, at, ry=0):
-    """An empty: PLACE_ = another finished model goes here, turned ry about y; LIVE_ = the game draws or reads something here."""
+    """An empty: PLACE_ = another finished model goes here, turned ry about y (Cap_ also upside down); LIVE_ = the game draws or reads something here."""
     shared = ('StackLight', 'TouchPanel', 'PanelLamp', 'PhotoEye', 'Reflector', 'ControlBox', 'StatusBox', 'EyePost', 'Fence', 'Stool', 'GloveBox', 'Cap_')
     S.empties[('PLACE_' if name.startswith(shared) else 'LIVE_') + name] = at; S.yaw[('PLACE_' if name.startswith(shared) else 'LIVE_') + name] = ry
 @contextmanager
@@ -304,7 +304,9 @@ def finish(at=(0, 0, 0)):
         par = OBJ[n].parent; o.parent = objs[par] if par else root
         if par: o.location = V(B(OBJ[n].org)) - V(B(OBJ[par].org))
         o.data.calc_loop_triangles(); tris += len(o.data.loop_triangles)
-    for n, p in S.empties.items(): e = bpy.data.objects.new(n, None); e.empty_display_size = .1; e.rotation_euler = (0, 0, S.yaw[n]); e.location = B(p); e.parent = root if 'Cap_' not in n else objs['CapTray']; e.location = V(e.location) - (V() if 'Cap_' not in n else objs['CapTray'].location); coll.objects.link(e)
+    for n, p in S.empties.items():
+        loose = 'Cap_' in n; e = bpy.data.objects.new(n, None); e.empty_display_size = .1; e.rotation_euler = (0, math.pi if loose else 0, S.yaw[n])     # loose caps lie top down, pull tab up
+        e.parent = objs['CapTray'] if loose else root; e.location = V(B(p)) - (objs['CapTray'].location if loose else V()); coll.objects.link(e)
     root.location = B(at)
     bad = {o.name for o in objs.values() for p in o.data.polygons if p.area < 1e-10}
     pts = [q - V(b.org) * 0 for b in OBJ.values() for q in b.v]; lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]

@@ -152,7 +152,7 @@ def slots(fill):
         with face('-x', (-.071, 1.985, slotZ(0))): lathe([(.0165, 0), (.015, .008), (.009, .014), (0, .016)], 'LampOff', 0, 0, 0, rot=k.FR, s=8, crease=.4)
         for n in range(1, 12): copy_of(f'HeadLamp_{n + 1:02d}', 'HeadLamp_01', (-.075, 1.985, slotZ(n)), 'HeadCarriage')
     else:
-        obj('JugWater_01', (0, 1.05, slotZ(0)), keep=True); lathe([(0, 0), (.13, 0), (.13, 1), (0, 1)], 'FillWater', 0, 1.05, slotZ(0), s=16)
+        obj('JugWater_01', (0, 1.05, slotZ(0)), keep=True); lathe([(0, .08), (.03, .08), (.055, .066), (.08, .036), (.108, 0), (.13, 0), (.13, 1), (0, 1)], 'FillWater', 0, 1.05, slotZ(0), s=16)     # hollow underneath, over the jug's pushed-in bottom
         for n in range(1, 12): copy_of(f'JugWater_{n + 1:02d}', 'JugWater_01', (0, 1.05, slotZ(n)))
         for z, r, nm in ((-.55, .13, 'ProductWater'), (.55, .11, 'CipReturn')):   # sleeves the overhead pipes stand in
             obj(f'PipeSleeve_{nm}', (.35, 2.9, z), keep=True); lathe([(r + .07, 0), (r + .07, .02), (r + .025, .026), (r + .025, .085), (r + .004, .09)], ST, .35, 2.898, z, s=16)
@@ -377,7 +377,7 @@ def closeup_reject():
     box(w, t, d, CB, 0, t / 2, .6, .002)
     for s in (-1, 1): box(w, h, t, CB, 0, h / 2, .6 + s * (d / 2 - t / 2), .002); box(t, h, d - 2 * t, CB, s * (w / 2 - t / 2), h / 2, .6, .002)
     for s in (-1, 1): box(w, .01, .07, CB, 0, h - .02, .6 + s * (d / 2 + .028), .002, Matrix.Rotation(s * .7, 3, 'X'))
-    for n in range(6): live(f'Cap_{n + 1}', (-.15 + (n % 3) * .15, .09, .53 + (n // 3) * .14))
+    for n in range(6): live(f'Cap_{n + 1}', (-.15 + (n % 3) * .15, .09, .53 + (n // 3) * .14), (n % 3 - 1) * .3)
 
 def pipe_run(a, b, r, liquid, name, caps=True):
     a, b = V(a), V(b); d = b - a; q = V((0, 1, 0)).rotation_difference(d).to_matrix(); L = d.length

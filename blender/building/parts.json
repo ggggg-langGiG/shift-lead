@@ -1525,13 +1525,12 @@
    7.502,
    3.292
   ],
-  "triangles": 6714,
+  "triangles": 7092,
   "materials": [
-   "EyeIrisInner",
-   "EyeIrisRed",
+   "EyeCornea",
+   "EyeIris",
    "EyeLampRed",
    "EyeLidMetal",
-   "EyePupil",
    "EyeWhite",
    "GalvanisedSteel",
    "RoofSteelDark",
@@ -1565,7 +1564,7 @@
    "blink"
   ],
   "placedBy": "layout.json (1 placed)",
-  "notes": "Eyelids shut = as built. Live: lids turn 1.05 rad and it blinks. The white is painted (textures/eye-white.jpg, make_eye_texture.py: yellowed, veins, pinker at the back; 1024 px in the GLB, 2048 in the .blend) and turns with the ball."
+  "notes": "Eyelids shut = as built. Live: lids turn 1.05 rad and it blinks. The white is painted (textures/eye-white.jpg, make_eye_texture.py: yellowed, veins, pinker at the back; 1024 px in the GLB, 2048 in the .blend), the iris and pupil too (textures/eye-iris.jpg, make_iris_texture.py, 1024 px); both turn with the ball. EyeCornea is a thin see-through mirror coat in front of the sunk iris: no cast or received shadow on it. Browser: in the dim hall its glints show better with blending = AdditiveBlending, opacity 2, envMapIntensity 1.6, depthWrite false (tried in the game). Unreal: a translucent material with the alpha of its picture as opacity, metallic 1, roughness .05."
  },
  {
   "name": "WallText_TheEyeIs",

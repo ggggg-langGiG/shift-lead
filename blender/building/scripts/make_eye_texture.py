@@ -18,7 +18,7 @@ mix=lambda k,c:img+(C(*c)-img)*k[...,None]
 img=mix(np.clip(.16+.13*noise(3,120),0,.5),(214,190,138))                            # yellow patches
 img=mix(.6*sm(.65,1.4,t),(208,142,120));img=mix(.85*sm(1.1,2.1,t),(146,72,60))      # pinker, then darker
 img=mix(np.clip(.16*noise(4,60),0,.25)*sm(.7,1.3,th),(204,112,94))                    # blotches
-img=mix(.5*np.exp(-((th-A0-.01)/.06)**2),(168,52,40))                               # faint red ring round the iris
+img=mix(.34*np.exp(-((th-A0-.01)/.065)**2)*np.clip(.9+.3*noise(23,60),.3,1.4),(168,52,40))                               # faint red ring round the iris
 rng=np.random.default_rng(11);thick=Image.new('L',(W,W),0);fine=Image.new('L',(W,W),0);dt,df=ImageDraw.Draw(thick),ImageDraw.Draw(fine)
 P=lambda a,p:((1+r_of(a)*math.cos(p))*W/2,(1-r_of(a)*math.sin(p))*W/2)
 PX=(1-R0)*.98/(A1-A0)*W/2                              # pixels per radian
@@ -47,4 +47,6 @@ img=mix(g(fine,.5*SS)*.88*far,(172,38,32));img=mix(g(thick,1.0*SS)*.92*far,(138,
 img=mix(np.clip(g(thick,1*SS)-g(thick.transform(thick.size,Image.AFFINE,(1,0,-5*SS,0,1,-5*SS)),1.5*SS),0,1)*.35*far,(205,80,66))  # lit edge: they stand up a little
 img+=(noise(5,3)*1.6)[...,None]
 edge=C(146,72,60);img=img+(edge-img)*sm(A1-.4,A1-.04,th)[...,None]                       # ends in one colour: the plain back of the ball
+lw=.012*noise(21,70)+.006*noise(22,22);img=mix(.28*(1-sm(.41,.52,th+lw)),(112,52,38));img=mix(.95*(1-sm(.380,.458,th+lw)),(30,13,10))   # the soft dark ring round the iris, melting into the white
+img=img*(1-.30*sm(.35,1.0,np.sin(ph))*sm(.45,1.0,th))[...,None]                          # soft shadow from the upper lid
 Image.fromarray(np.clip(img,0,255).astype('uint8')).save(os.path.join(O,'eye-white.jpg'),quality=90,subsampling=0);print('vessels',count[0])

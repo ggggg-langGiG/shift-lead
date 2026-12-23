@@ -273,32 +273,24 @@ def cap(r0, a, b, mat, s, n):
     """A slice of a sphere round +z from angle a to b (radians)."""
     lathe([(r0 * math.sin(a + (b - a) * k / n) if a + (b - a) * k / n > 1e-6 else 0, r0 * math.cos(a + (b - a) * k / n)) for k in range(n, -1, -1)], mat, 0, 0, 0, rot=FZ, s=s, crease=.5)
 obj('WatcherEye_Ball', (0, 0, 0)); R = .5 * K
-cap(R, .46, math.pi, WH_, 48 if HI else 36, 24 if HI else 18)
+A0 = .405; cap(R, A0, math.pi, WH_, 48 if HI else 36, 24 if HI else 18)    # the white, starting at the iris
 b_ = OBJ['WatcherEye_Ball']                            # the painted white is laid on looking straight at the pupil: angle from the pupil = distance from the picture's middle
 for i, q_ in enumerate(b_.v):
     t_, p_ = math.acos(max(-1, min(1, q_.z / q_.length))), math.atan2(q_.y, q_.x); r_ = .15 + .85 * .98 * min(1, (t_ - .46) / 1.84); b_.uv[i] = (.5 + .5 * r_ * math.cos(p_), .5 + .5 * r_ * math.sin(p_))
-lathe([(R * math.sin(.46), R * math.cos(.46)), (R * 1.012 * math.sin(.455), R * 1.012 * math.cos(.455)), (R * 1.012 * math.sin(.40), R * 1.012 * math.cos(.40))], 'EyePupil', 0, 0, 0, rot=FZ, s=36)
-q = 48; ri, rp = R * 1.012 * math.sin(.40), R * math.sin(.21); zi, zp = R * 1.012 * math.cos(.40), R * .985                    # iris: a shallow dish of fibres
-import random; rnd = random.Random(7); vs, ns, f1, f2 = [], [], [], []
-jag = [rnd.uniform(.35, .75) for _ in range(q)]
-for k in range(q):
-    a, b, m_ = 2 * math.pi * k / q, 2 * math.pi * (k + 1) / q, 2 * math.pi * (k + .5) / q; P3 = lambda r_, z_, t: (r_ * math.cos(t), r_ * math.sin(t), z_)
-    j = jag[k]; rm, zm = rp + (ri - rp) * j, zp + (zi - zp) * j; tilt = (math.cos(a) * .5 + rnd.uniform(-.3, .3), math.sin(a) * .5 + rnd.uniform(-.3, .3), 1)
-    A, B, C, D, E_ = P3(rp, zp, a), P3(rp, zp, b), P3(ri, zi, b), P3(ri, zi, a), P3(rm, zm, m_)
-    emit([A, B, E_], [tilt] * 3, [[0, 1, 2]], 'EyeIrisInner'); emit([B, C, D, A, E_], [tilt] * 5, [[0, 1, 4], [1, 2, 4], [2, 3, 4]], 'EyeIrisRed')
-lathe([(rp, zp), (rp * .96, zp + .02), (rp * .6, zp + .05), (0, zp + .06)], 'EyePupil', 0, 0, 0, rot=FZ, s=30, crease=.3)
+def paint_(name, prof, half, s):
+    """A turned piece facing +z with its picture laid on straight from the front; half = the picture's half width in metres."""
+    n0 = len(b_.v); lathe(prof, name, 0, 0, 0, rot=FZ, s=s, crease=.5)
+    for i in range(n0, len(b_.v)): b_.uv[i] = (.5 + .5 * b_.v[i].x / half, .5 + .5 * b_.v[i].y / half)
+ri, zi = R * math.sin(A0), R * math.cos(A0); s_ = 48 if HI else 36
+paint_('EyeIris', [(ri, zi), (.50, zi - .018), (.40, zi - .034), (.30, zi - .044), (.15, zi - .05), (0, zi - .052)], .58, s_)      # iris and pupil: a shallow dish, sunk behind the cornea
+rc, zc, zt = .655, R * math.cos(math.asin(.655 / R)) - .003, 1.545; hc = zt - zc; Rc = (rc * rc + hc * hc) / (2 * hc); n_ = 14 if HI else 8; ac = math.asin(rc / Rc)
+paint_('EyeCornea', [(Rc * math.sin(ac * (1 - k / n_)) if k < n_ else 0, zt - Rc + Rc * math.cos(ac * (1 - k / n_))) for k in range(n_ + 1)], rc, s_)        # the clear bulge in front (inside the lids' 1.58 m)
 def lid(name, sg):
     obj(name, (0, 0, 0)); r0, r1 = .56 * K, .545 * K; sm = 32; T_ = 9     # half-sphere shell, edge along the eye's middle, hinged on x
     M3 = Matrix.Identity(3) if sg > 0 else Matrix.Rotation(math.pi, 3, 'Z')
     P1 = [(r0 * math.cos(math.radians(90 * k / T_)), r0 * math.sin(math.radians(90 * k / T_))) for k in range(T_)] + [(0, r0)]
     e = .012; P1[0] = (r0, e); lathe(P1, LID, 0, 0, 0, s=sm, rot=M3); P2 = [(0, r1)] + [(r1 * math.cos(math.radians(90 * k / T_)), r1 * math.sin(math.radians(90 * k / T_))) for k in range(T_ - 1, 0, -1)] + [(r1, e)]
-    vs = len(OBJ[name].v); lathe(P2, LID, 0, 0, 0, s=sm, rot=M3)
-    b = OBJ[name]                                      # the inside faces look at the ball
-    for i in range(vs, len(b.n)): b.n[i] = -b.n[i]
-    cnt = 0
-    for i, f in enumerate(b.f):
-        if min(f) >= vs: b.f[i] = f[::-1]
-    lathe([(r1, e), (r1, e), (r0, e)][1:], LID, 0, 0, 0, s=sm, rot=M3) if False else None
+    lathe(P2, LID, 0, 0, 0, s=sm, rot=M3)              # the inside, facing the ball (the outline runs the other way round)
     lathe([(r1 - .004, e), (r0 + .022, e), (r0 + .022, e + .07), (r0 - .003, e + .075)], DK, 0, 0, 0, s=sm, rot=M3)                      # heavy rim
     for k in range(-2, 3) if HI else (-1, 0, 1):       # raised seams running back over the lid
         a = math.radians(90 + k * 32); pts = [M3 @ V((r0 * 1.004 * math.cos(math.radians(t)) * math.cos(a), r0 * 1.004 * math.sin(math.radians(t)), r0 * 1.004 * math.cos(math.radians(t)) * math.sin(a))) for t in range(4, 88, 12)]
@@ -352,15 +344,15 @@ B = lambda p: (p[0], -p[2], p[1])
 SPEC = {CON: ('concrete-wall.jpg', 0, .93), FLR: ('concrete-floor.jpg', 0, .52), 'FoundationConcrete': ('#7d807e', 0, .95), YEL: ('#f2c200', .15, .42), SAF: ('#ffc21a', .1, .45), DK: ('#1a1c1f', .4, .6),
     'RoofDeckDark': ('#101317', .3, .75), 'RoofMembrane': ('#4a4d50', 0, .95), FRM_: ('#1b2025', .5, .4), GAL: ('#a9afb4', .7, .42), CW: ('#4a4f53', .4, .55), GR: ('#5d6266', .5, .5), 'LampHousing': ('#3a3f45', .6, .4),
     LAMP: ('#fff0cc', 0, 1, 1, 1), 'FanBlade': ('#d9dde0', .5, .4), 'WindowGlass': ('#d8ecff', .2, .05, .12), RUB: ('#15181b', 0, .75), 'LabelYellow': ('#e2a403', 0, .5), 'BlackPaint': ('#17191c', .1, .5), 'RedHandle': ('#c0281e', .1, .45),
-    AL: ('#2d3136', .7, .35), CN: ('#a3a5a1', 0, .95), GL: ('#9fc4dc', .3, .05, .28), 'DoorPaintGrey': ('#5d666e', .4, .45), E1: ('#1aa64a', 0, 1, 1, 1), LID: ('#33383f', .6, .35), WH_: ('eye-white.jpg', 0, .13), 'EyeIrisRed': ('#b8321f', 0, .3, 1, .08), 'EyeIrisInner': ('#c8501e', 0, .3, 1, .1),
-    'WallPaintRed': ('#5c0f0b', 0, .9), 'EyePupil': ('#050505', 0, .12), 'EyeLampRed': ('#2a0805', 0, .25), ST: ('brushed-steel.png', .86, .3), SD: ('brushed-steel.png', .82, .38)}
+    AL: ('#2d3136', .7, .35), CN: ('#a3a5a1', 0, .95), GL: ('#9fc4dc', .3, .05, .28), 'DoorPaintGrey': ('#5d666e', .4, .45), E1: ('#1aa64a', 0, 1, 1, 1), LID: ('#33383f', .6, .35), WH_: ('eye-white.jpg', 0, .13), 'EyeIris': ('eye-iris.jpg', 0, .5), 'EyeCornea': ('eye-cornea.png', 1, .05),
+    'WallPaintRed': ('#5c0f0b', 0, .9), 'EyeLampRed': ('#2a0805', 0, .25), ST: ('brushed-steel.png', .86, .3), SD: ('brushed-steel.png', .82, .38)}
 TILES = {CON: 2.4, FLR: 4.0, ST: 1.25, SD: 1.25}
 def image(f):
     im = bpy.data.images.get(f)
     if not im:
         im = bpy.data.images.load(os.path.join(OUT, 'textures', f)); im.name = f
         if 'steel' in f and not HI: im.scale(256, 256)
-        if 'eye' in f and not HI: im.scale(1024, 1024)
+        if 'white' in f and not HI: im.scale(1024, 1024)
         im.pack()
     return im
 MATS = {}
@@ -375,6 +367,7 @@ def material(n):
         if n == SD:
             mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; mx.inputs[7].default_value = (*col('#9aa1a8'), 1); nt.links.new(t.outputs[0], mx.inputs[6]); nt.links.new(mx.outputs[2], I['Base Color'])
         else: nt.links.new(t.outputs[0], I['Base Color'])
+        if s[0].endswith('cornea.png'): nt.links.new(t.outputs[1], I['Alpha']); m.surface_render_method = 'BLENDED'
     if len(s) > 3 and s[3] < 1: I['Alpha'].default_value = s[3]; m.surface_render_method = 'BLENDED'
     if len(s) > 4:
         I['Emission Color'].default_value = c; I['Emission Strength'].default_value = s[4]

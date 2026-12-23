@@ -1,0 +1,66 @@
+[
+ {
+  "name": "coupe",
+  "glb": "coupe.glb",
+  "source": "coupe-source.blend",
+  "what": "two-door muscle-style coupe, deep orange with a matte black bonnet stripe, parked in the lot",
+  "gameSource": "intro.js carsFit: the parked car named 'Coupe'",
+  "origin": "on the ground, middle of the car, +y up, nose +z, driver side +x",
+  "size": [
+   1.908,
+   1.278,
+   4.274
+  ],
+  "triangles": {
+   "hi": 8762,
+   "mid": 1678,
+   "lo": 550
+  },
+  "materials": [
+   "CoupeBody",
+   "CarGlass (see-through; hi and mid only)"
+  ],
+  "textures": "one 1024 set (colour, normal, rough+metal)",
+  "movingParts": [
+   {
+    "object": "coupe_<hi|mid|lo>_wheel_FL",
+    "moves": "rolls about its own x axis; the front ones also steer about y",
+    "pivot": [
+     0.764,
+     0.3005,
+     1.215
+    ]
+   },
+   {
+    "object": "coupe_<hi|mid|lo>_wheel_FR",
+    "moves": "rolls about its own x axis; the front ones also steer about y",
+    "pivot": [
+     -0.764,
+     0.3005,
+     1.215
+    ]
+   },
+   {
+    "object": "coupe_<hi|mid|lo>_wheel_RL",
+    "moves": "rolls about its own x axis; the front ones also steer about y",
+    "pivot": [
+     0.772,
+     0.3005,
+     -1.192
+    ]
+   },
+   {
+    "object": "coupe_<hi|mid|lo>_wheel_RR",
+    "moves": "rolls about its own x axis; the front ones also steer about y",
+    "pivot": [
+     -0.772,
+     0.3005,
+     -1.192
+    ]
+   }
+  ],
+  "gameStates": "none (parked)",
+  "placedBy": "LOT.parked in intro.js; made at the car files' own scale, the game multiplies by CAR_K",
+  "notes": "Show one of coupe_hi / _mid / _lo at a time. In the .blend: Body_*, Door_* (both sides), Wheel_XX and Brake_XX empties at the axles; right wheels share the left meshes, mirrored. Rear tyres are wider than the front. Plate text is made up. Left and right share one picture, so the fuel flap shows on both sides in the game version."
+ }
+]

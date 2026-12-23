@@ -205,7 +205,7 @@ def scrap_cap_bin():
     obj('Casters')
     for x in (-.2, .2):
         for z in (-.13, .13): rod(.03, .022, BLK, x, .03, z, 'z', 12 if HI else 8); box(.03, .03, .034, GREY, x, .05, z, .004, skip='+y')
-    heap('CapHeap', (0, .06, 0), 1.4); fill_block('CapHeapFill', (0, .06, 0), .235, .15)
+    heap('CapHeap', (0, .06, 0), HEAPS['scrap'], 1.4, [(.236, .154, -.1), (.24, .16, .30)], torn=(0,), round_=16); fill_block('CapHeapFill', (0, .06, 0), .235, .15)
     return {'PLACE_CapLanding': (0, .55, 0)}
 def draw_cap(level, inside=True, peel=False, m=Matrix.Identity(4)):
     """The cap, middle at the origin, tab toward +z."""
@@ -218,19 +218,50 @@ def draw_cap(level, inside=True, peel=False, m=Matrix.Identity(4)):
             g.append(key[k])
         fs.append(g)
     with frame(m=m): emit(vs, ns, fs, WHT)
-def loose_cap(m, up, big=1.4):
-    """One cap in a heap: top up (its tab hanging, so it rides a little higher) or fallen on its top, hollow side and tab up."""
-    if up: m = m @ Matrix.Translation((0, .012, 0)) @ Matrix.Rotation(.16, 4, 'X')
-    else: m = m @ Matrix.Rotation(pi, 4, 'X')
-    draw_cap('mid' if HI else 'lo', True, m=m)
-def heap(name, at, sc_, seed=3):
-    """The top of a heap of loose white caps, pivot at its base; raise it with the fill level. Two loose layers, no two caps inside each other."""
-    r = random.Random(seed); obj(name, at, True, local=True)
-    L = [(x, .030, z, .22, k % 3 == 1) for k, (x, z) in enumerate((x, z) for x in (-.155, 0, .155) for z in (-.076, .076))]
-    L += [(-.095, .101, -.03, .30, True), (.07, .102, .035, .28, False), (.165, .097, -.05, .38, True), (-.02, .108, -.085, .9, True), (-.17, .098, .07, .8, False)]
-    for x, y, z, tilt, up in L:
-        R = Matrix.Rotation(r.uniform(0, 6.28), 4, 'Y') @ Matrix.Rotation(r.choice((-1, 1)) * r.uniform(.5, 1) * tilt, 4, 'X')
-        loose_cap(Matrix.Translation((x, y, z)) @ R @ Matrix.Scale(sc_, 4), up)
+import cap_shape as CS
+from mathutils import Quaternion
+from mathutils.bvhtree import BVHTree
+HEAPS = json.load(open(os.path.join(HERE, 'cap_heaps.json')))      # where tipped-in caps came to rest (tip_caps.py)
+def torn_cap(m):
+    """A cap that was pulled up the 45, for heaps: the approved tear with fewer sides."""
+    k = CS.SEG['hi'], CS.TAB['hi']; CS.SEG['hi'], CS.TAB['hi'] = (22, k[1]) if HI else (13, (4, 2)); draw_cap('hi', True, True, m); CS.SEG['hi'], CS.TAB['hi'] = k
+def heap(name, at, caps, sc_, walls, torn=(), round_=0):
+    """Loose caps, tipped in. Browser: only what can be seen from above is kept, and the light that gets down between the caps is painted in.
+    walls: outline of the bin above the heap as (half x, half z, y) rings. round_: how many caps from the top get the rounder shape."""
+    obj(name, at, True, local=True); b = OBJ[CUR[0]]; start = len(b.f); order = sorted(range(len(caps)), key=lambda k: -caps[k][2])
+    for n, k in enumerate(order):
+        x, y, z, *q = caps[k]; m = Matrix.Translation((x, z, -y)) @ (YUP @ Quaternion(q).to_matrix().to_4x4() @ YUP.inverted()) @ Matrix.Rotation(k * 2.4, 4, 'Y') @ Matrix.Scale(sc_, 4)
+        def out(m):                                    # how close the tab comes to the walls: turn each cap so that it stays well inside
+            p = m @ V((.10, .015, .05) if n in torn else (-.004, -.05, .062)); (a0, c0, y0), (a1, c1, y1) = walls[0], walls[-1]; t = (p.y - y0) / (y1 - y0); return max(abs(p.x) - a0 - (a1 - a0) * t, abs(p.z) - c0 - (c1 - c0) * t, -.03)
+        m = min((m @ Matrix.Rotation(a * pi / 6, 4, 'Y') for a in range(12)), key=out)
+        if n in torn: torn_cap(m)
+        else: draw_cap('hi' if HI and round_ < 20 else 'mid' if HI or n < round_ else 'lo', True, m=m)
+    if HI: return
+    pts = list(b.v); F = b.f[start:]; W_ = []; tri = [[f[0], f[i], f[i + 1]] for f in F for i in range(1, len(f) - 1)]
+    for (a0, c0, y0), (a1, c1, y1) in zip(walls, walls[1:]):
+        for (u, v), (p, q) in (((1, 1), (1, -1)), ((1, -1), (-1, -1)), ((-1, -1), (-1, 1)), ((-1, 1), (1, 1))):
+            i = len(pts); pts += [V((u * a0, y0, v * c0)), V((p * a0, y0, q * c0)), V((p * a1, y1, q * c1)), V((u * a1, y1, v * c1))]; tri += [[i, i + 1, i + 2], [i, i + 2, i + 3]]
+    T = BVHTree.FromPolygons(pts, tri); D = []; g = pi * (3 - math.sqrt(5)); nd = 90
+    for i in range(nd): y = 1 - (i + .5) / nd * .86; D.append(V((math.sqrt(1 - y * y) * math.cos(i * g), y, math.sqrt(1 - y * y) * math.sin(i * g))))
+    def open_(p, n): return [d for d in D if n.dot(d) > .02 and T.ray_cast(p + n * .0012 + d * .0004, d)[0] is None]
+    keep = []; light = {}
+    for q, f in enumerate(F):
+        P_ = [b.v[i] for i in f]; fn = (P_[1] - P_[0]).cross(P_[2] - P_[0]); c = sum(P_, V()) / len(P_)
+        if fn.length < 1e-12: continue
+        fn.normalize(); s = [open_(c * .45 + p * .55, fn) for p in P_] + [open_(c, fn)]
+        if any(s): keep.append(q)
+        a = sum(sum(d.dot(fn) for d in t) for t in s) / len(s) / (sum(d.y for d in D))       # share of the sky it sees
+        for i in f: light.setdefault(i, []).append(a)
+    for i, a in light.items(): k = .36 + .64 * min(1, sum(a) / len(a) * 2.2) ** .75; b.c[i] = tuple(k * t for t in b.c[i])
+    ms = b.m[start:]; used = {}; f2 = []; new = Buf(b.name, b.org, b.parent, b.ry); new.local = b.local
+    for q in keep:
+        g_ = []
+        for i in F[q]:
+            if i not in used: used[i] = len(new.v); new.v.append(b.v[i]); new.n.append(b.n[i]); new.uv.append(b.uv[i]); new.c.append(b.c[i])
+            g_.append(used[i])
+        new.f.append(g_); new.m.append(ms[q])
+    print('heap', name, len(F), 'faces, seen', len(keep)); OBJ[CUR[0]] = new
+YUP = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))        # z up -> y up
 def fill_block(name, at, a, c):
     """The buried caps: a plain block one metre high; scale its height to the fill level. Its top hides under the heap."""
     obj(name, at, True, local=True); loops([(-a, a, -c, c, 0), (-a, a, -c, c, 1)], '+y', (0, 0, 0), 'CapPlasticShaded', 0, cap=True)
@@ -324,12 +355,12 @@ def cap_hopper():
     obj('Stand')
     for x in (-.6, .6):
         for z in (-.6, .6):
-            box(.12, 2.97, .12, ST, x, 1.515, z, .012, skip='-y'); box(.26, .03, .26, ST, x, .015, z, .006)
+            box(.12, 2.72, .12, ST, x, 1.39, z, .012, skip='-y'); box(.26, .03, .26, ST, x, .015, z, .006)
             for i in (-.09, .09):
                 for j in (-.09, .09): bolt(x + i, .03, z + j, '+y', .014, .014)
     for ry in (0, pi / 2, pi, -pi / 2):
         with frame(ry=ry):
-            obj('Stand'); box(1.08, .1, .08, ST, 0, 2.93, .6, .008, skip='-x +x'); box(1.08, .08, .06, ST, 0, .3, .6, .008, skip='-x +x')
+            obj('Stand'); box(1.24, .1, .08, ST, .04, 2.80, .62, .008); box(1.08, .08, .06, ST, 0, .3, .6, .008, skip='-x +x')
             H_ = 2.56; Lb = math.hypot(1.2, H_) - .16; an = math.atan2(H_, 1.2)
             for d, t, dz in ((1, .036, .012), (-1, .036, -.012)): box(Lb, .05, .012, ST, 0, .3 + H_ / 2 + .02, .6 + dz, .003, Matrix.Rotation(d * an, 3, 'Z'))
             plate(-.08, .08, 1.52, 1.68, .012, SD, '+z', (0, 0, .612), .003, .01, 2); [bolt(i, 1.6, .624, r=.014) for i in (-.045, .045)]
@@ -350,14 +381,10 @@ def cap_hopper():
     obj('StackLightPole', (.95, 0, .95)); rod(.03, 3.3, ST, .95, 1.65, .95, s=10); lathe([(.09, 0), (.09, .012), (.04, .02), (.03, .05)], SD, .95, 0, .95, s=12)
     for y in (.6, 2.6): box(.4, .03, .03, SD, .79, y, .79, .004, Matrix.Rotation(-pi / 4, 3, 'Y'))
     # the caps: a full load; scale it with the level like the game does
-    obj('CapFill', (0, Y0_, 0), True, local=True); h = 1.17; f = lambda y: a0 + y / 1.3 * (a1 - a0) - .016
-    loops([(-f(0), f(0), -f(0), f(0), .004), (-f(h), f(h), -f(h), f(h), h)], '+y', (0, 0, 0), 'CapPlasticShaded', 0, cap=True)
-    r = random.Random(8); a = f(h) - .06; n = 8
-    for i in range(n):
-        for j in range(n):
-            u, w = ((i + .5 + r.uniform(-.28, .28)) / n * 2 - 1) * a, ((j + .5 + r.uniform(-.28, .28)) / n * 2 - 1) * a; flat = r.random() < .75; e = max(abs(u), abs(w)) / a
-            R = Matrix.Rotation(r.uniform(0, 6.28), 4, 'Y') @ Matrix.Rotation(r.uniform(-.4, .4) if flat else pi / 2 + r.uniform(-.4, .4), 4, 'X')
-            loose_cap(Matrix.Translation((u, h + .01 + .05 * (1 - e * e) + (0 if flat else .02), w)) @ R @ Matrix.Scale(1.5, 4), r.random() < .55)
+    # several layers deep, down in the funnel; full = about a third of the way down from the rim, a bit higher in the middle
+    f = lambda y: a0 + y / 1.3 * (a1 - a0) - .013
+    heap('CapFill', (0, Y0_, 0), HEAPS['hopper'], 1.5, [(f(0), f(0), 0), (f(1.33), f(1.33), 1.33)], round_=45)
+    loops([(-f(0), f(0), -f(0), f(0), .004), (-f(.42), f(.42), -f(.42), f(.42), .42)], '+y', (0, 0, 0), 'BlackRubber', 0, cap=True)       # nothing to see down there
     return {'LIVE_StackLight': (.95, 3.3, .95), 'LIVE_NameTag': (0, 4.2, 0), 'PLACE_FeedRiser': (-.98, 0, .784)}
 
 # ---------- overhead cap conveyor: a kit (belt middle 5 m up) ----------

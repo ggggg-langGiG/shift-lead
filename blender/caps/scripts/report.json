@@ -48,7 +48,7 @@
  },
  {
   "piece": "scrap-cap-bin",
-  "tris": 1770,
+  "tris": 3765,
   "objects": 3,
   "calls": 3,
   "materials": [
@@ -116,7 +116,7 @@
  },
  {
   "piece": "cap-hopper",
-  "tris": 8458,
+  "tris": 12550,
   "objects": 3,
   "calls": 6,
   "materials": [

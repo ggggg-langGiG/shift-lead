@@ -366,7 +366,7 @@
    0.0,
    -0.19
   ],
-  "triangles": 1770,
+  "triangles": 3765,
   "materials": [
    "MachinePaint"
   ],
@@ -378,7 +378,7 @@
   "movingParts": [
    {
     "object": "CapHeap",
-    "moves": "y: rises with the fill level, 0 -> about +.78"
+    "moves": "y: rises with the fill level, 0 (low) -> +.60 (full: the top caps stand a little above the rim)"
    },
    {
     "object": "CapHeapFill",
@@ -397,7 +397,7 @@
     ]
    }
   ],
-  "notes": "Caps are 1.4 times size, as in the game."
+  "notes": "Caps are 1.4 times size, as in the game. One cap on top is a torn one."
  },
  {
   "name": "sniffer",
@@ -644,7 +644,7 @@
    0.0,
    -0.777
   ],
-  "triangles": 8458,
+  "triangles": 12550,
   "materials": [
    "MachinePaint",
    "StainlessSteel",
@@ -658,7 +658,7 @@
   "movingParts": [
    {
     "object": "CapFill",
-    "moves": "level lv 0..1: scale (.3+.7*lv, lv, .3+.7*lv) about its own origin (the bin's bottom); hide at 0"
+    "moves": "level lv 0..1: s = .35 + .65*lv; scale (s, s, s) and move y by -.49*(1 - s), so it slides down along the sloping sides without squashing the caps. Full: s 1, y +0, caps' top at 2.9 to 3.0 m, about a third of the bin below the rim (3.28). Lowest: s .35, y -.32, caps' top at 1.97 m, just above the outlet. Hide at 0"
    }
   ],
   "gameStates": "Filled box by box from the cap pallet. Stack light: green 35 caps or more, amber below 35, red blinking at 0.",
@@ -689,7 +689,7 @@
     ]
    }
   ],
-  "notes": "PickupTube fits the default layout (feed riser at PLACE_FeedRiser); it is separate, so turn or hide it if the riser stands elsewhere."
+  "notes": "The bin is open right down; the heap is about .55 m deep. In the browser file only the sides of the caps that show from above are there, with the shade between them painted in. PickupTube fits the default layout (feed riser at PLACE_FeedRiser); it is separate, so turn or hide it if the riser stands elsewhere."
  },
  {
   "name": "cap-feed-riser",

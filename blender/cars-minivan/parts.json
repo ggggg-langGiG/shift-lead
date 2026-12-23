@@ -1,0 +1,8 @@
+[
+ {"name":"minivan","glb":"minivan.glb","source":"minivan-source.blend","what":"Parked family minivan, champagne beige metallic. Own design. Sunshade and ding on the left (+x) side, child seat behind the driver, cat sticker on the hatch glass.",
+  "gameSource":"js/intro.js carsStart / carsFit (the 'Minivan' of the parked cars)","origin":"floor, middle of the car; +y up, nose +z, driver's side +x",
+  "size":[2.19,1.74,4.58],"bodyWidth":1.82,"axles":{"front_z":1.36,"rear_z":-1.48,"track_x":0.782,"wheelRadius":0.325},
+  "triangles":{"hi":8204,"mid":2247,"lo":558,"source":119025},"materials":["MinivanBody (one 1024 set: colour, normal, rough/metal)","CarGlass (blend, no texture; can be shared by all cars; not used by lo)"],
+  "movingParts":[{"object":"minivan_<hi|mid|lo>_wheel_<FL|FR|RL|RR>","moves":"spins about x at its axle; fronts steer about y"}],
+  "gameStates":"none (parked)","placedBy":"LOT.parked in js/intro.js","notes":"Doors do not open in the game file; in the source front and sliding doors are separate objects (origin at the car's origin, not at hinge or rail). Sides share one picture, except the left sliding door. Plate text is invented."}
+]

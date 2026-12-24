@@ -1,0 +1,74 @@
+SHIFT LEAD
+==========
+You run the line in a bottling plant for one shift at a time.
+
+HOW TO START
+1. Unzip the whole thing first: right-click the zip, choose Extract All.
+   Do not run the game from inside the zip.
+2. Open the new folder and double-click "Shift Lead.exe".
+   Keep all the files and folders together.
+
+IF WINDOWS SHOWS A BLUE "WINDOWS PROTECTED YOUR PC" NOTICE
+The game is not signed, so Windows does not know who made it.
+To go on: click "More info", then "Run anyway".
+Only do that if you got the zip from the place you trust.
+If you are not sure where it came from, don't run it.
+
+IF WINDOWS SAYS A RUNTIME FILE IS MISSING
+Run this file, which comes with the game, then start the game again:
+Engine\Extras\Redist\en-us\vc_redist.x64.exe
+
+WHAT YOU NEED
+64-bit Windows 10 or 11, and a graphics card with DirectX 12 and
+Shader Model 6. A card that only has DirectX 11 should work too, but
+the game looks darker there.
+Graphics memory: about 4.5 GB on High, about 2.5 GB on Low.
+
+CONTROLS (also in the game, under Controls)
+
+Moving
+  W A S D           Walk (the arrow keys work too)
+  Shift             Sprint (hold)
+  Space             Jump, or vault a belt you sprint at
+  Mouse             Look around
+  Scroll            Zoom the camera
+  V                 First / third person
+
+Working
+  E                 Use what you stand next to
+  Click             Inspect a machine, or grab a bad jug
+  Yellow stairs     The way over the belt
+
+In a close-up
+  Click or 1-9      Fix what's wrong
+  Drag or arrows    Turn the view (robots)
+  Enter             Restart, or done
+  Esc or W A S D    Leave (the machine stays down)
+
+Menus and sound
+  Esc               Pause menu
+  P                 Panels: line speed, pep talk, chaos, radio log
+  M                 Mute
+  H                 Show / hide the boxes
+  F                 FPS counter
+
+On the floor
+  Red !             A machine is down: walk up, press E
+  Amber !           Needs you soon
+  Write-ups         3 in one shift and you're fired
+
+HOW TO QUIT
+Press Esc, then click Quit Game. Between shifts, Quit Game is on the menu.
+If you quit in the middle of a shift, that shift is not saved.
+
+IF IT RUNS SLOWLY
+Open Settings and set Graphics Quality to Medium or Low.
+
+YOUR SAVE
+The first time you play, you start a fresh career at shift 1.
+Your save stays on your own PC, in this folder:
+%LOCALAPPDATA%\ShiftLeadGame
+(Paste that line into the address bar of a File Explorer window.)
+Deleting the game does not delete that folder.
+
+Credits are in CREDITS.txt. Licence texts are in the Licenses folder.

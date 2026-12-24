@@ -1,5 +1,6 @@
 // Lane 3: the lead. Numbers: HOW-THE-GAME-WORKS section 15, tools/setup_walk.py, shift-lead/js/player.js and game.js (nearest).
 #include "SLPlayer.h"
+#include "SLPeople.h"
 #include "SLShift.h"
 #include "Camera/CameraTypes.h"
 #include "Camera/PlayerCameraManager.h"
@@ -107,6 +108,7 @@ ASLLead::ASLLead()
 void ASLLead::BeginPlay()
 {
 	Super::BeginPlay();
+	Person = USLPersonAnim::Dress(GetMesh(), TEXT("Lead"), TEXT("Lead"), -SLLeadPlace::Half - 2.2f);   // Unreal keeps a walker 2.2 cm above the floor: the shoes go down to it; the stand-in stays when this fails
 	for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)   // carry the real cap box when the map has loose ones
 		if (It->ActorHasTag(TEXT("SLPart")) && It->ActorHasTag(TEXT("CapBox")) && It->GetStaticMeshComponent() && It->GetStaticMeshComponent()->GetStaticMesh())
 		{
@@ -122,13 +124,24 @@ void ASLLead::FellOutOfWorld(const UDamageType& Type)        // never lose the p
 	GetCharacterMovement()->StopMovementImmediately(); SetActorLocation(FVector(300, -200, SLLeadPlace::Half + 10), false, nullptr, ETeleportType::TeleportPhysics);
 }
 
+void ASLLead::Animate(const FSLState* S)
+{
+	if (!Person) return;
+	const UCharacterMovementComponent* M = GetCharacterMovement(); const FVector V = M->Velocity;
+	Person->SetMove(bHop ? (HopTo - HopFrom) / HopLen : V);
+	const bool bFalling = !bHop && M->IsFalling(), bAir = bHop || (bFalling && (V.Z > 50 || FallT > .1f));   // not for a step down
+	Person->SetAir(bAir, bHop ? HopT / HopLen : .5f - V.Z / (2 * M->JumpZVelocity));
+	Person->SetCarry(S && S->bCarryingCaps, Box->GetRelativeLocation(), Box->CalcBounds(Box->GetRelativeTransform()).BoxExtent.Y);
+}
+
 // ---------- once a frame ----------
 void ASLLead::Tick(float Dt)
 {
 	using namespace SLLeadPlace;
 	Super::Tick(Dt);
 	USLSim* Sim = USLSim::Get(this); FSLState* S = Sim ? &Sim->S : nullptr;
-	if (S && S->bPaused && S->bRunning) return;
+	FallT = !bHop && GetCharacterMovement()->IsFalling() ? FallT + Dt : 0;
+	if (S && S->bPaused && S->bRunning) { Animate(S); return; }
 
 	if (bHop)
 	{
@@ -149,8 +162,10 @@ void ASLLead::Tick(float Dt)
 		S->CapHopper = 100; S->bCarryingCaps = false; Sim->OnLog.Broadcast(TEXT("Loaded The Cap Hopper. The Overhead Conveyor Feeds The Capper.")); Sim->OnSound.Broadcast(ESLSound::Good);
 	}
 	SetBox(S && S->bCarryingCaps && TakeLeft < .25f);
-	if (Box && Box->IsVisible())                             // up from the pallet, or up and into the hopper
-		Box->SetRelativeLocation(FVector(62, 0, 12 - 60 * Smooth(TakeLeft / .25f) + (LoadLeft > 0 ? 90 * Smooth(1 - LoadLeft / .5f) : 0)));
+	const FVector Hold = Person && !bFirstPerson ? FVector(46, 0, 20) : FVector(62, 0, 12);   // from behind: where the arms reach it
+	if (Box && (Box->IsVisible() || Person))                 // up from the pallet, or up and into the hopper
+		Box->SetRelativeLocation(Hold + FVector(0, 0, -60 * Smooth(TakeLeft / .25f) + (LoadLeft > 0 ? 90 * Smooth(1 - LoadLeft / .5f) : 0)));
+	Animate(S);
 }
 
 void ASLLead::Control(APlayerController& PC, float Dt)

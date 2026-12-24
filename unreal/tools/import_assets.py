@@ -140,3 +140,5 @@ say('sizes wrong', bad, 'of', len(D['meshes'])); say('DONE')
 if SET == 'full':
     import runpy; os.environ['SL_DETAIL'] = 'new'; os.environ['SL_PARTS'] = 'pictures,shapes,jugs'; runpy.run_path(R + '/handoff/8-detail/apply.py', run_name='__main__')
     runpy.run_path(R + '/handoff/7-gloss/gloss.py', run_name='__main__')
+    runpy.run_path(R + '/handoff/10-fixes/1-barcodes/apply.py', run_name='__main__')
+    runpy.run_path(R + '/handoff/11-standalone/hall-panel/apply.py', run_name='__main__')

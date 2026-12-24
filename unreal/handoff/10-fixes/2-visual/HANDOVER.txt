@@ -1,0 +1,63 @@
+VISUAL INSPECTION WALL: for worker 5. Nothing here has been compiled or run.
+
+WHAT CHANGES
+SLMini.cpp only. The wall behind the bottles goes from aab4be to 5f6871, and that colour can now be changed while
+the game runs, with the same bottles still showing: SL.VisualWall rrggbb. So all values need ONE build.
+Also a test command: SL.VisualShow n picks the fault of the next dirty bottle (0 candy, 1 cigarette, 2 cap, 3 leaf,
+4 bug, 5 straw, 6 coin, 7 tape on the bottom; 10 to 17 the same up the side; 8 sticker; -1 by chance, as in the game).
+Not touched: bottle plastic, lamps, exposure, belt, scoring, every other close-up.
+
+  A lighter   7a838c
+  B RECOMMENDED 5f6871 (built in)
+  C darker    474f57
+  old         aab4be
+
+FILES
+  apply_patch.py   puts the change in by exact text (use this; it still works if someone else changed other lines)
+  SLMini.cpp       whole changed file, made from the one of 23 Dec (sha256 b2d9198e...); SLMini.patch = the difference
+  w_visual.txt     steps for window.sh: every fault in all four wall colours, about 1.5 minutes
+  hall_trial.json  optional pictures of the window in the hall, see the end
+  estimate_old_A_B_C.png   CALCULATED from an old picture, not from the game: old, A / B, C. Speckles near the
+                   right bottle's neck and thin light lines come from the calculation
+
+STEPS (Git Bash, in C:/Users/justi/Desktop/Shift Lead Unreal). Unreal and the game closed: check first.
+1. Is the original in build/backup-before-fixes-1/ShiftLeadGame/Source/ShiftLeadGame/SLMini.cpp? It was on 24 Dec, same as the live file.
+2. PY="/c/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe"; F=ShiftLeadGame/Source/ShiftLeadGame/SLMini.cpp
+   "$PY" handoff/10-fixes/2-visual/apply_patch.py $F $F
+   It says "written", or stops and changes nothing.
+3. bash tools/build.sh
+4. The owner's save: the game has only ONE save file, and I found no separate test save in the tools.
+   Never use MUTED_SOUND=1 with window.sh here: it copies build/muted.sav over the owner's save.
+   These steps never finish a shift, buy or change settings, which is when the code saves. Check it all the same:
+   sha256sum ShiftLeadGame/Saved/SaveGames/ShiftLead.sav     before and after step 5: must be equal
+5. mkdir -p build/shots/fixes1
+   bash tools/window.sh handoff/10-fixes/2-visual/w_visual.txt
+   "Until ... NEVER CAME" in the output means a close-up did not open.
+   Pictures: build/shots/fixes1/visual_<fault>_<A|B|C|old>_<colour>.png
+
+WHAT THE PICTURES MUST SHOW
+Left bottle = the fault, middle = vapor, right = GOOD bottle (some bottles have harmless water).
+- Good bottle: whole outline clear at the neck, shoulders and sides. Bottle lighter than the wall.
+- Bug, leaf (visual_bug_side, visual_leaf_side): still clear up the side. These suffer first if the wall is too dark: then take A.
+- Vapor: lowest puffs near the neck visible.
+- Sticker: 3 moments, as it may be turned away. Lettering readable.
+- Trash on the bottom (candy, butt, cap, leaf, bug, coin, tape): compare with "old". It must not be worse.
+- Wall still looks softly lit, and lighter than the dark room round it. The steel rail should still show against it.
+- visual_marked: marked bottle clearly red. visual_solved: "Good Call! Line Released."
+- visual_check_kickout: same as before.
+Expected colour of the wall in the picture (calculated): A 140 147 157, B 108 117 128, C 81 88 98. Old, measured: 184 190 196.
+Expected bottle against wall contrast (calculated): A 1.27, B 1.58, C 2.03. Old, measured: 1.03.
+
+TO TAKE A OR C INSTEAD: change 5f6871 in the line "FString GVisualWall" of SLMini.cpp and build again.
+
+UNDO
+cp build/backup-before-fixes-1/ShiftLeadGame/Source/ShiftLeadGame/SLMini.cpp ShiftLeadGame/Source/ShiftLeadGame/SLMini.cpp
+bash tools/build.sh      (only if nobody else changed SLMini.cpp since; otherwise take out the lines in SLMini.patch)
+
+THE WINDOW IN THE HALL: left alone on purpose
+In build/shots/b_washer_in.png the panel is plain white (221) but the bottles are darker than it and readable (contrast 1.23).
+Dimming it a little makes that WORSE (calculated: 1.14 at 0.35, 1.02 at 0.25); it only helps from about 0.15 down, which
+would also take a light patch out of the hall the owner likes. To see it without saving anything:
+  bash tools/look.sh "$(cat handoff/10-fixes/2-visual/hall_trial.json)"
+If the shift boss wants it: GlowPower 0.15 on /Game/ShiftLead/Plant/Materials/MI_BacklitPanel (used by this window only;
+now 1, the material's default). Back that .uasset up first. Undo: put the file back.

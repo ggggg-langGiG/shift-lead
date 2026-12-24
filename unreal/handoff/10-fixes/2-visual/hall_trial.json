@@ -1,0 +1,4 @@
+[["fixes1/hall_window_now", [-900, -900, 240], [-22, 225], 65, ["SL.Start", "SL.Set Luck 0", "SL.Warm 60"], {}],
+ ["fixes1/hall_window_front_now", [-1215, -960, 170], [-6, 270], 70, [], {}],
+ ["fixes1/hall_window_front_015", [-1215, -960, 170], [-6, 270], 70, [], {"BacklitPanel": {"GlowPower": 0.15}}],
+ ["fixes1/hall_window_015", [-900, -900, 240], [-22, 225], 65, [], {}]]

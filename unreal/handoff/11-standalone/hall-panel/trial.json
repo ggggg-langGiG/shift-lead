@@ -1,0 +1,157 @@
+[
+{
+"do": [
+"SL.Start",
+"SL.Set Luck 0",
+"SL.Warm 58",
+"SL.Set Luck 0"
+],
+"wait": 120
+},
+{
+"do": [
+"SL.Until 0 0",
+"SL.Tap H",
+"SL.Go -1215 -1000 270"
+],
+"wait": 60
+},
+{
+"glow": 1.0,
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_old_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_old_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_old_wide",
+"wait": 120
+},
+{
+"glow": 0.25,
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_025_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_025_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_025_wide",
+"wait": 120
+},
+{
+"glow": 0.15,
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_015_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_015_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_015_wide",
+"wait": 120
+},
+{
+"glow": 0.1,
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_010_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_010_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_010_wide",
+"wait": 120
+},
+{
+"glow": 0.06,
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_006_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_006_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_006_wide",
+"wait": 120
+},
+{
+"glow": 0.04,
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_004_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_004_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_004_wide",
+"wait": 120
+}
+]

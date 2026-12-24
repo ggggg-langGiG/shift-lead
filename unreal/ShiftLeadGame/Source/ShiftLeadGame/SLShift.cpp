@@ -53,6 +53,58 @@ namespace SLShiftRules
 }
 using namespace SLShiftRules;
 
+// How the watcher's eye turns. The eyeball leads; the head (the ring and both lids) only swings round when the eyeball gets near the edge of the opening.
+// The angles come from the real pieces (handoff/10-fixes/3-eye/measure_limits.py): an open lid starts to cover the iris 39.5 degrees off the head's front,
+// and the ring runs into the fixed mount when the head is tipped down less than 28 degrees.
+struct FSLWatcherAim
+{
+	static constexpr double Rad = UE_DOUBLE_PI / 180, Edge = 38 * Rad, Ease = 28 * Rad, Tip = 30 * Rad;      // the eyeball never goes past Edge; the head follows from Ease on; least tip down
+	static constexpr double Fast = 200 * Rad, Slow = 60 * Rad, Gain = 10, Pick = 12, Level = 4, LevelMost = 115 * Rad;   // turning speeds a second (live / going back to rest), how hard it follows, how quickly it gets going, levelling the hinge
+	const FQuat Hung = FQuat(-.064002, -.220688, .934762, .270964).GetNormalized();   // how the eye hangs in the map: front (+Y) into the loop, tipped down
+	const FVector Rest = Tipped(Hung.GetAxisY());
+	FQuat Head = FQuat::FindBetweenNormals(Hung.GetAxisY(), Rest) * Hung; FVector Gaze = Rest; double Speed = 0; bool bOver = false;
+
+	static double Between(const FVector& A, const FVector& B) { return FMath::Atan2(FVector::CrossProduct(A, B).Size(), FVector::DotProduct(A, B)); }
+	static FVector Toward(const FVector& A, const FVector& B, double By)      // A turned toward B by this angle, the short way, never past it
+	{
+		const FVector Ax = FVector::CrossProduct(A, B); const double S = Ax.Size(), Whole = FMath::Atan2(S, FVector::DotProduct(A, B));
+		if (By >= Whole || S < 1e-9) return By > 0 ? B : A;
+		return By > 0 ? FQuat(Ax / S, By).RotateVector(A).GetSafeNormal() : A;
+	}
+	static FVector Tipped(const FVector& A)    // the nearest way the head may point: at least Tip below level
+	{
+		if (A.Z <= -FMath::Sin(Tip)) return A;
+		const FVector Flat = A.GetSafeNormal2D(); return Flat.IsZero() ? -FVector::UpVector : Flat * FMath::Cos(Tip) - FVector::UpVector * FMath::Sin(Tip);
+	}
+	void Step(const FVector& To, bool bLive, double Dt)
+	{
+		const FVector Goal = Tipped(To), Was = Head.GetAxisY();
+		const double Want = FMath::Min(bLive ? Fast : Slow, Gain * FMath::Max(0., bLive ? Between(Was, To) - Ease : Between(Was, Goal)));
+		Speed = FMath::Min(Want, Speed + Pick * Dt);
+		const FVector Now = Toward(Was, Goal, Speed * Dt);
+		Head = (FQuat::FindBetweenNormals(Was, Now) * Head).GetNormalized();
+
+		// Turned the shortest way, so nothing spins round when the lead walks underneath; the hinge is then eased back to level. Both lids are alike, so upside down is level too.
+		const FVector F = Head.GetAxisY(), X = Head.GetAxisX(), L = FVector::CrossProduct(F, FVector::UpVector) * (bOver ? -1 : 1); const double Flat = L.Size();
+		if (Flat > 1e-4)
+		{
+			double Off = FMath::Atan2(FVector::DotProduct(F, FVector::CrossProduct(X, L)), FVector::DotProduct(X, L));
+			if (FMath::Abs(Off) > 100 * Rad) { bOver = !bOver; Off -= UE_DOUBLE_PI * FMath::Sign(Off); }
+			const double Most = LevelMost * Flat * Dt;
+			Head = (FQuat(F, FMath::Clamp(Off * (1 - FMath::Exp(-Level * Flat * Dt)), -Most, Most)) * Head).GetNormalized();
+		}
+
+		const FVector Look = bLive ? To : Goal; Gaze = Toward(Gaze, Look, Between(Gaze, Look) * (1 - FMath::Exp(-6 * Dt)));
+		if (Between(F, Gaze) > Edge) Gaze = Toward(F, Gaze, Edge);
+	}
+	void Tick(const FVector& To, bool bLive, double Dt)       // small even steps: the same at any frame rate, and a long hitch can't throw it
+	{
+		Dt = FMath::Min(Dt, .25); const int32 Bits = FMath::CeilToInt32(Dt * 60 - 1e-3); for (int32 i = 0; i < Bits; i++) Step(To, bLive, Dt / Bits);
+	}
+	FQuat Ball() const { return FQuat::FindBetweenNormals(Head.GetAxisY(), Gaze) * Head; }
+	FQuat Lid(float Open) const { return Head * FQuat(FVector::XAxisVector, Open); }
+};
+
 class FSLShiftPart : public ISLSystem
 {
 public:
@@ -81,7 +133,7 @@ public:
 	float PrevPurge = 0, PurgeStuck = 0; bool bMyPurge = false; int32 PrevFixes = 0; float FixStuck = 0;
 
 	// things in the map this part moves
-	TWeakObjectPtr<AStaticMeshActor> Ball, LidUp, LidLow; TArray<TWeakObjectPtr<AStaticMeshActor>> Boxes; TWeakObjectPtr<UPointLightComponent> EyeLight; float LidA = 0;
+	TWeakObjectPtr<AStaticMeshActor> Ball, Ring, LidUp, LidLow; FSLWatcherAim Aim; TArray<TWeakObjectPtr<AStaticMeshActor>> Boxes; TWeakObjectPtr<UPointLightComponent> EyeLight; float LidA = 0;
 
 	void Log(const FString& T) { if (Sim) Sim->OnLog.Broadcast(T); }
 	void Sound(ESLSound K) { if (Sim) Sim->OnSound.Broadcast(K); }
@@ -457,6 +509,7 @@ public:
 		{
 			AStaticMeshActor* A = *It; if (!A->ActorHasTag(TEXT("SLPart"))) continue;
 			if (A->ActorHasTag(TEXT("WatcherEye_Ball"))) Ball = A;
+			else if (A->ActorHasTag(TEXT("WatcherEye_Head"))) Ring = A;
 			else if (A->ActorHasTag(TEXT("WatcherEye_LidUpper"))) LidUp = A;
 			else if (A->ActorHasTag(TEXT("WatcherEye_LidLower"))) LidLow = A;
 			else if (A->ActorHasTag(TEXT("CapBox")) && FVector::Dist2D(A->GetActorLocation(), SLPos(18.625, 0, -9.2)) < 100) Boxes.Add(A);
@@ -474,14 +527,23 @@ public:
 
 		if (AStaticMeshActor* B = Ball.Get())
 		{
-			const FQuat Rest = FQuat(-.064002, -.220688, .934762, .270964).GetNormalized();   // how the eye hangs: front (+Y) into the loop, tipped down
 			const bool bShut = !bEye || Blink < 0; const float To = bShut ? 0 : 1.05f * EyeO;
-			LidA += (To - LidA) * FMath::Min(1.f, FrameDt * (Blink < 0 ? 30 : 9));
-			if (AStaticMeshActor* L = LidUp.Get()) L->SetActorRotation(Rest * FQuat(FVector::XAxisVector, LidA));
-			if (AStaticMeshActor* L = LidLow.Get()) L->SetActorRotation(Rest * FQuat(FVector::XAxisVector, -LidA));
-			FQuat Look = Rest; const APawn* P = World ? UGameplayStatics::GetPlayerPawn(World, 0) : nullptr;
-			if (bEye && P) Look = FRotationMatrix::MakeFromYZ((P->GetActorLocation() + FVector(0, 0, 50) - B->GetActorLocation()).GetSafeNormal(), FVector::UpVector).ToQuat();
-			B->SetActorRotation(FQuat::Slerp(B->GetActorQuat(), Look, FMath::Min(1.f, FrameDt * 6)));
+			LidA += (To - LidA) * (1 - FMath::Exp(-FrameDt * (Blink < 0 ? 30 : 9)));
+			const APawn* P = World ? UGameplayStatics::GetPlayerPawn(World, 0) : nullptr; const bool bLive = bEye && P;
+			const FVector Way = bLive ? (P->GetActorLocation() + FVector(0, 0, 50) - B->GetActorLocation()).GetSafeNormal() : Aim.Rest;
+			if (AStaticMeshActor* R = Ring.Get())
+			{
+				Aim.Tick(Way, bLive, FrameDt); R->SetActorRotation(Aim.Head); B->SetActorRotation(Aim.Ball());
+				if (AStaticMeshActor* L = LidUp.Get()) L->SetActorRotation(Aim.Lid(LidA));
+				if (AStaticMeshActor* L = LidLow.Get()) L->SetActorRotation(Aim.Lid(-LidA));
+			}
+			else                               // a map whose ring is still part of the scenery (tools/free_eye_head.py not run yet): the lids stay with the ring, only the eyeball turns
+			{
+				const FQuat Hung = Aim.Hung;
+				if (AStaticMeshActor* L = LidUp.Get()) L->SetActorRotation(Hung * FQuat(FVector::XAxisVector, LidA));
+				if (AStaticMeshActor* L = LidLow.Get()) L->SetActorRotation(Hung * FQuat(FVector::XAxisVector, -LidA));
+				B->SetActorRotation(FQuat::Slerp(B->GetActorQuat(), bLive ? FRotationMatrix::MakeFromYZ(Way, FVector::UpVector).ToQuat() : Hung, FMath::Min(1.f, FrameDt * 6)));
+			}
 			if (!EyeLight.IsValid())
 			{
 				UPointLightComponent* L = NewObject<UPointLightComponent>(B); L->SetMobility(EComponentMobility::Movable); L->SetupAttachment(B->GetRootComponent());
@@ -615,6 +677,16 @@ static FAutoConsoleCommandWithWorldAndArgs CmdSLFault(TEXT("SL.Fault"), TEXT("St
 {
 	FSLShiftPart* P = FSLShiftPart::Get(W); const int32 i = A.Num() ? FCString::Atoi(*A[0]) : 1;
 	if (P && P->Sim && i >= 0 && i < NumSt && Chance[i] > 0) P->Fault(P->Sim->S, (ESLStation)i, false);
+}));
+// SL.Eye 1: opens the watcher's eye for 10 minutes (a shift must be running), SL.Eye 0: shuts it, SL.Eye: only prints how it stands
+static FAutoConsoleCommandWithWorldAndArgs CmdSLEye(TEXT("SL.Eye"), TEXT("1 opens the watcher's eye, 0 shuts it, nothing: prints how it stands"), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* W)
+{
+	FSLShiftPart* P = FSLShiftPart::Get(W); if (!P) return;
+	if (A.Num()) { P->bEye = A[0] != TEXT("0"); P->EyeT = 600; P->Blink = 4; }
+	const FSLWatcherAim& E = P->Aim; const APawn* Me = UGameplayStatics::GetPlayerPawn(W, 0); const AStaticMeshActor* B = P->Ball.Get(); if (!Me || !B) return;
+	const FVector To = (Me->GetActorLocation() + FVector(0, 0, 50) - B->GetActorLocation()).GetSafeNormal(), F = E.Head.GetAxisY(); const double D = 1 / E.Rad;
+	SLSay(FString::Printf(TEXT("Eye open %d lids %.2f ring %s | eyeball off the lead %.1f deg, off the head's front %.1f (most %.0f) | head tipped %.1f, hinge off level %.1f"), P->bEye, P->LidA, P->Ring.IsValid() ? TEXT("moves") : TEXT("FIXED IN THE MAP"),
+		E.Between(B->GetActorQuat().GetAxisY(), To) * D, E.Between(F, B->GetActorQuat().GetAxisY()) * D, E.Edge * D, FMath::Asin(FMath::Clamp(-F.Z, -1., 1.)) * D, FMath::Asin(FMath::Clamp(E.Head.GetAxisX().Z, -1., 1.)) * D));
 }));
 // Runs a whole shift at once with every fault fixed, prints the numbers, and puts the career back: SL.RunShift [speed]
 static FAutoConsoleCommandWithWorldAndArgs CmdSLRun(TEXT("SL.RunShift"), TEXT("Whole shift at once, faults fixed: prints the numbers"), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* W)

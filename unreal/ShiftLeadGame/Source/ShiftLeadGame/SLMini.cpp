@@ -294,17 +294,26 @@ struct FGame
 };
 
 // ------------------------------------------------------------------------------------------------ 10.2 visual window
+// The lit wall behind the bottles. It was aab4be: as light as the bottles' own plastic, so they vanished into it.
+FString GVisualWall = TEXT("7a838c");
+FAutoConsoleVariableRef CVarVisualWall(TEXT("SL.VisualWall"), GVisualWall, TEXT("Colour of the wall behind the bottles in the visual inspection, as rrggbb. Changes at once"));
+// Tests: -1 = by chance, as in the game. 0 to 7 = that trash on the bottom, 10 to 17 = the same up the side, 8 = a sticker
+int32 GVisualShow = -1;
+#if !UE_BUILD_SHIPPING
+FAutoConsoleVariableRef CVarVisualShow(TEXT("SL.VisualShow"), GVisualShow, TEXT("Tests: which fault the next dirty bottle gets. 0-7 trash on the bottom, 10-17 trash up the side, 8 sticker, -1 by chance"));
+#endif
+
 struct FVisualGame : FGame
 {
 	using FGame::FGame;
 	static constexpr double S5 = 1.6, R5 = .163 * S5;
 	struct FB { FJug J; FNode* Spin = nullptr; FMat* Glass = nullptr; FNode* Ring = nullptr; FMat* RingM = nullptr; bool bTrash = false, bSticker = false, bSmell = false, bPulled = false; FString Trash; float V = 0, A = 0;
 		TArray<UStaticMeshComponent*> Puff; TArray<float> Ph, Sd; TArray<FMat*> PuffM; int32 Id = 0; bool Bad() const { return bTrash || bSticker || bSmell; } };
-	TArray<FB> B; float Span = 0;
+	TArray<FB> B; float Span = 0; FMat* Lit = nullptr; FString Wall;
 
 	FString MakeTrash(FNode* Into)
 	{
-		const int32 K = FMath::RandRange(0, 7); static const TCHAR* Bright[] = { TEXT("e53935"), TEXT("fdd835"), TEXT("43a047"), TEXT("8e24aa"), TEXT("fb8c00") };
+		const int32 K = GVisualShow >= 0 ? GVisualShow % 10 % 8 : FMath::RandRange(0, 7); static const TCHAR* Bright[] = { TEXT("e53935"), TEXT("fdd835"), TEXT("43a047"), TEXT("8e24aa"), TEXT("fb8c00") };
 		static const TCHAR* Names[] = { TEXT("A Candy Wrapper"), TEXT("A Cigarette Butt"), TEXT("A Loose Cap"), TEXT("A Leaf"), TEXT("A Dead Bug"), TEXT("A Straw"), TEXT("A Coin"), TEXT("A Piece Of Tape") };
 		if (K == 0) { FMat* M = G.Solid(Any(Bright), .4f, .3f); G.Ball(.028, M, 0, .02, 0, Into); for (int32 s : { -1, 1 }) { UStaticMeshComponent* C = G.Put(G.ConeM, M, FVector(s * .04, .02, 0), FVector(.05, .05, .035), Into); G.Turn(C, R3(0, 0, 1, s * PI / 2)); } }
 		if (K == 1) { G.CylX(.011, .07, G.Solid(TEXT("f2f2ee")), 0, .012, 0, Into); G.CylX(.0115, .026, G.Solid(TEXT("d9822b")), .047, .012, 0, Into); }
@@ -360,25 +369,25 @@ struct FVisualGame : FGame
 	}
 	virtual void Start() override
 	{
-		G.Room(TEXT("161a1f")); FMat *Fr = G.Solid(TEXT("ffc21a"), .5f), *Lit = G.Lamp(TEXT("aab4be"));
+		G.Room(TEXT("161a1f")); FMat* Fr = G.Solid(TEXT("ffc21a"), .5f); Wall = GVisualWall; Lit = G.Lamp(*Wall);
 		G.Box(5.6, 2.4, .04, Lit, 0, .8, -.92);                                                              // the backlit panel, its frame, the belt and its back rail
 		G.Box(6, .2, .2, Fr, 0, 2.05, -.85); G.Box(6, .2, .2, Fr, 0, -.45, -.85); for (int32 s : { -1, 1 }) G.Box(.2, 2.7, .2, Fr, s * 2.9, .8, -.85);
 		G.Box(6, .06, .8, G.Solid(TEXT("2a2f35"), .8f), 0, -.03, 0); G.Box(6, .12, .05, G.Solid(TEXT("6c7782"), .4f, .5f), 0, .03, -.43);
 		// one to three bottles, the one that tripped it first; never leave out a bad one lane 1 is holding
 		auto IsBad = [](const FSLBottle& Q) { return Q.bDirty || Q.bSmelly || Q.Defect == ESLDefect::Smell || Q.Defect == ESLDefect::Dirt; };
-		static const int32 Many3[] = { 1, 2, 2, 3, 3 }; int32 N = Any(Many3);
+		static const int32 Many3[] = { 1, 2, 2, 3, 3 }; int32 N = GVisualShow >= 0 ? 3 : Any(Many3);
 		for (int32 k = 0; k < FMath::Min(3, Held.Num()); k++) if (IsBad(Held[k])) N = FMath::Max(N, k + 1);
 		N = FMath::Min3(N, Held.Num(), 3); Span = N * .75f;
 		for (int32 k = 0; k < N; k++)
 		{
 			const FSLBottle& H = Held[k]; FB X; X.Id = H.Id; X.Glass = G.Glass(JugBlue, .15f, .05f);
 			X.J = G.Jug(FVector((k - (N - 1) / 2.0) * .75, 0, 0), S5, X.Glass, false, false); X.Spin = G.Group(0, 0, 0, X.J.Root); X.A = Rr(0, 6.28f); X.V = Rr(.35f, .6f) * (FMath::RandBool() ? 1 : -1);
-			if (H.bDirty || H.Defect == ESLDefect::Dirt) { if (FMath::FRand() < .667f) X.bTrash = true; else X.bSticker = true; }
+			if (H.bDirty || H.Defect == ESLDefect::Dirt) { if (GVisualShow >= 0 ? GVisualShow != 8 : FMath::FRand() < .667f) X.bTrash = true; else X.bSticker = true; }
 			X.bSmell = H.bSmelly || H.Defect == ESLDefect::Smell;
 			if (FMath::FRand() < .35f) G.CylY(R5 * .85, .014, G.Glass(TEXT("7fb8e0"), .35f), 0, .012, 0, X.Spin);   // a little water left over: harmless
 			if (X.bTrash)
 			{
-				const float A = Rr(0, 6.28f); const bool bFloor = FMath::FRand() < .7f; const double D = bFloor ? Rr(0, R5 * .6) : R5 * .8;
+				const float A = Rr(0, 6.28f); const bool bFloor = GVisualShow >= 0 ? GVisualShow < 8 : FMath::FRand() < .7f; const double D = bFloor ? Rr(0, R5 * .6) : R5 * .8;
 				FNode* O = G.Group(FMath::Cos(A) * D, bFloor ? .02 : Rr(.2f, .55f), FMath::Sin(A) * D, X.Spin); O->SetRelativeScale3D(FVector(1.8)); G.Turn(O, R3(0, 1, 0, Rr(0, 6.28f))); X.Trash = MakeTrash(O); if (X.Trash == TEXT("A Straw")) O->SetRelativeLocation(FVector(0, 0, 2));      // long: anywhere else it pokes out through the side
 			}
 			if (X.bSticker) MakeSticker(X.Spin);
@@ -389,6 +398,7 @@ struct FVisualGame : FGame
 	}
 	virtual void Update(float Dt) override
 	{
+		if (Wall != GVisualWall) { Wall = GVisualWall; G.Glow(Lit, Hex(*Wall)); }
 		T += Dt; const FVector Top(0, 1.45, 0), Bot(0, -.06, .4); G.Aim(FVector(0, .45, FMath::Max(3.2f, G.Need(Span / 2 + .3f))), FVector(0, .2, 0), &Top, &Bot);
 		for (FB& X : B)
 		{

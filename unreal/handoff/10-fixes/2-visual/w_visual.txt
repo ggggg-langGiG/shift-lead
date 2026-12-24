@@ -1,0 +1,247 @@
+wait 3
+SL.Click Start Game
+wait .5
+SL.Set Luck 0
+# 0:candy
+SL.VisualShow 0
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_candy_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_candy_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_candy_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_candy_old_aab4be
+SL.Tap Escape
+until Off 4
+# 1:butt
+SL.VisualShow 1
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_butt_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_butt_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_butt_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_butt_old_aab4be
+SL.Tap Escape
+until Off 4
+# 2:cap
+SL.VisualShow 2
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_cap_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_cap_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_cap_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_cap_old_aab4be
+SL.Tap Escape
+until Off 4
+# 3:leaf
+SL.VisualShow 3
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_leaf_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_leaf_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_leaf_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_leaf_old_aab4be
+SL.Tap Escape
+until Off 4
+# 4:bug
+SL.VisualShow 4
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_bug_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_bug_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_bug_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_bug_old_aab4be
+SL.Tap Escape
+until Off 4
+# 5:straw
+SL.VisualShow 5
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_straw_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_straw_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_straw_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_straw_old_aab4be
+SL.Tap Escape
+until Off 4
+# 6:coin
+SL.VisualShow 6
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_coin_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_coin_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_coin_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_coin_old_aab4be
+SL.Tap Escape
+until Off 4
+# 7:tape
+SL.VisualShow 7
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_tape_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_tape_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_tape_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_tape_old_aab4be
+SL.Tap Escape
+until Off 4
+# 8:sticker
+SL.VisualShow 8
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_sticker_B_5f6871
+wait 3
+shot fixes1/visual_sticker_B2_5f6871
+wait 3
+shot fixes1/visual_sticker_B3_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_sticker_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_sticker_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_sticker_old_aab4be
+SL.Tap Escape
+until Off 4
+# 13:leaf_side
+SL.VisualShow 13
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_leaf_side_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_leaf_side_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_leaf_side_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_leaf_side_old_aab4be
+SL.Tap Escape
+until Off 4
+# 14:bug_side
+SL.VisualShow 14
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_bug_side_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_bug_side_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_bug_side_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_bug_side_old_aab4be
+SL.Tap Escape
+until Off 4
+# 16:coin_side
+SL.VisualShow 16
+SL.VisualWall 5f6871
+SL.Mini visual
+until Play 3
+wait .8
+shot fixes1/visual_coin_side_B_5f6871
+SL.VisualWall 7a838c
+wait .6
+shot fixes1/visual_coin_side_A_7a838c
+SL.VisualWall 474f57
+wait .6
+shot fixes1/visual_coin_side_C_474f57
+SL.VisualWall aab4be
+wait .6
+shot fixes1/visual_coin_side_old_aab4be
+SL.Tap Escape
+until Off 4
+# marked bottles, solving, and by chance as in the game
+SL.VisualWall 5f6871
+SL.VisualShow -1
+SL.Mini visual
+until Play 3
+wait .3
+SL.Click Bottle 1
+wait .4
+shot fixes1/visual_marked
+SL.Click Bottle 1
+wait .2
+solve
+wait .35
+shot fixes1/visual_solved
+until Off 5
+# the kickout close-up: must look as before
+SL.Mini reject
+until Play 3
+wait .5
+shot fixes1/visual_check_kickout
+SL.Tap Escape
+until Off 4
+quit

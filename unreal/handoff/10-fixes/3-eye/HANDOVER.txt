@@ -1,0 +1,43 @@
+WATCHER EYE: the ring and lids swing round after the eyeball            (worker 3, for worker 5)
+
+CAUSE
+ Only WatcherEye_Ball turned. The lids turned about one fixed rest pose, and the ring (WatcherEye_Head) is baked into the scenery
+ (it is missing from handoff/3-shift/static_out.json, so build_level.py put it in the "Plant building" instances): code cannot move it there.
+ So a code change AND a small map change are needed.
+
+FILES HERE
+ SLShift.cpp        the changed file (SLShift.patch = the same as a patch, SLShift.orig.cpp = what it was made from)
+ free_eye_head.py   takes the one ring out of the scenery, stands it there as a movable, tagged piece, saves Lvl_Plant. Safe to run twice
+ static_out.json    the same list as handoff/3-shift/ plus WatcherEye_Head, so a later rebuild of the map keeps it loose
+ steps_eye.json     the check in the real game
+ (test_aim.py, watcher_aim.py, dump_parts.py, measure_limits.py, check_pieces.py + *_output.txt, limits.txt, pictures/ = proof, not needed in the game)
+
+STEPS (from the project's root folder, in Git Bash; no Unreal open)
+ 1. Backup check: build/backup-before-fixes-1/ must hold ShiftLeadGame/Source/ShiftLeadGame/SLShift.cpp, ShiftLeadGame/Content/ShiftLead/Lvl_Plant.umap
+    and handoff/3-shift/static_out.json. Copy in whichever is missing.
+ 2. If ShiftLeadGame/Source/ShiftLeadGame/SLShift.cpp is still the same as SLShift.orig.cpp:   cp handoff/10-fixes/3-eye/SLShift.cpp ShiftLeadGame/Source/ShiftLeadGame/
+    If somebody changed it since:   patch --binary ShiftLeadGame/Source/ShiftLeadGame/SLShift.cpp handoff/10-fixes/3-eye/SLShift.patch
+ 3. bash tools/build.sh
+ 4. cp handoff/10-fixes/3-eye/free_eye_head.py tools/ ; cp handoff/10-fixes/3-eye/static_out.json handoff/3-shift/ ; bash tools/ue.sh free_eye_head.py free_eye_head
+    Want: "ring in the scenery 1 | on its own 0 | upper lid 1", then "EYE DONE saved True". Anything with FAILED saved nothing: stop and tell the shift boss.
+    Afterwards tools/check_map.py also lists SM_0017_WatcherEye_Head under "wrong counts" and one more "on their own": that is right.
+ 5. mkdir -p build/shots/fixes1 ; T=240 bash tools/steps.sh handoff/10-fixes/3-eye/steps_eye.json
+ Code without the map step (or the other way round) is harmless: the eye then behaves as it did before
+ (map step alone with the old code: also as before, the ring just stands still).
+
+WHAT TO LOOK FOR
+ Every "SL Eye ..." line: ring moves (not FIXED IN THE MAP). At the five standing spots: eyeball off the lead under 0.5, off the head's front 28 or less, head tipped 30 or more.
+ While running: off the head's front never over 38, head tipped never under 30.
+ Pictures build/shots/fixes1/eye_<spot>.png (from the lead's spot: whole iris in the clear) and eye_<spot>_aside.png. pictures/old_against_new.png
+ shows what to expect: top two rows old code (from the lead / from aside), bottom two new; columns front, right, left, behind, beneath, far behind.
+ eye_shut.png: lids closed, no gap, ring square on the lids' hinge.
+
+SPOTS (cm; the eye's middle is 800 1300 720, resting front points to -X -Y)      SL.Go x y yaw, then SL.Look x y 210 800 1300 735 42 ; SL.Cam = back to normal
+ front 465 771 | its right 166 1701 | its left 1434 899 | behind 1135 1829 | beneath 800 1300 (the rack rollers are there: SL.Go puts him in them, fine for a picture)
+ from aside: SL.Look 1700 800 660 800 1300 730 32
+ By hand: SL.AutoFix 1 (no write-ups, no saving), SL.Start, SL.Eye 1 (opens it for 10 minutes; needs a running shift), then walk. SL.Eye 0 shuts it, SL.Eye prints.
+ Run behind it: y 1750 from x -300 toward +X. I could not check that nothing stands in that lane; if he gets stuck pick another line.
+ Round it: SL.Go to the four spots one after another without waiting shows the head catching up (about a second for half a turn).
+
+UNDO
+ Copy the three backed-up files back, bash tools/build.sh. (Code alone may be undone without the map, and the map without the code.)

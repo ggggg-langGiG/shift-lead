@@ -1,0 +1,51 @@
+[
+{
+"do": [
+"SL.Start",
+"SL.Set Luck 0",
+"SL.Warm 58",
+"SL.Set Luck 0"
+],
+"wait": 120
+},
+{
+"do": [
+"SL.Until 0 0",
+"SL.Tap H",
+"SL.Go -1215 -1000 270"
+],
+"wait": 60
+},
+{
+"do": [
+"SL.Cam",
+"SL.Go -1215 -1000 270"
+],
+"shot": "panel_final_player"
+},
+{
+"do": [
+"SL.Go -700 -900 270",
+"SL.Look -1215 -1010 165 -1215 -1250 135 60"
+],
+"shot": "panel_final_close",
+"wait": 120
+},
+{
+"do": [
+"SL.Look -700 -450 260 -1215 -1250 130 80"
+],
+"shot": "panel_final_wide",
+"wait": 120
+},
+{
+"do": [
+"SL.Cam",
+"SL.Until",
+"SL.Tap H",
+"SL.Mini visual"
+],
+"shot": "panel_final_closeup",
+"wait": 240
+}
+]

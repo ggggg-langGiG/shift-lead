@@ -1,0 +1,7 @@
+[
+ {"group": "building", "name": "WatcherEye_Ball", "why": "The eye turns to follow the lead", "mode": "actor"},
+ {"group": "building", "name": "WatcherEye_Head", "why": "The ring swings round with the lids when the eyeball nears their edge", "mode": "actor"},
+ {"group": "building", "name": "WatcherEye_LidUpper", "why": "The lid opens, closes and blinks", "mode": "actor"},
+ {"group": "building", "name": "WatcherEye_LidLower", "why": "The lid opens, closes and blinks", "mode": "actor"},
+ {"group": "props", "name": "CapBox", "why": "The 4 boxes on the cap pallet go one by one as the lead takes them", "mode": "actor"}
+]

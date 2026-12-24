@@ -1,0 +1,14 @@
+LIMIT pupil from 400 cm: least 50.5 deg (towards 80), sideways 75.5/75.5, up 50.5, down 50.5, slant 57.5
+LIMIT iris from 400 cm: least 40.5 deg (towards 80), sideways 66.0/66.0, up 40.5, down 40.5, slant 46.5
+LIMIT pupil from 550 cm: least 50.0 deg (towards 85), sideways 75.5/75.5, up 50.0, down 50.0, slant 57.0
+LIMIT iris from 550 cm: least 40.0 deg (towards 80), sideways 65.5/65.5, up 40.0, down 40.0, slant 46.0
+LIMIT pupil from 1500 cm: least 49.5 deg (towards 85), sideways 74.5/74.5, up 49.5, down 49.5, slant 56.5
+LIMIT iris from 1500 cm: least 39.5 deg (towards 80), sideways 65.0/65.0, up 39.5, down 39.5, slant 45.5
+MOUNT ring and pins, hinge rolled 0: touch at tips (0, 27) 
+MOUNT ring and pins, hinge rolled 15: touch at tips (0, 27) 
+MOUNT ring and pins, hinge rolled 30: touch at tips (0, 27) 
+MOUNT ring and pins, hinge rolled 45: touch at tips (0, 27) 
+MOUNT ring and pins, hinge rolled 60: touch at tips (0, 27) 
+MOUNT ring and pins, hinge rolled 75: touch at tips (0, 30) 
+MOUNT ring and pins, hinge rolled 90: touch at tips (0, 33) 
+MOUNT at as-built tip 26.57: 24 triangle pairs

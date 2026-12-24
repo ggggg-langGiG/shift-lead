@@ -4,6 +4,10 @@
 #include "AudioDevice.h"
 #include "SLMini.h"
 #include "SLScreens.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -124,6 +128,25 @@ FAutoConsoleCommandWithWorldAndArgs C7(TEXT("SL.Info"), TEXT("What the screens a
 		R.bValid, *R.Title, R.Grade ? R.Grade : TEXT('-'), R.Pay, R.NextShift, T.Sensitivity, T.Fov, T.Graphics, T.Music, T.Effects, T.bMute, T.bFirstPerson, T.bHudHidden, T.bCreator, *Sl, *SLShift::Prompt(W), L.Num() ? *L.Last() : TEXT("")));
 }));
 
+// SL.Cam 300 0 0 40: a camera that goes with the lead: cm to the right, ahead, up from the middle of the body, and the width it sees. SL.Cam alone: back to the usual one
+FAutoConsoleCommandWithWorldAndArgs C9(TEXT("SL.Cam"), TEXT("SL.Cam right ahead up width [height it looks at]: looks at the lead from there"), FCmd::CreateLambda([](const TArray<FString>& A, UWorld* W)
+{
+	static TWeakObjectPtr<ACameraActor> Cam; APlayerController* P = W->GetFirstPlayerController(); APawn* Me = P ? P->GetPawn() : nullptr; if (!Me) return;
+	if (A.Num() < 4) { P->SetViewTarget(Me); return; }
+	if (!Cam.IsValid()) Cam = W->SpawnActor<ACameraActor>(); if (!Cam.IsValid()) return;
+	const FVector At(FCString::Atof(*A[1]), FCString::Atof(*A[0]), FCString::Atof(*A[2])); Cam->GetRootComponent()->SetMobility(EComponentMobility::Movable); Cam->AttachToActor(Me, FAttachmentTransformRules::KeepRelativeTransform);
+	Cam->SetActorRelativeLocation(At); Cam->SetActorRelativeRotation((FVector(0, 0, A.Num() > 4 ? FCString::Atof(*A[4]) : 0) - At).Rotation()); Cam->GetCameraComponent()->SetFieldOfView(FCString::Atof(*A[3])); Cam->GetCameraComponent()->SetConstraintAspectRatio(false); P->SetViewTarget(Cam.Get());
+}));
+
+// SL.Look x y z  tx ty tz  width: a camera that stands still at one place and looks at another. SL.Cam alone: back to the usual one
+FAutoConsoleCommandWithWorldAndArgs C10(TEXT("SL.Look"), TEXT("SL.Look x y z tx ty tz width: looks from one place at another"), FCmd::CreateLambda([](const TArray<FString>& A, UWorld* W)
+{
+	static TWeakObjectPtr<ACameraActor> Cam; APlayerController* P = W->GetFirstPlayerController(); if (!P || A.Num() < 7) return;
+	if (!Cam.IsValid()) Cam = W->SpawnActor<ACameraActor>(); if (!Cam.IsValid()) return;
+	auto V = [&A](int32 i) { return FVector(FCString::Atof(*A[i]), FCString::Atof(*A[i + 1]), FCString::Atof(*A[i + 2])); }; Cam->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+	Cam->SetActorLocationAndRotation(V(0), (V(3) - V(0)).Rotation()); Cam->GetCameraComponent()->SetFieldOfView(FCString::Atof(*A[6])); Cam->GetCameraComponent()->SetConstraintAspectRatio(false); P->SetViewTarget(Cam.Get());
+}));
+
 // A list of steps from a text file: "wait 2", "shot name", "until result|off|report 5", "solve" (right clicks until the close-up is over), "fps start", "fps name", "quit", else a console command
 struct FPlay
 {
@@ -155,9 +178,20 @@ struct FPlay
 		else N.Append({ TEXT("until Play 3"), TEXT("wait .4"), TEXT("solve"), TEXT("until Off 5") });
 		N.Add(TEXT("wait .3")); for (int32 k = Way.Num() - 2; k >= 0; k--) N.Add(TEXT("goto ") + Way[k].Replace(TEXT(","), TEXT(" "))); N.Append({ TEXT("goto 300 -200"), TEXT("work") }); L.Insert(N, I);
 	}
+	// "strip name 12 4": a picture every 4th frame, 12 of them, while the steps go on. "trace name" .. "trace": where the body is, every frame, into build/shots/name.csv
+	FString Strip, Trace; int32 StripN = 0, StripEvery = 1, StripAt = 0; TArray<FString> Rows;
+	void Film(UWorld* X)
+	{
+		if (StripN > 0) { if (StripAt % StripEvery == 0) { FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("C:/Users/justi/Desktop/Shift Lead Unreal/build/shots/%s_%02d.png"), *Strip, StripAt / StripEvery), false, false); StripN--; } StripAt++; }
+		APawn* P = X->GetFirstPlayerController() ? X->GetFirstPlayerController()->GetPawn() : nullptr; const USkeletalMeshComponent* M = P ? P->FindComponentByClass<USkeletalMeshComponent>() : nullptr; if (Trace.IsEmpty() || !M) return;
+		FString R = FString::Printf(TEXT("%.4f"), X->GetTimeSeconds()); auto Add = [&R](const FVector& V) { R += FString::Printf(TEXT(",%.2f,%.2f,%.2f"), V.X, V.Y, V.Z); };
+		Add(P->GetActorLocation()); Add(P->GetVelocity()); R += FString::Printf(TEXT(",%.2f"), P->GetActorRotation().Yaw); Add(X->GetFirstPlayerController()->PlayerCameraManager->GetCameraLocation());
+		TArray<UStaticMeshComponent*> Bs; P->GetComponents(Bs); const UStaticMeshComponent* B = Bs.Num() ? Bs[0] : nullptr; Add(B ? B->Bounds.Origin : FVector::ZeroVector); R += FString::Printf(TEXT(",%d,%d"), B && B->IsVisible(), M->bOwnerNoSee);
+		static const TCHAR* const Bones[] = { TEXT("Hips"), TEXT("Head"), TEXT("LeftFoot"), TEXT("LeftToeBase"), TEXT("RightFoot"), TEXT("RightToeBase"), TEXT("LeftHand"), TEXT("RightHand"), TEXT("LeftLeg"), TEXT("RightLeg"), TEXT("Spine2") }; for (const TCHAR* N : Bones) Add(M->GetBoneLocation(N)); Rows.Add(R);
+	}
 	bool Tick(float Dt)
 	{
-		UWorld* X = W.Get(); if (!X) return false; if (bFps) Ms.Add(Dt * 1000); if ((Wait -= Dt) > 0) return true;
+		UWorld* X = W.Get(); if (!X) return false; Film(X); if (bFps) Ms.Add(Dt * 1000); if ((Wait -= Dt) > 0) return true;
 		if ((bGoing || bFacing) && Walk(X, Dt)) return true; if (Wait > 0) return true;
 		if (bSolve) { TArray<FSLMiniSpot> S; const FString P = SLMiniSpots(X, S); Limit -= .45f; if (P.StartsWith(TEXT("Play")) && Limit > 0) { const bool bAny = S.ContainsByPredicate([](const FSLMiniSpot& Q) { return Q.bRight; }); Idle = bAny ? 0 : Idle + 1; if (bAny || Idle > 2) GEngine->Exec(X, TEXT("SL.Right")); Wait = .45f; return true; } bSolve = false; if (Limit <= 0) Out(TEXT("Solve TOOK TOO LONG")); }
 		if (!Until.IsEmpty())
@@ -174,6 +208,8 @@ struct FPlay
 			if (K == TEXT("work")) { if (!R.IsEmpty()) WorkEnd = FCString::Atof(*R); Work(X); continue; }
 			if (K == TEXT("prompt")) { const FVector P = X->GetFirstPlayerController()->GetPawn()->GetActorLocation(); Out(FString::Printf(TEXT("At %.0f %.0f: \"%s\""), P.X, P.Y, *SLShift::Prompt(X))); continue; }
 			if (K == TEXT("shot")) { FScreenshotRequest::RequestScreenshot(TEXT("C:/Users/justi/Desktop/Shift Lead Unreal/build/shots/") + R + TEXT(".png"), true, false); Wait = .25f; return true; }
+			if (K == TEXT("strip")) { TArray<FString> Q; R.ParseIntoArrayWS(Q); if (Q.Num() > 2) { Strip = Q[0]; StripN = FCString::Atoi(*Q[1]); StripEvery = FMath::Max(1, FCString::Atoi(*Q[2])); StripAt = 0; } continue; }
+			if (K == TEXT("trace")) { if (!Trace.IsEmpty()) { FFileHelper::SaveStringArrayToFile(Rows, *(TEXT("C:/Users/justi/Desktop/Shift Lead Unreal/build/shots/") + Trace + TEXT(".csv"))); Rows.Reset(); } Trace = R; continue; }
 			if (K == TEXT("until")) { FString T; R.Split(TEXT(" "), &Until, &T); Limit = FCString::Atof(*T); return Tick(0); }
 			if (K == TEXT("solve")) { bSolve = true; Limit = 40; return Tick(0); }
 			if (K == TEXT("fps")) { if (R == TEXT("start")) { bFps = true; Ms.Reset(); } else { bFps = false; Ms.Sort(); double Sum = 0; for (float M : Ms) Sum += M; const int32 N = Ms.Num(); if (N) Out(FString::Printf(TEXT("Frames %s: %d, average %.2f ms, middle %.2f, slowest 1%% %.2f, slowest %.1f"), *R, N, Sum / N, Ms[N / 2], Ms[N * 99 / 100], Ms.Last())); } continue; }

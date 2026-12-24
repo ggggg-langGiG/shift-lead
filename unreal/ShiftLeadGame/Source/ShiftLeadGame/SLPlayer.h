@@ -9,6 +9,7 @@
 #include "SLPlayer.generated.h"
 
 class UStaticMeshComponent;
+class USLPersonAnim;
 
 UENUM() enum class ESLJob : uint8 { None, Station, Hopper, Pallet, Dose, Spill, Tote, Motor };
 struct FSLJob { ESLJob Kind = ESLJob::None; int32 Index = -1; bool bAct = false; FString Text; };   // bAct: E does something here
@@ -33,10 +34,12 @@ private:
 	bool GrabBad(FSLState& S, APlayerController& PC);
 	ESLStation Pick(APlayerController& PC) const;
 	void SetBox(bool bShow);
+	void Animate(const FSLState* S);                 // tells the body what the lead is doing
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Box;
+	UPROPERTY() TObjectPtr<USLPersonAnim> Person;    // empty: the grey stand-in with its own animation
 	float Dist = 420, CurDist = 420, Side = 1; bool bFirstPerson = false; float Fov = 70;
 	bool bHop = false; float HopT = 0, HopLen = 1; FVector HopFrom = FVector::ZeroVector, HopTo = FVector::ZeroVector;
-	float TakeLeft = 0, LoadLeft = 0; bool bSprint = false; ESLStation Selected = ESLStation::Num;
+	float TakeLeft = 0, LoadLeft = 0, FallT = 0; bool bSprint = false; ESLStation Selected = ESLStation::Num;
 };
 
 UCLASS()

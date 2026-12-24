@@ -1,0 +1,57 @@
+1-BARCODES: for worker 5. Prepared outside Unreal; apply.py has never been run.
+All commands from the project's root folder (C:\Users\justi\Desktop\Shift Lead Unreal), in Git Bash, Unreal closed.
+
+WHAT CHANGES
+One shape, SM_0095_LaneTag (14 copies, one on the front post of each warehouse lane). The arrow, bars and
+"Do Not Exceed 2" were 600 separate ink shapes 0.4 mm in front of the plates. They are now one picture on the plates.
+The white is duller (0.50 instead of 0.905) and no longer part metal. No other sign, material, map or code is touched.
+
+STEPS
+1. Before pictures (skip if you do not want them):
+     bash tools/look.sh "$(cat handoff/10-fixes/1-barcodes/look_before.json)"
+     RES=2560x1440 bash tools/window.sh handoff/10-fixes/1-barcodes/steps_before.txt
+2. Bring it in:
+     bash tools/ue.sh ../handoff/10-fixes/1-barcodes/apply.py tags
+   Expect: "lane tag: picture [512, 4096] triangles 154 was 767 size off by 0.0.. cm | material MI_LaneTag | PROBLEMS 0 []" then "DONE".
+   No map build or compile is needed: the map uses the shape by name.
+3. After pictures:
+     bash tools/look.sh "$(cat handoff/10-fixes/1-barcodes/look_after.json)"
+     RES=2560x1440 bash tools/window.sh handoff/10-fixes/1-barcodes/steps_after.txt
+4. So a later full import does not bring the old tag back, add as the LAST line of tools/import_assets.py, inside
+   its last "if SET == 'full':" block, with the same 4-space indent (back the file up first):
+     runpy.run_path(R + '/handoff/10-fixes/1-barcodes/apply.py', run_name='__main__')
+   handoff/8-detail/apply.py run alone (with shapes) also brings the old tag back: run step 2 again after it.
+
+WHAT TO LOOK FOR   (pictures land in build/shots/fixes1/)
+near, middle   every bar goes straight across, full width, not broken into dashes; arrow points the same way as before;
+               "Do Not Exceed 2" on the yellow plate reads the right way round; green plate as before.
+far            the barcode turns into an even grey block with soft stripes. No sparkle.
+creep_00..11   4 m away, view sliding 1 cm a frame: the bars must not crawl or blink from one picture to the next.
+pass_00..11    running along the lanes, the real player and camera.
+brightness     the tag should be clearly light, but not the brightest thing in view.
+If the white is still too bright or now too dull: change WHITE in make_tag.py (0.40 darker, 0.60 lighter), run
+   "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python handoff/10-fixes/1-barcodes/make_tag.py
+and do step 2 again. (The material's "Colour" also works for a quick try, but it dims the green and yellow plates too.)
+
+CAMERAS   (Unreal cm; the tags stand at x 3870, 4130 ... 7250, y 1535, face +y; white plate middle z 168)
+near       5170 1650 168   pitch 0      yaw -90      width 60     1.15 m, straight on
+middle     5400 1950 170   pitch -2.4   yaw -119.2   width 85.6   4.7 m, at a slant
+far side   3450 2300 190   pitch -1.1   yaw -21      width 85.6   21 m, along the row
+far front  5170 2450 175   pitch -1.6   yaw -90      width 85.6   9 m, straight on, between two parked forklifts
+creep      from 5300 1935 170 to 5210 1935 170, looking at y 1538 z 160
+pass       player from 3450 1800 to 5600 1760
+85.6 wide is the game's third-person view (55 upright). I did not check in Unreal that nothing stands in the way.
+
+UNDO   (Unreal closed)
+  cp "build/backup-before-fixes-1/ShiftLeadGame/Content/ShiftLead/Plant/Meshes/SM_0095_LaneTag.uasset" ShiftLeadGame/Content/ShiftLead/Plant/Meshes/
+  then delete the folder ShiftLeadGame/Content/ShiftLead/Tags, and the line from step 4 if it was added.
+
+TOUCHED IN THE GAME
+  changed  ShiftLeadGame/Content/ShiftLead/Plant/Meshes/SM_0095_LaneTag.uasset   (backup exists, same as the present file; apply.py makes one only if missing)
+  new      ShiftLeadGame/Content/ShiftLead/Tags/T_LaneTag.uasset, MI_LaneTag.uasset
+  left     MI_PaintedParts_003 (the tag's old material) stays, unused; the gloss script still finds it.
+
+FILES HERE
+  apply.py  import script | T_LaneTag.png  picture, 4 dots per mm | SM_0095_LaneTag.glb  shape | tag.json  numbers apply.py checks
+  make_tag.py  makes those three from handoff/8-detail/fine.glb
+  look_*.json, steps_*.txt  pictures before and after | check/  check.py, side_by_side.png (old left, new right, Blender), mips.png

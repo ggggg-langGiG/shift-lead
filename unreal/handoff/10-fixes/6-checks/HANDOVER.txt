@@ -1,0 +1,32 @@
+6-CHECKS: regression checks, for worker 5            (worker 6; the steps have NEVER been played in the game, only the evaluator was tried)
+Git Bash, any folder. Unreal and the game closed. Every launch has -saveddirsuffix=Test; the owner's ShiftLeadGame/Saved is only read
+(fingerprint before and after each run). It refuses to start while an UnrealEditor is open and only ever stops its own process.
+
+  cd "/c/Users/justi/Desktop/Shift Lead Unreal"
+  PY="/c/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe"; C=handoff/10-fixes/6-checks/checks.py
+
+1. FIRST, on the OLD build, before any fix goes in (barcodes too: the script sees an old or new DLL, not an old or new map or picture):
+     "$PY" $C run before               shift minis visual catch fps, one after the other. In the background: it takes longer than 2 minutes
+     "$PY" $C eval                     look only at the lines ending in (before): they must PASS. If not, my steps are wrong, not the fix: tell the shift boss
+2. Put the fixes in. ue.sh with the extra flag:
+     bash tools/ue.sh ../handoff/10-fixes/1-barcodes/apply.py tags -saveddirsuffix=Test
+     bash tools/ue.sh free_eye_head.py free_eye_head -saveddirsuffix=Test
+   After EACH build:  cp build/logs/build.log build/logs/fixes1/build_after1.log      (then build_after2.log ...: the next build overwrites build.log)
+   A build that failed on the way leaves its errors in those logs and the check: delete such a copy once it is fixed.
+3. On the NEW build:
+     "$PY" $C source                   no Unreal: rules and odds in the code untouched?
+     "$PY" $C run after                the same five, then eye eye20 eyerules. One alone: "$PY" $C run after minis
+     "$PY" $C eval                     PASS / FAIL / NOT CHECKED with the numbers. Exit code 0 only if every line is PASS
+4. Does the evaluator notice faults? (no Unreal, about a minute)
+     "$PY" handoff/10-fixes/6-checks/try_evaluator.py
+
+RUNS (most seconds before it is stopped)     logs, steps and a .json each in build/logs/fixes1/checks/
+  shift 420    a whole shift worked by hand, as build/w_shiftlead.txt
+  minis 300    12 close-ups: open, Esc, open, solve, close; kickout refuses Enter too early; then 3 whole shifts by the rules alone (1, 1.3, 1.6)
+  visual 240   24 inspections, every combination of marked bottles, by key
+  catch 240    44 belt hops through one shift, the eye opening by its own clock; ends with the lead fired or the shift nearly over
+  fps 200      frame times at 2560x1440: spot (the start place), eye, warehouse, visual close-up. Leave the PC alone meanwhile
+  eye, eye20   five standing spots and far behind; then one read every frame going round it and under it, at 60 and at 20 frames a second
+  eyerules     eye held shut, then open: belt hop, and a machine left down for 60 s (the limit is 45)
+IF frame times FAIL: repeat "run before fps" is no longer possible on the new build, so repeat "run after fps" once or twice before believing it.
+IF full shift FAILS only on "racked ... against the baseline": the walk is not repeatable to the bottle. Repeat once.
